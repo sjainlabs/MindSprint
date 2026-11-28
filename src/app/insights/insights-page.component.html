@@ -210,12 +210,12 @@
             </div>
 
             <!-- Questions -->
-            <div *ngFor="let q of w.details ?? []"
+            <div *ngFor="let q of w.details ?? []; let i = index"
                  class="question-item"
                  [class.correct]="q.correct"
                  [class.incorrect]="!q.correct">
 
-              <p><strong>Q{{ q.questionId }}:</strong> {{ q.prompt }}</p>
+              <p><strong>Q{{ i + 1 }}:</strong> {{ q.prompt }}</p>
 
               <!-- Incorrect (normal mode) -->
               <div *ngIf="!q.correct && !correctionMode()[w.worksheetId]" class="incorrect-answer">

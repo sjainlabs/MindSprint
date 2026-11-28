@@ -44,7 +44,9 @@ export const studentAccessInterceptor: HttpInterceptorFn = (req, next) => {
         void router.navigate(['/trial-ended'], { queryParams: { reason: code, message: err instanceof HttpErrorResponse ? err.error?.error?.message : '' } });
       }
       // A child with no (or an old) session: log in again. A parent or teacher sees the error instead.
-      if (err instanceof HttpErrorResponse && err.status === 401 && err.error?.error?.code === SESSION_REQUIRED && !auth.currentUser) {
+      // Never on the analyst pages: an analyst has no student session and must stay on the report.
+      if (err instanceof HttpErrorResponse && err.status === 401 && err.error?.error?.code === SESSION_REQUIRED && !auth.currentUser
+        && !/^\/analyst(\/|$|\?)/.test(router.url)) {
         authService.logoutStudent();
         void router.navigate(['/auth/access-code'], { queryParams: { [SESSION_EXPIRED_QUERY]: 1 } });
       }

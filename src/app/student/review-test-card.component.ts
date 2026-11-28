@@ -51,6 +51,8 @@ export class ReviewTestCardComponent {
     effect(() => {
       const studentId = this.studentId();
       this.calendarUrl.set('');
+      // A guest analyst can't use the link, and the call needs a student's or parent's sign-in
+      if (this.readOnly()) return;
       this.api.calendarUrl(studentId).then((url) => this.calendarUrl.set(url), () => this.calendarUrl.set(''));
     });
   }
