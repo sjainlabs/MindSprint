@@ -1,0 +1,90 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
+
+/* ---------------- Types (mirror /api/admin/report) ---------------- */
+
+export type AdminTrialState = 'unlimited' | 'active' | 'warning' | 'ended' | 'closed';
+
+export interface AdminChildRow {
+  id: string;
+  name: string;
+  grade: string;
+  joinedAt: string | null;
+  hours: number;
+  hoursLast7: number;
+  sheets: number;
+  sheetsLast7: number;
+  lastActive: string | null;
+  trial: AdminTrialState;
+}
+
+export interface AdminFamilyRow {
+  parentId: string;
+  parentName: string;
+  email: string;
+  signedUpAt: string | null;
+  lastSignInAt: string | null;
+  hours: number;
+  children: AdminChildRow[];
+}
+
+export interface AdminPeriod {
+  /** YYYY-MM-DD: the Monday of a week, or the day */
+  start: string;
+  newParents: number;
+  newChildren: number;
+  activeChildren: number;
+  hours: number;
+  sheets: number;
+}
+
+export interface AdminReport {
+  generatedAt: string;
+  totals: {
+    parents: number;
+    newParentsLast7: number;
+    newParentsLast30: number;
+    parentsWithoutChild: number;
+    families: number;
+    children: number;
+    newChildrenLast7: number;
+    newChildrenLast30: number;
+    childrenNeverPractised: number;
+    teachers: number;
+    activeChildrenLast7: number;
+    activeChildrenLast30: number;
+    hoursAllTime: number;
+    hoursLast7: number;
+    sheetsLast7: number;
+    trial: Record<AdminTrialState, number>;
+    proposalsWaiting: number;
+    proposalsTotal: number;
+  };
+  weekly: AdminPeriod[];
+  daily: AdminPeriod[];
+  families: AdminFamilyRow[];
+}
+
+/** The admin report. The backend allows only the emails in its ADMIN_EMAILS setting. */
+@Injectable({ providedIn: 'root' })
+export class AdminReportService {
+  private readonly http = inject(HttpClient);
+  private readonly base = `${environment.apiUrl}/admin`;
+
+  /** Whether the signed-in account may open the report; false on any error */
+  async isAdmin(): Promise<boolean> {
+    try {
+      const { admin } = await firstValueFrom(this.http.get<{ admin: boolean }>(`${this.base}/me`));
+      return admin === true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** refresh skips the backend's 5-minute cache */
+  report(refresh = false): Promise<AdminReport> {
+    return firstValueFrom(this.http.get<AdminReport>(`${this.base}/report`, { params: refresh ? { refresh: '1' } : {} }));
+  }
+}
