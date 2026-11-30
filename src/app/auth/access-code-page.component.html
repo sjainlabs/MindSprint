@@ -4,7 +4,7 @@
 
   <section class="card">
     <p class="notice" *ngIf="sessionExpired" role="status">🔒 Please enter your access code again to keep going. Your work is all saved.</p>
-    <p class="subtitle">Enter your 6-character student access code to begin. Got an 8-character analyst code? It works here too.</p>
+    <p class="subtitle">Enter the 6-character access code from your parent to begin.</p>
 
     <input
       class="code-input"
@@ -17,7 +17,7 @@
       (input)="onCodeChange($event)"
       (keydown.enter)="submitCode()"
       placeholder="K7P2QX"
-      title="Students: the 6-character code from your parent. Analysts: the 8-character code a parent shared"
+      title="The 6-character code from your parent"
       aria-label="Student access code"
     />
 
@@ -27,13 +27,13 @@
       class="submit-btn"
       type="button"
       [disabled]="!isValid"
-      [title]="!isValid ? 'Type all 6 characters of a student code, or 8 of an analyst code' : isAnalystCode ? 'Open the read-only report a parent shared' : 'Log in and open your dashboard'"
+      [title]="!isValid ? 'Type all 6 characters of your code' : isAnalystCode ? 'Open the read-only report a parent shared' : 'Log in and open your dashboard'"
       (click)="submitCode()"
     >
       Continue
     </button>
 
-    <a class="analyst-link" routerLink="/auth/analyst" title="For someone a parent shared a read-only report with: enter the 8-character analyst code">Analyst? Enter access code</a>
+    <a class="analyst-link" routerLink="/auth/parent-login" [queryParams]="{ role: 'viewer' }" title="For grandparents, teachers and tutors a parent shared a child's progress with: sign in with Google">👵 Family &amp; friends? Sign in with Google</a>
   </section>
 
 </main>
