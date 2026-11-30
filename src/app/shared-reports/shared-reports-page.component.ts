@@ -40,7 +40,7 @@ import { auth } from '../firebase/firebase.config';
       } @else {
         @for (c of children(); track c.shareId) {
           <button type="button" class="card child" (click)="open(c)">
-            <span class="child-name">{{ c.studentName }}</span>
+            <span class="child-name" translate="no">{{ c.studentName }}</span>
             <span class="muted">
               Grade {{ gradeText(c.grade) }} · shared with you as {{ labelText(c.label) }}
               {{ c.expiresAt ? '· until ' + day(c.expiresAt) : '' }}

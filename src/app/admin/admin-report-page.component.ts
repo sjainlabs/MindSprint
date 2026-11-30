@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminFamilyRow, AdminPeriod, AdminReport, AdminReportService, AdminTrialState } from '../services/admin-report.service';
+import { AdminReview, ReviewService, ReviewSummary } from '../services/review.service';
 import { AdminColumnChartComponent, ColumnPoint } from './admin-column-chart.component';
 
 const TRIAL_LABEL: Record<AdminTrialState, string> = {
@@ -81,6 +82,50 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
             unit="children" periodName="Day" [points]="daily(r.daily, 'activeChildren')" [labelEvery]="5" />
           <app-admin-column-chart heading="Practice hours per day" subtitle="Timed worksheets, tests and Daily Challenge, last 30 days"
             unit="hours" periodName="Day" [points]="daily(r.daily, 'hours')" [labelEvery]="5" />
+        </section>
+
+        <section class="card reviews" aria-labelledby="reviews-title">
+          <h2 id="reviews-title">Reviews <span class="hint">({{ reviewSummary()?.count ?? 0 }})</span></h2>
+          @if (reviewError()) {
+            <p class="error" role="alert">{{ reviewError() }}</p>
+          } @else if (reviewSummary(); as s) {
+            @if (s.count === 0) {
+              <p class="meta">No reviews yet. Parents rate MindSprint from "⭐ Rate us" on their dashboard.</p>
+            } @else {
+              <div class="review-top">
+                <div class="avg">
+                  <span class="value">{{ s.average }}</span>
+                  <span class="note">average of {{ s.count }} · {{ quotable() }} may be quoted</span>
+                </div>
+                <ul class="dist" aria-label="Ratings by stars">
+                  @for (n of [5, 4, 3, 2, 1]; track n) {
+                    <li>
+                      <span class="dist-label">{{ n }} ★</span>
+                      <span class="dist-track"><span class="dist-bar" [style.width.%]="share(s.stars[n - 1], s.count)"></span></span>
+                      <span class="num dist-count">{{ s.stars[n - 1] }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+              <ul class="review-list">
+                @for (rv of reviews(); track rv.parentId) {
+                  <li class="review">
+                    <div class="row">
+                      <span class="stars-text" [attr.aria-label]="rv.rating + ' out of 5 stars'">{{ starsText(rv.rating) }}</span>
+                      <span class="meta">{{ rv.updatedAt | date: 'd MMM y' }}</span>
+                    </div>
+                    <p class="review-who">
+                      {{ rv.name || 'Parent' }} <span class="meta">· {{ rv.email }} · {{ rv.childCount }} {{ rv.childCount === 1 ? 'child' : 'children' }}{{ rv.grades.length ? ', grade ' + gradesText(rv.grades) : '' }}</span>
+                      @if (rv.quoteOk) { <span class="pill" data-state="unlimited">May quote</span> }
+                    </p>
+                    @if (rv.comment) { <p class="review-text">{{ rv.comment }}</p> } @else { <p class="meta">No comment.</p> }
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="meta">Loading reviews…</p>
+          }
         </section>
 
         <section class="card">
@@ -181,11 +226,30 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
       .pill[data-state='warning'] { background: #fef3c7; color: #78350f; }
       .pill[data-state='ended'], .pill[data-state='closed'] { background: #fee2e2; color: #7f1d1d; }
       .pill[data-state='unlimited'] { background: #dcfce7; color: #14532d; }
+
+      .reviews { display: grid; gap: 12px; }
+      .review-top { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+      .avg { display: grid; gap: 2px; }
+      .dist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; flex: 1 1 260px; max-width: 420px; }
+      .dist li { display: grid; grid-template-columns: 36px 1fr 32px; gap: 8px; align-items: center; font-size: 0.85rem; color: #191919; }
+      .dist-track { height: 10px; border-radius: 4px; background: #f1f5f9; overflow: hidden; }
+      .dist-bar { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #2370cd; }
+      .review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .review { border: 1px solid #e7e7e7; border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
+      .stars-text { color: #b45309; font-size: 1.05rem; letter-spacing: 1px; }
+      .review-who { font-weight: 700; color: #191919; overflow-wrap: anywhere; }
+      .review-text { color: #191919; white-space: pre-wrap; overflow-wrap: anywhere; }
     `,
   ],
 })
 export class AdminReportPageComponent implements OnInit {
   private readonly api = inject(AdminReportService);
+  private readonly reviewApi = inject(ReviewService);
+
+  readonly reviews = signal<AdminReview[]>([]);
+  readonly reviewSummary = signal<ReviewSummary | null>(null);
+  readonly reviewError = signal('');
+  readonly quotable = computed(() => this.reviews().filter((r) => r.quoteOk).length);
 
   readonly report = signal<AdminReport | null>(null);
   readonly loading = signal(false);
@@ -210,6 +274,7 @@ export class AdminReportPageComponent implements OnInit {
   }
 
   async load(refresh: boolean): Promise<void> {
+    void this.loadReviews();
     this.loading.set(true);
     this.errorMessage.set('');
     try {
@@ -220,6 +285,29 @@ export class AdminReportPageComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  async loadReviews(): Promise<void> {
+    this.reviewError.set('');
+    try {
+      const { summary, reviews } = await this.reviewApi.all();
+      this.reviewSummary.set(summary);
+      this.reviews.set(reviews);
+    } catch {
+      this.reviewError.set('Could not load reviews.');
+    }
+  }
+
+  share(part: number, whole: number): number {
+    return whole === 0 ? 0 : (part / whole) * 100;
+  }
+
+  starsText(rating: number): string {
+    return '★'.repeat(rating) + '☆'.repeat(Math.max(0, 5 - rating));
+  }
+
+  gradesText(grades: string[]): string {
+    return grades.map((g) => this.gradeText(g)).join(', ');
   }
 
   weekly(periods: AdminPeriod[], key: keyof Omit<AdminPeriod, 'start'>): ColumnPoint[] {

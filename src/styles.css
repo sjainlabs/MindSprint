@@ -41,3 +41,18 @@ input {
     @apply absolute top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-lg font-extrabold text-indigo-600 shadow-sm;
   }
 }
+
+/* Google Translate (Hindi): hide its top banner and hover pop-ups; the app has its own switch */
+iframe.skiptranslate,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+body {
+  top: 0 !important;
+}
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
+}

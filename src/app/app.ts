@@ -1,7 +1,8 @@
 import { CommonModule, Location } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
+import { LanguageService } from './services/language.service';
 import { RewardsCelebrationsComponent } from './rewards/rewards-celebrations.component';
 
 @Component({
@@ -13,6 +14,11 @@ import { RewardsCelebrationsComponent } from './rewards/rewards-celebrations.com
 export class App {
   protected readonly title = signal('mindsprint-app');
   protected readonly currentUrl = signal('/');
+  protected readonly language = inject(LanguageService);
+  /** Says what a tap does, in the language the reader can read now */
+  protected languageTip(): string {
+    return this.language.current === 'hi' ? 'Switch to English' : 'हिन्दी में देखें · View in Hindi (Google Translate)';
+  }
 
   constructor(
     private auth: AuthService,
@@ -20,6 +26,7 @@ export class App {
     private location: Location,
   ) {
     this.currentUrl.set(this.router.url || '/');
+    this.language.init();
 
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
@@ -55,6 +62,16 @@ export class App {
   /** The home page has no Back or Home, just the About and How it works tabs */
   protected onHome(): boolean {
     return this.currentUrl() === '/' || this.currentUrl().startsWith('/?');
+  }
+
+  /**
+   * Pages where a child answers questions: kept in English when the app is shown in Hindi, because
+   * answers are checked in English and translated maths can change what a question asks.
+   */
+  protected englishOnly(): boolean {
+    const path = this.currentUrl().split('?')[0];
+    return /^\/(placement|diagnostic|practice\/worksheet|worksheet|daily\/play|math-brain|math-games|abacus|facts|cards)(\/|$)/.test(path)
+      || /^\/tests\/(.+\/take|surprise|topic\/)/.test(path);
   }
 
   protected goBack(): void {

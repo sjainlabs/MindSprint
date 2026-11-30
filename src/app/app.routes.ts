@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { LandingPageComponent } from './landing/landing-page.component';
 import { ParentLoginPageComponent } from './auth/parent-login-page.component';
 import { AccessCodePageComponent } from './auth/access-code-page.component';
-import { ParentDashboardPageComponent } from './parent/parent-dashboard-page.component';
 import { GradeSelectionPageComponent } from './onboarding/grade-selection-page.component';
 import { TopicSelectionPageComponent } from './onboarding/topic-selection-page.component';
 import { DiagnosticPageComponent } from './diagnostic/diagnostic-page.component';
@@ -51,7 +50,7 @@ export const routes: Routes = [
       { path: '**', redirectTo: 'plan' },
     ],
   },
-  { path: 'parent/dashboard', canActivate: [parentAuthGuard], component: ParentDashboardPageComponent },
+  { path: 'parent/dashboard', canActivate: [parentAuthGuard], loadComponent: () => import('./parent/parent-dashboard-page.component').then((m) => m.ParentDashboardPageComponent) },
   // Reports a parent shared with this Google account (grandparents, school teachers, tutors)
   { path: 'shared', canActivate: [viewerAuthGuard], loadComponent: () => import('./shared-reports/shared-reports-page.component').then((m) => m.SharedReportsPageComponent) },
   // Admin only: sign-ups and usage (the backend checks the email on every request)

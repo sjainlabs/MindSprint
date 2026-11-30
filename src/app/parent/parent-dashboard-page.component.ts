@@ -10,6 +10,7 @@ import {
 import { AddStudentModalComponent, AddStudentPayload } from './add-student-modal.component';
 import { EditChildModalComponent, EditChildPayload } from './edit-child-modal.component';
 import { AccessCodeModalComponent } from './access-code-modal.component';
+import { ReviewModalComponent } from './review-modal.component';
 import { ShareReportsModalComponent } from './share-reports-modal.component';
 import { TeachersModalComponent } from './teachers-modal.component';
 import { TrialBannerComponent } from '../trial/trial-banner.component';
@@ -31,6 +32,7 @@ interface DashboardStudent {
     AddStudentModalComponent,
     EditChildModalComponent,
     AccessCodeModalComponent,
+    ReviewModalComponent,
     ShareReportsModalComponent,
     TeachersModalComponent,
     TrialBannerComponent,
@@ -43,7 +45,12 @@ interface DashboardStudent {
           <h1>Parent Dashboard</h1>
           <p>Manage your students and generate access codes.</p>
         </div>
-        <button class="ghost" (click)="logout()">Logout</button>
+        <div class="header-actions">
+          @if (students().length > 0) {
+            <button class="ghost" (click)="showReview.set(true)" title="Rate MindSprint and tell us what to improve">⭐ Rate us</button>
+          }
+          <button class="ghost" (click)="logout()">Logout</button>
+        </div>
       </header>
 
       <section class="card">
@@ -56,7 +63,7 @@ interface DashboardStudent {
       <section class="card child" *ngFor="let student of students()" [attr.aria-label]="student.name">
         <div class="child-head">
           <div class="who">
-            <h2>{{ student.name }}</h2>
+            <h2 translate="no">{{ student.name }}</h2>
             <p class="meta">Grade {{ student.grade || 'not set' }} · {{ student.masterySummary }}</p>
             <p class="meta" *ngIf="student.upcomingTests.length">📅 Upcoming tests: {{ student.upcomingTests.join(', ') }}</p>
             <app-trial-banner [studentId]="student.id" [compact]="true" />
@@ -136,6 +143,12 @@ interface DashboardStudent {
         }
       }
 
+      @if (showReview()) {
+        @defer {
+          <app-review-modal (closed)="showReview.set(false)" />
+        }
+      }
+
 
       <section class="card error" *ngIf="errorMessage()">{{ errorMessage() }}</section>
     </main>
@@ -149,6 +162,7 @@ interface DashboardStudent {
       button:focus-visible, .link:focus-visible, summary:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
       .primary { background: #2563eb; color: #fff; width: 100%; }
       .ghost { background: #f1f5f9; }
+      .header-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
       /* One child: who they are, then reports, practice and rewards */
       .child { display: grid; gap: 14px; }
@@ -190,6 +204,8 @@ export class ParentDashboardPageComponent implements OnInit {
   readonly sharingStudent = signal<DashboardStudent | null>(null);
   /** The child whose teachers are being shown. */
   readonly teachersFor = signal<DashboardStudent | null>(null);
+  /** The parent's rating and feedback form */
+  readonly showReview = signal(false);
   readonly studentCount = computed(() => this.students().length);
 
   ngOnInit(): void {
