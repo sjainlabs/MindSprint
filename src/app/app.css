@@ -25,6 +25,7 @@
 
 /* Brand: logo, name and a short line under it */
 .brand {
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -48,6 +49,8 @@
 
 .brand-text {
   display: grid;
+  min-width: 0;
+  overflow: hidden;
   line-height: 1.1;
 }
 
@@ -165,8 +168,8 @@
   bottom: calc(100% + 8px);
 }
 
-/* Small phones: one row; the brand already goes home, so Home is dropped */
-@media (max-width: 420px) {
+/* Phones: one row; the brand already goes home, so Home is dropped */
+@media (max-width: 540px) {
   .top-nav {
 	gap: 6px;
   }
@@ -213,8 +216,8 @@
   }
 }
 
-/* The smallest phones: the logo alone stands for the brand (its link still says MindSprint-Math home) */
-@media (max-width: 340px) {
+/* Narrow phones: the logo alone stands for the brand (its link still says MindSprint-Math home) */
+@media (max-width: 359px) {
   .brand-text {
 	display: none;
   }
