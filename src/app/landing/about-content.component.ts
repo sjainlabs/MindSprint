@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
       <section class="card ai">
         <h2>🧠 How the AI analysis works</h2>
         <p class="lead">
-          Scores tell you <em>where</em> a child loses marks. MindSprint's analysis looks for <em>why</em>, so the plan fixes
+          Scores tell you <em>where</em> a child loses marks. MindSprint-Math's analysis looks for <em>why</em>, so the plan fixes
           the cause instead of repeating the same worksheet.
         </p>
         <ol class="steps">
@@ -41,11 +41,11 @@ import { Component } from '@angular/core';
             </div>
           </li>
         </ol>
-        <p class="small">The analysis runs on Claude, Anthropic's AI. It only reads your child's MindSprint answers and practice time, and its suggestions are reviewed by a person before they apply.</p>
+        <p class="small">The analysis runs on Claude, Anthropic's AI. It only reads your child's MindSprint-Math answers and practice time, and its suggestions are reviewed by a person before they apply.</p>
       </section>
 
       <section class="card facts">
-        <h2>Inside MindSprint</h2>
+        <h2>Inside MindSprint-Math</h2>
         <ul>
           <li>📚 Over 340 topics following the CBSE syllabus from kindergarten to Grade 12, in small, mastery-based steps</li>
           <li>🧭 A 10-minute skill band check that places your child in each area of maths, even years ahead or behind school</li>

@@ -15,7 +15,7 @@ const STAR_WORDS = ['', 'Poor', 'Not great', 'OK', 'Good', 'Love it'];
   template: `
     <div class="backdrop" (click)="closed.emit()">
       <section class="modal" role="dialog" aria-modal="true" aria-labelledby="review-title" (click)="$event.stopPropagation()">
-        <h2 id="review-title">Rate MindSprint</h2>
+        <h2 id="review-title">Rate MindSprint-Math</h2>
         <p class="muted">You're one of our first families. Tell us what's working and what isn't, and we'll fix it.</p>
 
         @if (loading()) {
@@ -52,7 +52,7 @@ const STAR_WORDS = ['', 'Poor', 'Not great', 'OK', 'Good', 'Love it'];
 
           <label class="check">
             <input type="checkbox" [ngModel]="quoteOk()" (ngModelChange)="quoteOk.set($event)" />
-            <span>MindSprint may quote this review on its website, with my first name and my children's grades only.</span>
+            <span>MindSprint-Math may quote this review on its website, with my first name and my children's grades only.</span>
           </label>
 
           @if (error()) { <p class="error" role="alert">{{ error() }}</p> }

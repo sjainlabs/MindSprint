@@ -16,12 +16,12 @@ import { AccessService, AccessStatus } from '../services/access.service';
         <p class="trial ended" role="status">
           🔒 Free trial used ({{ s.usedHours }} of {{ s.hourLimit }} hours, {{ s.usedSheets }} of {{ s.sheetLimit }} sheets).
           @if (s.state === 'ended' && s.reportsUntil) { Reports stay open until {{ s.reportsUntil | date: 'd MMM y' }}. }
-          To keep practising, email <a [href]="'mailto:' + s.contactEmail + '?subject=MindSprint%20free%20trial'">{{ s.contactEmail }}</a>.
+          To keep practising, email <a [href]="'mailto:' + s.contactEmail + '?subject=MindSprint-Math%20free%20trial'">{{ s.contactEmail }}</a>.
         </p>
       } @else if (s.state === 'warning') {
         <p class="trial warning" role="status">
           ⏳ Free trial almost used: {{ s.usedHours }} of {{ s.hourLimit }} hours, {{ s.usedSheets }} of {{ s.sheetLimit }} sheets.
-          Email <a [href]="'mailto:' + s.contactEmail + '?subject=MindSprint%20free%20trial'">{{ s.contactEmail }}</a> to keep going.
+          Email <a [href]="'mailto:' + s.contactEmail + '?subject=MindSprint-Math%20free%20trial'">{{ s.contactEmail }}</a> to keep going.
         </p>
       } @else if (compact() && s.state === 'active') {
         <p class="trial active">Free trial: {{ s.usedHours }} of {{ s.hourLimit }} hours, {{ s.usedSheets }} of {{ s.sheetLimit }} sheets used.</p>

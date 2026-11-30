@@ -239,7 +239,7 @@ export class ParentAccessService {
       {
         id: `material-welcome-${student.id}`,
         title: `${student.name}'s Parent Guide`,
-        description: `A quick overview to help you support ${student.name} at home while using MindSprint.`,
+        description: `A quick overview to help you support ${student.name} at home while using MindSprint-Math.`,
         type: 'guide',
         url: '',
       },

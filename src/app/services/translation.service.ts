@@ -20,7 +20,7 @@ const EN: Record<string, string> = {
 
   // ── Welcome page ─────────────────────────────────────────────────────────────
   'welcome.eyebrow': 'Welcome to',
-  'welcome.title': 'MindSprint',
+  'welcome.title': 'MindSprint-Math',
   'welcome.subtitle': 'Fast Math. Smart Kids.',
   'welcome.description':
     'Build speed and confidence with a quick diagnostic, then practice the right worksheet level.',
@@ -54,7 +54,7 @@ const EN: Record<string, string> = {
   'kidGuide.letsStart': "Let's Start! 🚀",
   'kidGuide.stepOf': 'Step {current} of {total}',
 
-  'kidGuide.slide0.title': 'Welcome to MindSprint!',
+  'kidGuide.slide0.title': 'Welcome to MindSprint-Math!',
   'kidGuide.slide0.message': 'This is your place to get better at math every day!',
   'kidGuide.slide1.title': 'MAP Prep Mode',
   'kidGuide.slide1.message': 'Practice questions that help you grow your MAP score.',
@@ -72,14 +72,14 @@ const EN: Record<string, string> = {
 
   // ── Parent Guide ─────────────────────────────────────────────────────────────
   'parentGuide.title': 'Parent Guide',
-  'parentGuide.subtitle': 'MindSprint overview, structure, and support strategies',
+  'parentGuide.subtitle': 'MindSprint-Math overview, structure, and support strategies',
   'parentGuide.show': 'Show',
   'parentGuide.hide': 'Hide',
   'parentGuide.startLearning': 'Start Learning',
 
-  'parentGuide.section0.title': 'What is MindSprint?',
+  'parentGuide.section0.title': 'What is MindSprint-Math?',
   'parentGuide.section0.point0':
-    'MindSprint is a personalized math practice platform for grades K–8.',
+    'MindSprint-Math is a personalized math practice platform for grades K–8.',
   'parentGuide.section0.point1':
     'It supports MAP-aligned skill development with adaptive learning and daily mastery practice.',
 
@@ -436,7 +436,7 @@ const HI: Record<string, string> = {
 
   // ── Welcome page ─────────────────────────────────────────────────────────────
   'welcome.eyebrow': 'आपका स्वागत है',
-  'welcome.title': 'MindSprint',
+  'welcome.title': 'MindSprint-Math',
   'welcome.subtitle': 'तेज़ गणित। स्मार्ट बच्चे।',
   'welcome.description':
     'एक त्वरित परीक्षण से गति और आत्मविश्वास बढ़ाएं, फिर सही वर्कशीट स्तर पर अभ्यास करें।',
@@ -470,7 +470,7 @@ const HI: Record<string, string> = {
   'kidGuide.letsStart': 'चलो शुरू करते हैं! 🚀',
   'kidGuide.stepOf': 'चरण {current} / {total}',
 
-  'kidGuide.slide0.title': 'MindSprint में आपका स्वागत है!',
+  'kidGuide.slide0.title': 'MindSprint-Math में आपका स्वागत है!',
   'kidGuide.slide0.message': 'यह आपकी जगह है जहाँ आप हर दिन गणित में बेहतर बन सकते हैं!',
   'kidGuide.slide1.title': 'MAP तैयारी मोड',
   'kidGuide.slide1.message':
@@ -489,13 +489,13 @@ const HI: Record<string, string> = {
 
   // ── Parent Guide ─────────────────────────────────────────────────────────────
   'parentGuide.title': 'माता-पिता गाइड',
-  'parentGuide.subtitle': 'MindSprint अवलोकन, संरचना और सहायता रणनीतियाँ',
+  'parentGuide.subtitle': 'MindSprint-Math अवलोकन, संरचना और सहायता रणनीतियाँ',
   'parentGuide.show': 'दिखाएं',
   'parentGuide.hide': 'छुपाएं',
   'parentGuide.startLearning': 'सीखना शुरू करें',
 
-  'parentGuide.section0.title': 'MindSprint क्या है?',
-  'parentGuide.section0.point0': 'MindSprint K–8 कक्षाओं के लिए एक व्यक्तिगत गणित अभ्यास मंच है।',
+  'parentGuide.section0.title': 'MindSprint-Math क्या है?',
+  'parentGuide.section0.point0': 'MindSprint-Math K–8 कक्षाओं के लिए एक व्यक्तिगत गणित अभ्यास मंच है।',
   'parentGuide.section0.point1':
     'यह अनुकूली शिक्षण और दैनिक महारत अभ्यास के साथ MAP-संरेखित कौशल विकास का समर्थन करता है।',
 

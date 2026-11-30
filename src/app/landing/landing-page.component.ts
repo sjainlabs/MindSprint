@@ -70,7 +70,7 @@ interface Reason {
 
       <!-- 2. Why MindSprint -->
       <section class="reasons" aria-labelledby="why-title">
-        <h2 id="why-title">Why families choose MindSprint</h2>
+        <h2 id="why-title">Why families choose MindSprint-Math</h2>
         <ul>
           @for (r of reasons; track r.title) {
             <li class="reason" [class.highlight]="r.icon === '🧠'">
@@ -107,12 +107,12 @@ interface Reason {
       </section>
 
       <footer class="footer">
-        <nav aria-label="More about MindSprint">
-          <a routerLink="/about">About MindSprint</a>
+        <nav aria-label="More about MindSprint-Math">
+          <a routerLink="/about">About MindSprint-Math</a>
           <a routerLink="/how-it-works">How it works</a>
           <a routerLink="/contact">Contact us</a>
         </nav>
-        <p>© {{ year }} MindSprint</p>
+        <p>© {{ year }} MindSprint-Math</p>
       </footer>
     </main>
   `,
@@ -135,7 +135,7 @@ interface Reason {
       @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 32px; padding-top: 12px; } }
       .pitch { display: grid; gap: 16px; padding: 8px 0; }
       .eyebrow { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #4f46e5; }
-      h1 { font-size: clamp(1.75rem, 4.2vw, 2.6rem); line-height: 1.15; color: #1e1b4b; letter-spacing: -0.01em; }
+      h1 { font-size: clamp(1.45rem, 3.2vw, 2.05rem); line-height: 1.2; color: #1e1b4b; letter-spacing: -0.01em; }
       .sub { font-size: 1.08rem; line-height: 1.6; color: #334155; max-width: 60ch; }
       .sub em { font-style: normal; font-weight: 800; color: #4f46e5; }
       .ctas { display: flex; flex-wrap: wrap; gap: 10px; }

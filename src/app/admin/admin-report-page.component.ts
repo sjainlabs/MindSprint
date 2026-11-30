@@ -90,7 +90,7 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
             <p class="error" role="alert">{{ reviewError() }}</p>
           } @else if (reviewSummary(); as s) {
             @if (s.count === 0) {
-              <p class="meta">No reviews yet. Parents rate MindSprint from "⭐ Rate us" on their dashboard.</p>
+              <p class="meta">No reviews yet. Parents rate MindSprint-Math from "⭐ Rate us" on their dashboard.</p>
             } @else {
               <div class="review-top">
                 <div class="avg">

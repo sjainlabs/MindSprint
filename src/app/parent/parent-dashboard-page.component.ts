@@ -47,7 +47,7 @@ interface DashboardStudent {
         </div>
         <div class="header-actions">
           @if (students().length > 0) {
-            <button class="ghost" (click)="showReview.set(true)" title="Rate MindSprint and tell us what to improve">⭐ Rate us</button>
+            <button class="ghost" (click)="showReview.set(true)" title="Rate MindSprint-Math and tell us what to improve">⭐ Rate us</button>
           }
           <button class="ghost" (click)="logout()">Logout</button>
         </div>

@@ -157,7 +157,7 @@ export class StudyGuideService {
         return new StudyGuideError('NOT_FOUND', "There isn't a study guide for this topic yet.");
       }
       if (err.status === 0) {
-        return new StudyGuideError('NETWORK', "We couldn't reach MindSprint. Check your internet and try again.");
+        return new StudyGuideError('NETWORK', "We couldn't reach MindSprint-Math. Check your internet and try again.");
       }
     }
     return new StudyGuideError('UNKNOWN', 'Something went wrong while loading the guide.');

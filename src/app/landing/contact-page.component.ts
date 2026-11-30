@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
       <section class="card head">
         <h1>✉️ Contact us</h1>
         <p>Questions, ideas or something not working? Email us; we read every message.</p>
-        <a class="email" [href]="mailto('Hello from a MindSprint family')">{{ email }}</a>
+        <a class="email" [href]="mailto('Hello from a MindSprint-Math family')">{{ email }}</a>
       </section>
 
       <section class="card">
@@ -62,15 +62,15 @@ export class ContactPageComponent {
 
   readonly reasons = [
     { icon: '🔓', title: 'Unlock more practice', hint: 'The free trial has ended, or you want to add more children.',
-      subject: 'MindSprint free trial', body: "My child's name:\nWhat I'd like:\n" },
+      subject: 'MindSprint-Math free trial', body: "My child's name:\nWhat I'd like:\n" },
     { icon: '📈', title: "A question about my child's plan", hint: 'Their level, focus topics or a suggested update.',
       subject: "Question about my child's plan", body: "My child's name:\nMy question:\n" },
     { icon: '🐞', title: 'Something isn’t working', hint: 'Tell us what you did and what happened; a screenshot helps.',
-      subject: 'Something isn’t working in MindSprint', body: 'What I was doing:\nWhat happened:\nPhone or computer, and browser:\n' },
-    { icon: '🧑‍🏫', title: 'Teachers and tutors', hint: 'Using MindSprint with your students.',
-      subject: 'MindSprint for teachers', body: '' },
-    { icon: '💡', title: 'Ideas and feedback', hint: 'What would make MindSprint better for your family.',
-      subject: 'Feedback on MindSprint', body: '' },
+      subject: 'Something isn’t working in MindSprint-Math', body: 'What I was doing:\nWhat happened:\nPhone or computer, and browser:\n' },
+    { icon: '🧑‍🏫', title: 'Teachers and tutors', hint: 'Using MindSprint-Math with your students.',
+      subject: 'MindSprint-Math for teachers', body: '' },
+    { icon: '💡', title: 'Ideas and feedback', hint: 'What would make MindSprint-Math better for your family.',
+      subject: 'Feedback on MindSprint-Math', body: '' },
   ];
 
   mailto(subject: string, body = ''): string {

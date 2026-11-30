@@ -10,9 +10,9 @@ import { AboutContentComponent } from './about-content.component';
   template: `
     <main class="page">
       <section class="card head">
-        <h1>ℹ️ About MindSprint</h1>
+        <h1>ℹ️ About MindSprint-Math</h1>
         <p>
-          MindSprint is a maths practice app for children from kindergarten to Grade 12. It finds where each child
+          MindSprint-Math is a maths practice app for children from kindergarten to Grade 12. It finds where each child
           really is, gives them a plan and a few minutes of practice every day, and shows parents and teachers how
           they're doing.
         </p>

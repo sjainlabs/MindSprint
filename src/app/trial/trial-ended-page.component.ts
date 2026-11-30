@@ -14,7 +14,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
           ? 'The free trial ended more than 90 days ago, so reports are closed.'
           : 'You have used the free trial (10 hours or 30 sheets). Reports and history stay open for 90 days.') }}</p>
         <p>To unlock more practice, email the admin:</p>
-        <a class="btn primary" href="mailto:sjlabs.mindsprint@gmail.com?subject=MindSprint%20free%20trial">sjlabs.mindsprint&#64;gmail.com</a>
+        <a class="btn primary" href="mailto:sjlabs.mindsprint@gmail.com?subject=MindSprint-Math%20free%20trial">sjlabs.mindsprint&#64;gmail.com</a>
         <a class="link" routerLink="/">Back to home</a>
       </section>
     </main>
