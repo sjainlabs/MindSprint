@@ -22,6 +22,7 @@ import { StudyGuideIndexPageComponent } from './study-guides/study-guide-index-p
 import { parentAuthGuard } from './guards/parent-auth.guard';
 import { teacherAuthGuard } from './guards/teacher-auth.guard';
 import { adminAuthGuard } from './guards/admin-auth.guard';
+import { viewerAuthGuard } from './guards/viewer-auth.guard';
 import { studentAuthGuard } from './guards/student-auth.guard';
 import {PracticeHubComponent} from './pages/practice-hub/practice-hub.component';
 import {TopicProgressPageComponent} from './pages/topic-progress-page/topic-progress-page.component';
@@ -51,6 +52,8 @@ export const routes: Routes = [
     ],
   },
   { path: 'parent/dashboard', canActivate: [parentAuthGuard], component: ParentDashboardPageComponent },
+  // Reports a parent shared with this Google account (grandparents, school teachers, tutors)
+  { path: 'shared', canActivate: [viewerAuthGuard], loadComponent: () => import('./shared-reports/shared-reports-page.component').then((m) => m.SharedReportsPageComponent) },
   // Admin only: sign-ups and usage (the backend checks the email on every request)
   { path: 'admin', canActivate: [adminAuthGuard], loadComponent: () => import('./admin/admin-report-page.component').then((m) => m.AdminReportPageComponent) },
   { path: 'teacher', canActivate: [teacherAuthGuard], loadComponent: () => import('./teacher/teacher-dashboard-page.component').then((m) => m.TeacherDashboardPageComponent) },

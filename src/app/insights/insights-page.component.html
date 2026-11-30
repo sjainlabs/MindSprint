@@ -209,6 +209,10 @@
               You have reached the maximum number of correction attempts.
             </div>
 
+            <p *ngIf="w.detailsShared === false" class="locked-banner">
+              The parent shared scores and progress only, not the questions and answers.
+            </p>
+
             <!-- Questions -->
             <div *ngFor="let q of w.details ?? []; let i = index"
                  class="question-item"

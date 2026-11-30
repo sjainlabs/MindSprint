@@ -18,7 +18,7 @@ import { expiryDate } from './analyst-code';
             @if (until()) { <span>· access until {{ until() }}</span> }
           </p>
         </div>
-        <button type="button" class="exit" (click)="exit()">Exit</button>
+        <button type="button" class="exit" (click)="exit()">{{ viewer() ? 'All children' : 'Exit' }}</button>
       </header>
       <nav class="an-tabs" aria-label="Report sections">
         <a routerLink="plan" routerLinkActive="active" ariaCurrentWhenActive="page">📋 Learning plan</a>
@@ -48,13 +48,16 @@ export class AnalystShellComponent {
   private readonly router = inject(Router);
 
   readonly name = computed(() => this.sessions.session()?.studentName || 'Student');
+  /** Opened from the list of children shared with this Google account */
+  readonly viewer = computed(() => Boolean(this.sessions.session()?.shareId));
   readonly until = computed(() => {
     const s = this.sessions.session();
-    return s ? expiryDate(s.expiresAt) : '';
+    return s?.expiresAt ? expiryDate(s.expiresAt) : '';
   });
 
   exit(): void {
+    const viewer = this.viewer();
     this.sessions.clear();
-    void this.router.navigate(['/auth/analyst'], { replaceUrl: true });
+    void this.router.navigate([viewer ? '/shared' : '/auth/analyst'], { replaceUrl: true });
   }
 }

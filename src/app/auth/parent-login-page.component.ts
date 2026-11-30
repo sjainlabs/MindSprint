@@ -10,10 +10,8 @@ import { AuthService } from '../services/auth.service';
   template: `
     <main class="page">
       <section class="card">
-        <h1>{{ teacher ? 'Teacher Login' : 'Parent Login' }}</h1>
-        <p>{{ teacher
-          ? 'Sign in with Google to see the students parents have shared with you.'
-          : 'Sign in with Google to create and manage student accounts.' }}</p>
+        <h1>{{ heading }}</h1>
+        <p>{{ intro }}</p>
         <button class="button" (click)="login()" [disabled]="loading()">
           {{ loading() ? 'Signing in...' : 'Continue with Google' }}
         </button>
@@ -39,7 +37,17 @@ export class ParentLoginPageComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   /** ?role=teacher: the same Google sign-in, landing on the teacher page */
-  readonly teacher = inject(ActivatedRoute).snapshot.queryParamMap.get('role') === 'teacher';
+  private readonly role = inject(ActivatedRoute).snapshot.queryParamMap.get('role');
+  readonly teacher = this.role === 'teacher';
+  /** ?role=viewer: a grandparent, school teacher or tutor a parent shared reports with */
+  readonly viewer = this.role === 'viewer';
+
+  readonly heading = this.viewer ? 'Family & friends' : this.teacher ? 'Teacher Login' : 'Parent Login';
+  readonly intro = this.viewer
+    ? "Sign in with Google using the email the parent shared their child's progress with."
+    : this.teacher
+      ? 'Sign in with Google to see the students parents have shared with you.'
+      : 'Sign in with Google to create and manage student accounts.';
 
   readonly loading = signal(false);
   readonly errorMessage = signal('');
@@ -51,7 +59,7 @@ export class ParentLoginPageComponent {
     try {
       const user = await this.authService.loginParentWithGoogle();
       if (user) {
-        await this.router.navigate([this.teacher ? '/teacher' : '/parent/dashboard']);
+        await this.router.navigate([this.viewer ? '/shared' : this.teacher ? '/teacher' : '/parent/dashboard']);
       }
     } catch {
       this.errorMessage.set('Unable to sign in with Google. Please try again.');

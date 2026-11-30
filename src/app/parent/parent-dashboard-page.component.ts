@@ -10,7 +10,7 @@ import {
 import { AddStudentModalComponent, AddStudentPayload } from './add-student-modal.component';
 import { EditChildModalComponent, EditChildPayload } from './edit-child-modal.component';
 import { AccessCodeModalComponent } from './access-code-modal.component';
-import { AnalystCodeModalComponent } from './analyst-code-modal.component';
+import { ShareReportsModalComponent } from './share-reports-modal.component';
 import { TeachersModalComponent } from './teachers-modal.component';
 import { TrialBannerComponent } from '../trial/trial-banner.component';
 
@@ -31,7 +31,7 @@ interface DashboardStudent {
     AddStudentModalComponent,
     EditChildModalComponent,
     AccessCodeModalComponent,
-    AnalystCodeModalComponent,
+    ShareReportsModalComponent,
     TeachersModalComponent,
     TrialBannerComponent,
     RouterLink,
@@ -69,7 +69,7 @@ interface DashboardStudent {
                 <button role="menuitem" (click)="menu.open = false; openEdit(student)">✏️ Edit child</button>
                 <button role="menuitem" (click)="menu.open = false; generateAccessCode(student)">🔑 New login code</button>
                 <button role="menuitem" (click)="menu.open = false; teachersFor.set(student)">👩‍🏫 Teachers</button>
-                <button role="menuitem" (click)="menu.open = false; sharingStudent.set(student)">🔗 Share with analyst</button>
+                <button role="menuitem" (click)="menu.open = false; sharingStudent.set(student)">👪 Share reports</button>
               </div>
             </details>
           </div>
@@ -129,12 +129,12 @@ interface DashboardStudent {
         (closed)="teachersFor.set(null)"
       />
 
-      <app-analyst-code-modal
-        *ngIf="sharingStudent()"
-        [studentId]="sharingStudent()!.id"
-        [studentName]="sharingStudent()!.name"
-        (closed)="sharingStudent.set(null)"
-      />
+      <!-- Loaded only when opened, to keep the dashboard's first load small -->
+      @if (sharingStudent(); as sharing) {
+        @defer {
+          <app-share-reports-modal [studentId]="sharing.id" [studentName]="sharing.name" (closed)="sharingStudent.set(null)" />
+        }
+      }
 
 
       <section class="card error" *ngIf="errorMessage()">{{ errorMessage() }}</section>
@@ -186,7 +186,7 @@ export class ParentDashboardPageComponent implements OnInit {
   readonly showAddStudent = signal(false);
   readonly editingStudent = signal<DashboardStudent | null>(null);
   readonly activeAccessCode = signal('');
-  /** The child whose analyst code is being shown. */
+  /** The child whose report sharing is being shown. */
   readonly sharingStudent = signal<DashboardStudent | null>(null);
   /** The child whose teachers are being shown. */
   readonly teachersFor = signal<DashboardStudent | null>(null);

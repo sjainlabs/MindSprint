@@ -3,11 +3,16 @@ import { Injectable, computed, signal } from '@angular/core';
 export const ANALYST_SESSION_KEY = 'ms-analyst-session';
 
 export interface AnalystSession {
+  /** Guest code (old style); empty for someone the parent shared reports with by email */
   code: string;
+  /** A report share opened by a signed-in viewer (grandparent, school teacher, tutor) */
+  shareId?: string;
+  /** Viewer may see questions and answers */
+  details?: boolean;
   studentId: string;
   studentName: string;
   grade: string;
-  /** ISO timestamp; the session is unusable after it. */
+  /** ISO timestamp; the session is unusable after it. Empty: a share with no end date. */
   expiresAt: string;
 }
 
@@ -60,6 +65,7 @@ export class AnalystSessionService {
 }
 
 function isExpired(s: AnalystSession, now = Date.now()): boolean {
+  if (s.shareId && !s.expiresAt) return false;
   const expires = Date.parse(s.expiresAt);
   return Number.isNaN(expires) || expires <= now;
 }
@@ -70,7 +76,14 @@ function readStored(): AnalystSession | null {
     if (!raw) return null;
     const s = JSON.parse(raw) as Partial<AnalystSession>;
     return s && typeof s.code === 'string' && typeof s.studentId === 'string' && typeof s.expiresAt === 'string'
-      ? { code: s.code, studentId: s.studentId, studentName: s.studentName ?? '', grade: s.grade ?? '', expiresAt: s.expiresAt }
+      ? {
+          code: s.code,
+          ...(typeof s.shareId === 'string' ? { shareId: s.shareId, details: s.details === true } : {}),
+          studentId: s.studentId,
+          studentName: s.studentName ?? '',
+          grade: s.grade ?? '',
+          expiresAt: s.expiresAt,
+        }
       : null;
   } catch {
     return null;

@@ -208,7 +208,7 @@ export class LandingPageComponent {
     { icon: '👪', who: 'Parent', what: 'Sign in with Google', path: '/auth/parent-login' },
     { icon: '🎒', who: 'Student', what: 'Enter the 6-character code from your parent', path: '/auth/access-code' },
     { icon: '👩‍🏫', who: 'Teacher or tutor', what: 'Sign in with Google to see your students', path: '/auth/parent-login', query: { role: 'teacher' } },
-    { icon: '🔎', who: 'Analyst', what: 'Read-only report with an 8-character code', path: '/auth/analyst' },
+    { icon: '👵', who: 'Family & friends', what: "See a child's progress a parent shared with you", path: '/auth/parent-login', query: { role: 'viewer' } },
   ];
 
   readonly reasons: Reason[] = [
