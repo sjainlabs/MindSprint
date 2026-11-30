@@ -1,16 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { guessCurricula, type Curriculum } from '../shared/curricula';
+import { CurriculaPickerComponent } from './curricula-picker.component';
 
 export interface AddStudentPayload {
   childName: string;
   grade: string;
+  curricula: Curriculum[];
 }
 
 @Component({
   selector: 'app-add-student-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CurriculaPickerComponent],
   template: `
     <div class="backdrop" (click)="closed.emit()">
       <section class="modal" (click)="$event.stopPropagation()">
@@ -24,6 +27,8 @@ export interface AddStudentPayload {
           <option *ngFor="let option of grades" [value]="option">{{ option }}</option>
         </select>
 
+        <app-curricula-picker [value]="curricula" (valueChange)="curricula = $event" />
+
         <div class="actions">
           <button class="secondary" (click)="closed.emit()">Cancel</button>
           <button class="primary" (click)="submit()" [disabled]="!childName.trim() || !grade">Create</button>
@@ -34,7 +39,7 @@ export interface AddStudentPayload {
   styles: [
     `
       .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: grid; place-items: center; padding: 16px; }
-      .modal { width: min(420px, 100%); background: #fff; border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+      .modal { width: min(440px, 100%); box-sizing: border-box; max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
       .label { font-weight: 700; color: #0f172a; }
       .input { border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; font-size: 1rem; }
       .actions { display: flex; gap: 10px; justify-content: flex-end; }
@@ -53,8 +58,9 @@ export class AddStudentModalComponent {
   readonly grades = ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
   childName = '';
   grade = '';
+  curricula: Curriculum[] = guessCurricula();
 
   submit(): void {
-    this.saved.emit({ childName: this.childName.trim(), grade: this.grade });
+    this.saved.emit({ childName: this.childName.trim(), grade: this.grade, curricula: this.curricula });
   }
 }

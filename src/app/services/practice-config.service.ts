@@ -31,6 +31,8 @@ export interface EnhancedTopic {
   band?: string;
   /** Optional stretch practice: olympiad, SAT/ACT or AP/Advanced, outside the learning plan */
   challenge?: 'olympiad' | 'sat-act' | 'advanced';
+  /** Set only on topics one country's syllabus teaches; shared maths has none */
+  curriculum?: 'india' | 'us';
 }
 
 export interface EnhancedSyllabusResponse {

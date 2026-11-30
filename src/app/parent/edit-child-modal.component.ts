@@ -1,16 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { type Curriculum } from '../shared/curricula';
+import { CurriculaPickerComponent } from './curricula-picker.component';
 
 export interface EditChildPayload {
   childName: string;
   grade: string;
+  curricula: Curriculum[];
 }
 
 @Component({
   selector: 'app-edit-child-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CurriculaPickerComponent],
   template: `
     <div class="backdrop" (click)="closed.emit()">
       <section class="modal" (click)="$event.stopPropagation()">
@@ -31,6 +34,8 @@ export interface EditChildPayload {
           <option *ngFor="let option of grades" [value]="option">{{ option }}</option>
         </select>
 
+        <app-curricula-picker [value]="curricula" (valueChange)="curricula = $event" />
+
         <div class="actions">
           <button class="secondary" (click)="closed.emit()">Cancel</button>
           <button class="primary" (click)="submit()" [disabled]="!childName.trim() || !grade">Save</button>
@@ -41,7 +46,7 @@ export interface EditChildPayload {
   styles: [
     `
       .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: grid; place-items: center; padding: 16px; }
-      .modal { width: min(420px, 100%); background: #fff; border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+      .modal { width: min(440px, 100%); box-sizing: border-box; max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
       .label { font-weight: 700; color: #0f172a; }
       .input { border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; font-size: 1rem; }
       .actions { display: flex; gap: 10px; justify-content: flex-end; }
@@ -55,13 +60,18 @@ export interface EditChildPayload {
 export class EditChildModalComponent {
   @Input() childName = '';
   @Input() grade = '';
+  /** Nothing saved yet means every topic, shown as both ticked */
+  @Input() set initialCurricula(value: Curriculum[] | undefined) {
+    this.curricula = value && value.length > 0 ? [...value] : ['india', 'us'];
+  }
+  curricula: Curriculum[] = ['india', 'us'];
   @Output() readonly saved = new EventEmitter<EditChildPayload>();
   @Output() readonly closed = new EventEmitter<void>();
 
   readonly grades = ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
   submit(): void {
-    this.saved.emit({ childName: this.childName.trim(), grade: this.grade });
+    this.saved.emit({ childName: this.childName.trim(), grade: this.grade, curricula: this.curricula });
   }
 }
 

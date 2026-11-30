@@ -142,7 +142,8 @@ export class PracticeHubComponent implements OnInit {
 
     try {
       // 1. Load static modular topics from FE catalog
-      const staticTopics = this.catalog.getCatalog();
+      // Shared maths plus the topics of the school maths this child follows
+      const staticTopics = await this.catalog.catalogFor(studentId);
 
       // 2. Load dynamic mastery insights
       const insights = await this.api.getFullInsights(studentId);

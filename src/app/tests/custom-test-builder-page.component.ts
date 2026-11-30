@@ -136,8 +136,7 @@ export class CustomTestBuilderPageComponent implements OnInit {
   async loadTopics(): Promise<void> {
     this.loading.set(true);
     this.loadError.set('');
-    await this.catalog.loadMergedCatalogAsync();
-    const topics = this.catalog.getCatalog();
+    const topics = await this.catalog.catalogFor(this.studentId);
     this.topics.set(topics);
     this.loading.set(false);
 

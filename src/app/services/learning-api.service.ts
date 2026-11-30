@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import type { Curriculum } from '../shared/curricula';
 import { HttpClient } from '@angular/common/http';
 import {firstValueFrom, map, Observable} from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -24,6 +25,8 @@ export interface ParentStudentSummary {
   masterySummary: string;
   upcomingTests: string[];
   accessCode?: string;
+  /** The school maths the child follows; empty = every topic */
+  curricula?: Curriculum[];
 }
 
 export interface ParentStudentsResponse {
@@ -33,18 +36,25 @@ export interface ParentStudentsResponse {
 export interface StudentCreateRequest {
   childName: string;
   grade: string;
+  curricula?: Curriculum[];
 }
 
+/** The server sends id and name; studentId and childName are older names kept for safety */
 export interface StudentCreateResponse {
-  studentId: string;
-  childName: string;
+  id?: string;
+  name?: string;
+  studentId?: string;
+  childName?: string;
   grade: string;
   accessCode: string;
+  curricula?: Curriculum[];
 }
 
+/** Only the fields sent change; sending the grade also restarts the plan's "still in this grade?" check */
 export interface StudentUpdateRequest {
-  childName: string;
-  grade: string;
+  childName?: string;
+  grade?: string;
+  curricula?: Curriculum[];
 }
 
 export interface GenerateAccessCodeResponse {

@@ -130,8 +130,8 @@ export class FocusEditorComponent implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    await this.catalog.loadMergedCatalogAsync();
-    const all = this.catalog.getCatalog();
+    // Only topics of the school maths this child follows
+    const all = await this.catalog.catalogFor(this.studentId());
     this.topics.set(all);
     const focus = this.current();
     if (focus) {
