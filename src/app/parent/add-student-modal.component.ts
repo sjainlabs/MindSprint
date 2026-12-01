@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, Input, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { guessCurricula, type Curriculum } from '../shared/curricula';
 import { CurriculaPickerComponent } from './curricula-picker.component';
@@ -31,7 +31,7 @@ export interface AddStudentPayload {
 
         <div class="actions">
           <button class="secondary" (click)="closed.emit()">Cancel</button>
-          <button class="primary" (click)="submit()" [disabled]="!childName.trim() || !grade">Create</button>
+          <button class="primary" (click)="submit()" [disabled]="busy || !childName.trim() || !grade">{{ busy ? 'Creating…' : 'Create' }}</button>
         </div>
       </section>
     </div>
@@ -52,6 +52,8 @@ export interface AddStudentPayload {
   ],
 })
 export class AddStudentModalComponent {
+  /** While the child is being saved, so a double tap can't add them twice */
+  @Input() busy = false;
   @Output() readonly saved = new EventEmitter<AddStudentPayload>();
   @Output() readonly closed = new EventEmitter<void>();
 
@@ -61,6 +63,7 @@ export class AddStudentModalComponent {
   curricula: Curriculum[] = guessCurricula();
 
   submit(): void {
+    if (this.busy) return;
     this.saved.emit({ childName: this.childName.trim(), grade: this.grade, curricula: this.curricula });
   }
 }

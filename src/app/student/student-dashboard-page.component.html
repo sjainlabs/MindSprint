@@ -9,6 +9,26 @@
     }
   </div>
 
+  <!-- Until the skill check is done: the first thing on the page, for the kid and the parent -->
+  @if (phase() === 'ready' && plan() && !plan()!.placement && canAct()) {
+    <section class="skill-banner" aria-labelledby="skill-banner-title">
+      <span class="sb-icon" aria-hidden="true"><span class="bulb">💡</span><span class="sparkle s1">✨</span><span class="sparkle s2">⭐</span></span>
+      <div class="sb-text">
+        @if (parentMode()) {
+          <h2 id="skill-banner-title">What's your child's skill band?</h2>
+          <p>About 20 questions, no timer. It finds where your child really is in each area of maths, so daily practice is never too easy or too hard.</p>
+        } @else {
+          <h2 id="skill-banner-title">What's your skill band? 🤔</h2>
+          <p>Solve about 20 puzzles, no timer, and unlock your skill band ⭐. Some kids find they're already ahead of their grade. Will you?</p>
+        }
+        <div class="sb-actions">
+          <a routerLink="/placement" class="sb-go">{{ parentMode() ? 'Start the skill check ▶' : '💡 Find my skill band' }}</a>
+          <app-skill-band-info label="a skill band" />
+        </div>
+      </div>
+    </section>
+  }
+
   @if (canAct() && !parentMode()) {
     <app-trial-banner [studentId]="studentId()" />
     <app-rewards-bar />
@@ -16,25 +36,24 @@
 
   <!-- Placement: offered until done; afterwards, where it placed the kid -->
   @if (phase() === 'ready' && plan(); as p) {
-    @if (!p.placement && canAct() && !parentMode()) {
-      <div class="placement-card">
-        <a routerLink="/placement" class="placement-link">
-          <span class="tile-icon" aria-hidden="true">🧭</span>
-          <span class="tile-text">
-            <span class="tile-name">Find my skill band</span>
-            <span class="tile-hint">About 20 questions, no timer. Your plan starts from what you show.</span>
-          </span>
-          <span class="go" aria-hidden="true">→</span>
-        </a>
-        <app-skill-band-info />
-      </div>
-    } @else if (p.placement; as pl) {
-      <section class="placed" aria-label="Placement">
-        <p class="placed-line">
-          🧭 School Grade {{ gradeLabel(pl.schoolGrade) }} · skill band <strong>Grade {{ gradeLabel(pl.headlineGrade) }}</strong>
-          <app-skill-band-info label="the skill band" />
-          @if (pl.pace === 'deepen' && pl.headlineGrade > pl.schoolGrade + 1) { <span class="muted">(going deeper near Grade {{ gradeLabel(pl.schoolGrade + 1) }})</span> }
-        </p>
+    @if (p.placement; as pl) {
+      <section class="placed" aria-label="Skill band">
+        <div class="band-row">
+          <span class="band-badge" aria-hidden="true"><span class="band-star">⭐</span><span class="band-grade">{{ gradeLabel(pl.headlineGrade) }}</span></span>
+          <div class="band-text">
+            <p class="band-title">{{ parentMode() ? 'Skill band' : 'My skill band' }}: <strong>Grade {{ gradeLabel(pl.headlineGrade) }}</strong> <app-skill-band-info label="the skill band" /></p>
+            <p class="band-note">
+              @if (pl.headlineGrade > pl.schoolGrade) {
+                🚀 {{ pl.headlineGrade - pl.schoolGrade }} {{ pl.headlineGrade - pl.schoolGrade === 1 ? 'grade' : 'grades' }} ahead of school (Grade {{ gradeLabel(pl.schoolGrade) }})!
+              } @else if (pl.headlineGrade === pl.schoolGrade) {
+                🎯 Right at {{ parentMode() ? 'their' : 'your' }} school grade
+              } @else {
+                🌱 {{ parentMode() ? 'Practice starts here and climbs to' : 'Your practice starts here and climbs to' }} Grade {{ gradeLabel(pl.schoolGrade) }}
+              }
+              @if (pl.pace === 'deepen' && pl.headlineGrade > pl.schoolGrade + 1) { <span class="muted">(going deeper near Grade {{ gradeLabel(pl.schoolGrade + 1) }})</span> }
+            </p>
+          </div>
+        </div>
         @if (parentMode()) {
           <p class="muted small">
             @for (s of pl.strands; track s.strand; let last = $last) {{{ s.strand }} {{ gradeLabel(s.grade) }}{{ last ? '' : ' · ' }}}
@@ -48,7 +67,7 @@
           }
         }
         @if (canAct()) {
-          <a routerLink="/placement" [queryParams]="{ restart: 1 }" class="link small">Find my skill band again</a>
+          <a routerLink="/placement" [queryParams]="{ restart: 1 }" class="band-again">💡 {{ parentMode() ? 'Check the skill band again' : 'Gone up? Check again' }}</a>
         }
       </section>
     }

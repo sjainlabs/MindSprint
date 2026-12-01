@@ -48,12 +48,37 @@
 .grade-check .muted { margin: 0; }
 
 /* Placement: the offer, then where it placed the kid */
-.placement-card { display: flex; align-items: center; gap: 10px; border-radius: 16px; padding: 12px 14px 12px 16px; background: linear-gradient(120deg, #ecfeff, #eef2ff); border: 2px solid #a5f3fc; }
-.placement-link { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; text-decoration: none; color: #0f172a; padding: 4px 0; }
-.placement-card .go { font-size: 1.4rem; font-weight: 800; color: #0e7490; }
-.placed { display: grid; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; }
+.skill-banner { display: flex; gap: 14px; align-items: flex-start; border-radius: 18px; padding: 16px 18px; color: #fff; background: linear-gradient(120deg, #3b82f6, #6d28d9); box-shadow: 0 8px 24px rgba(79, 70, 229, 0.25); }
+.sb-icon { position: relative; font-size: 2.6rem; line-height: 1; flex: none; width: 3rem; }
+.sb-icon .bulb { display: inline-block; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85)); animation: bulb-glow 2.4s ease-in-out infinite; }
+.sb-icon .sparkle { position: absolute; font-size: 1rem; animation: sparkle 2.4s ease-in-out infinite; }
+.sb-icon .s1 { top: -6px; right: -6px; }
+.sb-icon .s2 { bottom: -2px; left: -8px; font-size: 0.85rem; animation-delay: 1.2s; }
+@keyframes bulb-glow { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6)); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 16px rgba(250, 204, 21, 1)); } }
+@keyframes sparkle { 0%, 100% { opacity: 0.2; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .sb-icon .bulb, .sb-icon .sparkle, .band-star { animation: none; } }
+.sb-text { display: grid; gap: 6px; min-width: 0; }
+.skill-banner h2 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #fff; }
+.skill-banner p { margin: 0; color: #e0e7ff; font-weight: 600; }
+.sb-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.sb-go { display: inline-block; background: #facc15; color: #1e1b4b; font-weight: 800; text-decoration: none; border-radius: 12px; padding: 10px 16px; }
+.sb-go:hover { background: #fde047; }
+.sb-go:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 480px) { .skill-banner { padding: 14px; gap: 10px; } .sb-icon { font-size: 1.9rem; } }
+.placed { display: grid; gap: 8px; background: linear-gradient(120deg, #fffbeb, #f5f3ff); border: 2px solid #fde68a; border-radius: 16px; padding: 12px 14px; }
 .placed p { margin: 0; }
-.placed-line { color: #1e293b; }
+.band-row { display: flex; align-items: center; gap: 12px; }
+.band-badge { position: relative; flex: none; width: 56px; height: 56px; display: grid; place-items: center; }
+.band-star { font-size: 3.3rem; line-height: 1; filter: drop-shadow(0 3px 6px rgba(234, 179, 8, 0.45)); animation: band-twinkle 3s ease-in-out infinite; }
+.band-grade { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 6px; font-weight: 900; font-size: 1.05rem; color: #7c2d12; }
+.band-text { display: grid; gap: 2px; min-width: 0; }
+.band-title { color: #1e293b; font-size: 1.05rem; }
+.band-title strong { color: #6d28d9; }
+.band-note { color: #475569; font-weight: 600; font-size: 0.92rem; }
+.band-again { justify-self: start; text-decoration: none; font-weight: 800; color: #6d28d9; background: #ede9fe; border-radius: 999px; padding: 7px 14px; font-size: 0.9rem; }
+.band-again:hover { background: #ddd6fe; }
+.band-again:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
+@keyframes band-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.08) rotate(-6deg); } }
 .pace { display: inline-flex; background: #f1f5f9; border-radius: 12px; padding: 3px; gap: 3px; justify-self: start; }
 .pace button { border: 0; background: none; padding: 6px 12px; border-radius: 10px; font-weight: 800; color: #475569; cursor: pointer; min-height: 36px; }
 .pace button.active { background: #fff; color: #1e1b4b; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15); }

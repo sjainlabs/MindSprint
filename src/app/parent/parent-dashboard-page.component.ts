@@ -25,6 +25,9 @@ interface DashboardStudent {
   upcomingTests: string[];
   accessCode?: string;
   curricula: Curriculum[];
+  /** Unknown until the server says; the prompt shows only for 'not-started' */
+  skillCheck?: 'not-started' | 'done' | 'skipped';
+  skillBand?: { grade: number; schoolGrade: number; checkedAt: string };
 }
 
 @Component({
@@ -56,6 +59,21 @@ interface DashboardStudent {
         </div>
       </header>
 
+      <!-- The first thing to do with a new child: find their level -->
+      <section class="skill-banner" *ngIf="needSkillCheck().length" aria-labelledby="skill-banner-title">
+        <span class="sb-icon" aria-hidden="true"><span class="bulb">💡</span><span class="sparkle s1">✨</span><span class="sparkle s2">⭐</span></span>
+        <div class="sb-text">
+          <h2 id="skill-banner-title" *ngIf="needSkillCheck().length === 1">What's <span translate="no">{{ needSkillCheck()[0].name }}</span>'s skill band?</h2>
+          <h2 id="skill-banner-title" *ngIf="needSkillCheck().length > 1">What's each child's skill band?</h2>
+          <p>About 20 questions, no timer, on this device or theirs. It finds where your child really is in each area of maths, so daily practice is never too easy or too hard.</p>
+          <div class="sb-actions">
+            <button type="button" class="sb-go" *ngFor="let student of needSkillCheck()" (click)="startSkillCheck(student)">
+              Start as <span translate="no">{{ student.name }}</span> ▶
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section class="card">
         <button class="primary" (click)="showAddStudent.set(true)">Add Student</button>
       </section>
@@ -76,6 +94,21 @@ interface DashboardStudent {
                 <button type="button" [disabled]="savingCurricula() === student.id" (click)="chooseCurricula(student, ['us'])">🇺🇸 US</button>
                 <button type="button" [disabled]="savingCurricula() === student.id" (click)="chooseCurricula(student, ['india', 'us'])">Both</button>
               </div>
+            </div>
+            <!-- The skill band: a star to be proud of, or the invitation to find it -->
+            <div class="band" *ngIf="student.skillCheck">
+              <ng-container *ngIf="student.skillBand as band; else noBand">
+                <span class="band-star" aria-hidden="true">⭐</span>
+                <span class="band-text">Skill band <strong>{{ gradeName(band.grade) }}</strong>
+                  <span class="band-note">{{ bandNote(band) }}</span>
+                </span>
+                <button type="button" class="band-btn" (click)="startSkillCheck(student, true)">💡 Check again</button>
+              </ng-container>
+              <ng-template #noBand>
+                <span class="band-star" aria-hidden="true">💡</span>
+                <span class="band-text">Skill band <strong>not found yet</strong></span>
+                <button type="button" class="band-btn" (click)="startSkillCheck(student)">Find it ▶</button>
+              </ng-template>
             </div>
             <p class="meta" *ngIf="student.upcomingTests.length">📅 Upcoming tests: {{ student.upcomingTests.join(', ') }}</p>
             <app-trial-banner [studentId]="student.id" [compact]="true" />
@@ -124,6 +157,7 @@ interface DashboardStudent {
       <app-add-student-modal
         *ngIf="showAddStudent()"
         (closed)="showAddStudent.set(false)"
+        [busy]="addingStudent()"
         (saved)="addStudent($event)"
       />
 
@@ -139,7 +173,10 @@ interface DashboardStudent {
       <app-access-code-modal
         *ngIf="activeAccessCode()"
         [code]="activeAccessCode()!"
+        [childName]="codeFor()?.name ?? ''"
+        [offerSkillCheck]="codeFor()?.skillCheck === 'not-started'"
         (closed)="activeAccessCode.set('')"
+        (startSkillCheck)="startSkillCheck(codeFor()!)"
       />
 
       <app-teachers-modal
@@ -184,6 +221,31 @@ interface DashboardStudent {
       .meta { font-size: 0.9rem; color: #475569; overflow-wrap: anywhere; }
       .ask-curricula { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; display: grid; gap: 8px; }
       .ask-curricula p { margin: 0; font-size: 0.9rem; color: #1e293b; }
+      .skill-banner { display: flex; gap: 14px; align-items: flex-start; border-radius: 18px; padding: 16px 18px; color: #fff; background: linear-gradient(120deg, #3b82f6, #6d28d9); box-shadow: 0 8px 24px rgba(79, 70, 229, 0.25); }
+      .sb-icon { position: relative; font-size: 2.6rem; line-height: 1; flex: none; width: 3rem; }
+      .sb-icon .bulb { display: inline-block; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85)); animation: bulb-glow 2.4s ease-in-out infinite; }
+      .sb-icon .sparkle { position: absolute; font-size: 1rem; animation: sparkle 2.4s ease-in-out infinite; }
+      .sb-icon .s1 { top: -6px; right: -6px; }
+      .sb-icon .s2 { bottom: -2px; left: -8px; font-size: 0.85rem; animation-delay: 1.2s; }
+      @keyframes bulb-glow { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6)); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 16px rgba(250, 204, 21, 1)); } }
+      @keyframes sparkle { 0%, 100% { opacity: 0.2; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
+      .band { margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-radius: 14px; background: linear-gradient(120deg, #fffbeb, #f5f3ff); border: 2px solid #fde68a; }
+      .band-star { font-size: 1.7rem; line-height: 1; filter: drop-shadow(0 2px 4px rgba(234, 179, 8, 0.45)); }
+      .band-text { display: grid; gap: 1px; flex: 1; min-width: 140px; color: #1e293b; font-size: 0.95rem; }
+      .band-text strong { color: #6d28d9; }
+      .band-note { color: #475569; font-weight: 600; font-size: 0.85rem; }
+      .band-btn { border: 0; border-radius: 999px; background: #ede9fe; color: #6d28d9; font-weight: 800; padding: 7px 14px; cursor: pointer; }
+      .band-btn:hover { background: #ddd6fe; }
+      .band-btn:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) { .sb-icon .bulb, .sb-icon .sparkle { animation: none; } }
+      .sb-text { display: grid; gap: 6px; min-width: 0; }
+      .skill-banner h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: #fff; }
+      .skill-banner p { margin: 0; color: #e0e7ff; font-weight: 600; }
+      .sb-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+      .sb-go { border: 0; background: #facc15; color: #1e1b4b; font-weight: 800; border-radius: 12px; padding: 10px 16px; cursor: pointer; font-size: 0.95rem; }
+      .sb-go:hover { background: #fde047; }
+      .sb-go:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      @media (max-width: 480px) { .skill-banner { padding: 14px; gap: 10px; } .sb-icon { font-size: 1.9rem; } }
       .ask-choices { display: flex; flex-wrap: wrap; gap: 8px; }
       .ask-choices button { border: 1px solid #93c5fd; background: #fff; color: #1d4ed8; border-radius: 999px; padding: 8px 14px; min-height: 40px; font: inherit; font-weight: 700; cursor: pointer; }
       .ask-choices button:hover { background: #dbeafe; }
@@ -221,6 +283,12 @@ export class ParentDashboardPageComponent implements OnInit {
   readonly showAddStudent = signal(false);
   readonly editingStudent = signal<DashboardStudent | null>(null);
   readonly activeAccessCode = signal('');
+  /** The child the code on screen belongs to */
+  readonly codeFor = signal<DashboardStudent | null>(null);
+  /** A child is being saved: stops a double tap adding them twice */
+  readonly addingStudent = signal(false);
+  /** Children who haven't found their level yet, for the banner at the top */
+  readonly needSkillCheck = computed(() => this.students().filter((student) => student.skillCheck === 'not-started'));
   /** The child whose report sharing is being shown. */
   readonly sharingStudent = signal<DashboardStudent | null>(null);
   /** The child whose teachers are being shown. */
@@ -254,14 +322,19 @@ export class ParentDashboardPageComponent implements OnInit {
       return;
     }
 
+    if (this.addingStudent()) return;
+    this.addingStudent.set(true);
     try {
       const created = await this.api.createStudent(payload);
       const createdStudent = this.mapCreatedStudent(created, payload);
       this.students.set([createdStudent, ...this.students()]);
       this.showAddStudent.set(false);
+      this.codeFor.set(createdStudent);
       this.activeAccessCode.set(created.accessCode);
     } catch (error) {
       this.errorMessage.set(error instanceof Error ? error.message : 'Unable to add student.');
+    } finally {
+      this.addingStudent.set(false);
     }
   }
 
@@ -308,6 +381,7 @@ export class ParentDashboardPageComponent implements OnInit {
   async generateAccessCode(student: DashboardStudent): Promise<void> {
     try {
       const response = await this.api.generateAccessCode(student.id);
+      this.codeFor.set(student);
       this.activeAccessCode.set(response.accessCode);
       this.students.set(
         this.students().map((entry) =>
@@ -321,7 +395,28 @@ export class ParentDashboardPageComponent implements OnInit {
 
   async openStudentView(student: DashboardStudent): Promise<void> {
     this.authService.setActiveStudentId(student.id);
-    await this.router.navigate(['/student/dashboard']);
+    // A child opened for the first time starts with the skill check, as a code sign-in does
+    await this.router.navigate([student.skillCheck === 'not-started' ? '/placement' : '/student/dashboard']);
+  }
+
+  /** Opens the app as the child, straight into the skill check (a fresh one with `again`) */
+  async startSkillCheck(student: DashboardStudent, again = false): Promise<void> {
+    this.activeAccessCode.set('');
+    this.authService.setActiveStudentId(student.id);
+    if (again) await this.router.navigate(['/placement'], { queryParams: { restart: 1 } });
+    else await this.router.navigate(['/placement']);
+  }
+
+  gradeName(grade: number): string {
+    return grade === 0 ? 'Kindergarten' : `Grade ${grade}`;
+  }
+
+  /** How the band compares with school, in a few words */
+  bandNote(band: { grade: number; schoolGrade: number }): string {
+    const ahead = band.grade - band.schoolGrade;
+    if (ahead > 0) return `🚀 ${ahead} ${ahead === 1 ? 'grade' : 'grades'} ahead of school`;
+    if (ahead === 0) return '🎯 at school grade';
+    return '🌱 building up to school grade';
   }
 
   async logout(): Promise<void> {
@@ -338,6 +433,8 @@ export class ParentDashboardPageComponent implements OnInit {
       upcomingTests: student.upcomingTests ?? [],
       accessCode: student.accessCode,
       curricula: normaliseCurricula(student.curricula),
+      skillCheck: student.skillCheck,
+      skillBand: student.skillBand,
     };
   }
 
@@ -350,6 +447,7 @@ export class ParentDashboardPageComponent implements OnInit {
       upcomingTests: [],
       accessCode: student.accessCode,
       curricula: normaliseCurricula(student.curricula ?? payload.curricula),
+      skillCheck: 'not-started',
     };
   }
 }

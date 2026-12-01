@@ -27,6 +27,10 @@ export interface ParentStudentSummary {
   accessCode?: string;
   /** The school maths the child follows; empty = every topic */
   curricula?: Curriculum[];
+  /** Whether the child has found their level with the skill check */
+  skillCheck?: 'not-started' | 'done' | 'skipped';
+  /** Where the last finished skill check placed the child */
+  skillBand?: { grade: number; schoolGrade: number; checkedAt: string };
 }
 
 export interface ParentStudentsResponse {
