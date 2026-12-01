@@ -16,6 +16,7 @@ import { ShareReportsModalComponent } from './share-reports-modal.component';
 import { TeachersModalComponent } from './teachers-modal.component';
 import { TrialBannerComponent } from '../trial/trial-banner.component';
 import { curriculaText, normaliseCurricula, type Curriculum } from '../shared/curricula';
+import { recheckDue } from '../shared/skill-recheck';
 
 interface DashboardStudent {
   id: string;
@@ -101,8 +102,9 @@ interface DashboardStudent {
                 <span class="band-star" aria-hidden="true">⭐</span>
                 <span class="band-text">Skill band <strong>{{ gradeName(band.grade) }}</strong>
                   <span class="band-note">{{ bandNote(band) }}</span>
+                  <span class="band-due" *ngIf="recheckDue(band.checkedAt)">🔔 4 weeks since the last check: an optional re-check shows the progress</span>
                 </span>
-                <button type="button" class="band-btn" (click)="startSkillCheck(student, true)">💡 Check again</button>
+                <button type="button" class="band-btn" [class.due]="recheckDue(band.checkedAt)" (click)="startSkillCheck(student, true)">💡 {{ recheckDue(band.checkedAt) ? 'Re-check now' : 'Check again' }}</button>
               </ng-container>
               <ng-template #noBand>
                 <span class="band-star" aria-hidden="true">💡</span>
@@ -236,6 +238,8 @@ interface DashboardStudent {
       .band-note { color: #475569; font-weight: 600; font-size: 0.85rem; }
       .band-btn { border: 0; border-radius: 999px; background: #ede9fe; color: #6d28d9; font-weight: 800; padding: 7px 14px; cursor: pointer; }
       .band-btn:hover { background: #ddd6fe; }
+      .band-btn.due { background: #6d28d9; color: #fff; }
+      .band-due { color: #6d28d9; font-weight: 700; font-size: 0.82rem; }
       .band-btn:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
       @media (prefers-reduced-motion: reduce) { .sb-icon .bulb, .sb-icon .sparkle { animation: none; } }
       .sb-text { display: grid; gap: 6px; min-width: 0; }
@@ -406,6 +410,8 @@ export class ParentDashboardPageComponent implements OnInit {
     if (again) await this.router.navigate(['/placement'], { queryParams: { restart: 1 } });
     else await this.router.navigate(['/placement']);
   }
+
+  readonly recheckDue = (checkedAt: string) => recheckDue(checkedAt);
 
   gradeName(grade: number): string {
     return grade === 0 ? 'Kindergarten' : `Grade ${grade}`;

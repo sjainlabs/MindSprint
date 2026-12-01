@@ -17,6 +17,7 @@ import { SkillBandInfoComponent } from '../placement/skill-band-info.component';
 import { PlanViewComponent } from './plan-view.component';
 import { RewardsBarComponent } from '../rewards/rewards-bar.component';
 import { TrialBannerComponent } from '../trial/trial-banner.component';
+import { offerRecheck, snoozeRecheck } from '../shared/skill-recheck';
 
 type Phase = 'loading' | 'ready' | 'grade' | 'error';
 
@@ -174,6 +175,20 @@ export class StudentDashboardPageComponent implements OnInit {
   readonly gradeLabel = gradeLabel;
 
   readonly paceBusy = signal(false);
+
+  /** Set by "Maybe later", so the invitation goes away at once */
+  private readonly recheckPutOff = signal(false);
+  /** The optional re-check, 4 weeks after the last skill check, for the kid on their own dashboard */
+  readonly showRecheck = computed(() => {
+    const placement = this.plan()?.placement;
+    if (!placement || placement.status !== 'done' || !this.canAct() || this.teacherView || this.recheckPutOff()) return false;
+    return offerRecheck(this.studentId(), placement.completedAt);
+  });
+
+  laterRecheck(): void {
+    snoozeRecheck(this.studentId());
+    this.recheckPutOff.set(true);
+  }
 
   /** Parents: move ahead to the placed grade, or stay near school and go deeper. */
   async setPace(pace: PlacementPace): Promise<void> {

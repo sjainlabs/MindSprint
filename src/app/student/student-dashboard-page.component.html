@@ -37,7 +37,17 @@
   <!-- Placement: offered until done; afterwards, where it placed the kid -->
   @if (phase() === 'ready' && plan(); as p) {
     @if (p.placement; as pl) {
-      <section class="placed" aria-label="Skill band">
+      <section class="placed" [class.due]="showRecheck()" aria-label="Skill band">
+        @if (showRecheck()) {
+          <div class="recheck" role="note">
+            <p class="recheck-title">{{ parentMode() ? '🔔 4 weeks since the last skill check' : '🎉 4 weeks of practice! Has your skill band gone up?' }}</p>
+            <p class="recheck-text">{{ parentMode() ? 'An optional re-check shows how far practice has taken them. Mastered topics stay mastered.' : 'Take the check again and find out. It\'s optional, and nothing you\'ve learned is lost.' }}</p>
+            <div class="recheck-actions">
+              <a routerLink="/placement" [queryParams]="{ restart: 1 }" class="sb-go">💡 {{ parentMode() ? 'Re-check now' : 'Check my band' }}</a>
+              <button type="button" class="later" (click)="laterRecheck()">Maybe later</button>
+            </div>
+          </div>
+        }
         <div class="band-row">
           <span class="band-badge" aria-hidden="true"><span class="band-star">⭐</span><span class="band-grade">{{ gradeLabel(pl.headlineGrade) }}</span></span>
           <div class="band-text">
@@ -66,7 +76,7 @@
             <p class="muted small">{{ pl.pace === 'deepen' ? 'Stays within a grade of school, with harder bands and word problems.' : 'Works at the placed grade, ahead of school.' }}</p>
           }
         }
-        @if (canAct()) {
+        @if (canAct() && !showRecheck()) {
           <a routerLink="/placement" [queryParams]="{ restart: 1 }" class="band-again">💡 {{ parentMode() ? 'Check the skill band again' : 'Gone up? Check again' }}</a>
         }
       </section>
