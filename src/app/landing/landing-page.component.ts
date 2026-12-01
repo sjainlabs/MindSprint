@@ -104,6 +104,7 @@ interface Reason {
         <h2>Ready to find your child's level?</h2>
         <p>Set up takes two minutes. Your child can start their skill check today.</p>
         <a routerLink="/auth/parent-login" class="btn primary">Get started as a parent</a>
+        <a routerLink="/about" class="story-link">Built by a parent, for their Grade 3 daughter. Read why →</a>
       </section>
 
       <footer class="footer">
@@ -127,6 +128,9 @@ interface Reason {
       .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 800; text-decoration: none; }
       .btn.primary { background: #2563eb; color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25); }
       .btn.primary:hover { background: #1d4ed8; }
+      .story-link { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.5); }
+      .story-link:hover { text-decoration-color: #fff; }
+      .story-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 4px; }
       .btn.ghost { background: #fff; color: #1e3a8a; border: 2px solid #c7d2fe; }
       .btn.ghost:hover { border-color: #93c5fd; }
 
