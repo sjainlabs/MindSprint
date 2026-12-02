@@ -62,3 +62,10 @@ export function kindergartenYear(topic: { cbseGrade?: number | null; band?: stri
   if (['5A', '4A', '3A', '2A', 'A'].includes(band)) return 'UKG';
   return null;
 }
+
+/**
+ * Whether to send a child to the skill check first. LKG is the first year of school maths, so there
+ * is nothing below it to place them into: they start practising straight away (the check stays
+ * available from the dashboard for later).
+ */
+export const skillCheckFirst = (grade: string | null | undefined): boolean => String(grade ?? '').trim().toUpperCase() !== 'LKG';

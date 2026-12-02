@@ -56,3 +56,20 @@ body {
   background: none !important;
   box-shadow: none !important;
 }
+
+/* Printing (e.g. a worksheet): only the page itself, without the app's header and floating buttons */
+@media print {
+  .top-nav,
+  .floating-language,
+  app-rewards-celebrations,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .app-shell,
+  .route {
+    background: #fff !important;
+  }
+}

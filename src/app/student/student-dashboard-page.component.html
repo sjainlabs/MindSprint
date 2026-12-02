@@ -10,7 +10,7 @@
   </div>
 
   <!-- Until the skill check is done: the first thing on the page, for the kid and the parent -->
-  @if (phase() === 'ready' && plan() && !plan()!.placement && canAct()) {
+  @if (phase() === 'ready' && plan() && !plan()!.placement && canAct() && skillCheckFirst()) {
     <section class="skill-banner" aria-labelledby="skill-banner-title">
       <span class="sb-icon" aria-hidden="true"><span class="bulb">💡</span><span class="sparkle s1">✨</span><span class="sparkle s2">⭐</span></span>
       <div class="sb-text">

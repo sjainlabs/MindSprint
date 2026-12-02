@@ -110,7 +110,7 @@ export interface PracticeWorksheetRequest {
   topic: string[];
   level: string;
   questionCount: number;
-  source?: 'recommended' | 'practice' | 'diagnostic-followup';
+  source?: 'recommended' | 'practice' | 'diagnostic-followup' | 'print';
 }
 
 export interface PracticeWorksheetResponse {

@@ -18,6 +18,8 @@ import { PlanViewComponent } from './plan-view.component';
 import { RewardsBarComponent } from '../rewards/rewards-bar.component';
 import { TrialBannerComponent } from '../trial/trial-banner.component';
 import { offerRecheck, snoozeRecheck } from '../shared/skill-recheck';
+import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
+import { skillCheckFirst } from '../shared/utils/school-grade';
 
 type Phase = 'loading' | 'ready' | 'grade' | 'error';
 
@@ -44,6 +46,9 @@ export class StudentDashboardPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly young = inject(YoungLearnerService);
+  /** LKG children start practising: there is nothing below LKG to place them into */
+  readonly skillCheckFirst = computed(() => skillCheckFirst(this.young.label()));
 
   @ViewChild(PlanViewComponent) planView?: PlanViewComponent;
 
@@ -103,6 +108,7 @@ export class StudentDashboardPageComponent implements OnInit {
     return next ? p.recommendations.find((r) => r.topicId === next.topicId)?.grade ?? null : null;
   });
   ngOnInit(): void {
+    void this.young.load();
     const query = this.route.snapshot.queryParamMap;
     const fromQuery = query.get('studentId');
     this.studentId.set(fromQuery ?? this.auth.getStoredStudentId() ?? '');

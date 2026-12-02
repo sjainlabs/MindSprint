@@ -1,7 +1,7 @@
 import {Component, inject, OnInit, signal, computed, Input} from '@angular/core';
 import { MIXED_PRACTICE_LEVEL, worksheetLevel } from '../../shared/utils/practice-level';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
@@ -11,6 +11,7 @@ import { PracticeTopicCatalogService } from '../../services/practice-topic-catal
 import { TopicTestService } from '../../services/topic-test.service';
 import { LearningPlanService } from '../../services/learning-plan.service';
 import { usesKgYears } from '../../shared/utils/school-grade';
+import { YoungLearnerService } from '../../shared/young-learner/young-learner.service';
 import { TopicTestCardComponent } from '../../components/topic-test-card/topic-test-card.component';
 
 import { AppMascotComponent } from '../../shared/components/app-mascot/app-mascot.component';
@@ -30,6 +31,7 @@ import { sortBands } from '../../shared/utils/bands';
     AppPracticeCardComponent,
     AppDailyGoalComponent,
     TopicTestCardComponent,
+    RouterLink,
   ],
   templateUrl: './practice-hub.component.html',
   styleUrls: ['./practice-hub.component.css'],
@@ -39,6 +41,7 @@ export class PracticeHubComponent implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly catalog = inject(PracticeTopicCatalogService);
   private readonly learningPlan = inject(LearningPlanService);
+  private readonly young = inject(YoungLearnerService);
   /** Name Kindergarten topics as LKG or UKG work (children following Indian maths) */
   readonly kgYears = signal(false);
   protected readonly topicTests = inject(TopicTestService);
@@ -149,6 +152,9 @@ export class PracticeHubComponent implements OnInit {
       // 1. Load static modular topics from FE catalog
       // Shared maths plus the topics of the school maths this child follows
       const staticTopics = await this.catalog.catalogFor(studentId);
+      // Kindergarten: 5-question sheets unless a grown-up picks more
+      await this.young.load();
+      if (this.young.preReader() && this.questionCount() === 20) this.questionCount.set(5);
       // LKG and UKG are Indian names: only children following Indian maths see them
       this.kgYears.set(usesKgYears(await this.catalog.curriculaFor(studentId)));
 
@@ -180,6 +186,11 @@ export class PracticeHubComponent implements OnInit {
       this.syllabusError.set('Unable to load topics.');
       this.syllabusLoading.set(false);
     }
+  }
+
+  /** The picked topics, for the print page's link */
+  printTopics(): string {
+    return this.selectedTopics().map((t) => t.id).join(',');
   }
 
   /** Topic id → score 0-100 for topics practised so far */

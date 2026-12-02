@@ -185,6 +185,12 @@
         <span *ngIf="!generatingWorksheet()">Generate Practice Worksheet</span>
         <span *ngIf="generatingWorksheet()">Generating…</span>
       </button>
+      <a
+        *ngIf="selectedTopics().length > 0"
+        class="action-btn print-sheet-btn"
+        routerLink="/practice/print"
+        [queryParams]="{ topic: printTopics(), count: questionCount() }"
+      >🖨️ Print a colourful worksheet</a>
     </section>
 
   </ng-container>

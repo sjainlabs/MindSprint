@@ -72,6 +72,7 @@ export const routes: Routes = [
   { path: 'practice/hub', canActivate: [studentAuthGuard], component: PracticeHubComponent },
   { path: 'practice/topic/:topicId', canActivate: [studentAuthGuard], component: TopicDetailPageComponent },
   { path: 'practice/worksheet', canActivate: [studentAuthGuard], component: WorksheetPageComponent },
+  { path: 'practice/print', canActivate: [studentAuthGuard], loadComponent: () => import('./print/print-worksheet-page.component').then((m) => m.PrintWorksheetPageComponent) },
   // Reports: Overview and Worksheet & test history tabs (?tab=history). Parents open it with ?studentId=….
   { path: 'reports', canActivate: [studentAuthGuard], component: InsightsPageComponent },
   { path: 'tests', canActivate: [studentAuthGuard], component: TestsHubPageComponent },

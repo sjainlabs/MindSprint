@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { childGradeLabel } from '../shared/utils/school-grade';
+import { childGradeLabel, skillCheckFirst } from '../shared/utils/school-grade';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -177,7 +177,7 @@ interface DashboardStudent {
         *ngIf="activeAccessCode()"
         [code]="activeAccessCode()!"
         [childName]="codeFor()?.name ?? ''"
-        [offerSkillCheck]="codeFor()?.skillCheck === 'not-started'"
+        [offerSkillCheck]="!!codeFor() && wantsSkillCheck(codeFor()!)"
         (closed)="activeAccessCode.set('')"
         (startSkillCheck)="startSkillCheck(codeFor()!)"
       />
@@ -293,7 +293,12 @@ export class ParentDashboardPageComponent implements OnInit {
   /** A child is being saved: stops a double tap adding them twice */
   readonly addingStudent = signal(false);
   /** Children who haven't found their level yet, for the banner at the top */
-  readonly needSkillCheck = computed(() => this.students().filter((student) => student.skillCheck === 'not-started'));
+  readonly needSkillCheck = computed(() => this.students().filter((student) => this.wantsSkillCheck(student)));
+
+  /** Not taken yet, and not LKG (the first year: nothing below it to place into) */
+  wantsSkillCheck(student: { skillCheck?: string; grade?: string }): boolean {
+    return student.skillCheck === 'not-started' && skillCheckFirst(student.grade);
+  }
   /** The child whose report sharing is being shown. */
   readonly sharingStudent = signal<DashboardStudent | null>(null);
   /** The child whose teachers are being shown. */
@@ -401,7 +406,7 @@ export class ParentDashboardPageComponent implements OnInit {
   async openStudentView(student: DashboardStudent): Promise<void> {
     this.authService.setActiveStudentId(student.id);
     // A child opened for the first time starts with the skill check, as a code sign-in does
-    await this.router.navigate([student.skillCheck === 'not-started' ? '/placement' : '/student/dashboard']);
+    await this.router.navigate([this.wantsSkillCheck(student) ? '/placement' : '/student/dashboard']);
   }
 
   /** Opens the app as the child, straight into the skill check (a fresh one with `again`) */

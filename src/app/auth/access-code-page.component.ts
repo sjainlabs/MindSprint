@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { skillCheckFirst } from '../shared/utils/school-grade';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SESSION_EXPIRED_QUERY } from '../services/student-access.interceptor';
 import { AuthService } from '../services/auth.service';
@@ -56,7 +57,8 @@ export class AccessCodePageComponent {
       const student = await this.auth.loginStudentWithCode(this.code);
       // First time in: find their level before the home page (they can skip it there)
       const placement = await this.placement.get(student.id).catch(() => null);
-      this.router.navigate([placement?.status === 'not-started' ? '/placement' : '/student/dashboard']);
+      // LKG has nothing below it to place into, so those children start practising
+      this.router.navigate([placement?.status === 'not-started' && skillCheckFirst(student.grade) ? '/placement' : '/student/dashboard']);
     } catch (err: any) {
       this.errorMessage = err?.message ?? 'Invalid access code.';
     }

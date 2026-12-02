@@ -1,0 +1,95 @@
+<main class="print-page" [class.kid]="kid()" [class.ink-saver]="inkSaver()">
+  <!-- On screen only: choose, then print -->
+  <section class="controls no-print" aria-label="Worksheet options">
+    <h1>🖨️ Print a worksheet</h1>
+    <div class="control-row">
+      <label>
+        Questions
+        <select [value]="count()" (change)="setCount($any($event.target).value)">
+          @for (n of counts(); track n) {
+            <option [value]="n" [selected]="n === count()">{{ n }}</option>
+          }
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" [checked]="answerKey()" (change)="answerKey.set($any($event.target).checked)" /> Answer key</label>
+      <label class="check"><input type="checkbox" [checked]="inkSaver()" (change)="inkSaver.set($any($event.target).checked)" /> Save ink</label>
+    </div>
+    <div class="control-row">
+      <button type="button" class="btn" [disabled]="loading()" (click)="load()">🔀 New questions</button>
+      <button type="button" class="btn primary" [disabled]="loading() || !questions().length" (click)="print()">🖨️ Print</button>
+    </div>
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+  </section>
+
+  @if (loading()) {
+    <p class="muted center no-print">Making your worksheet…</p>
+  } @else if (questions().length) {
+    <article class="sheet" aria-label="Worksheet">
+      <header class="sheet-head">
+        <div class="band">
+          <span class="brand">MindSprint-Math</span>
+          <span class="pip" aria-hidden="true">🐧</span>
+        </div>
+        <h2 class="sheet-title">{{ title() }}</h2>
+        @if (gradeLabel()) {
+          <p class="sheet-grade">{{ gradeLabel() }}</p>
+        }
+        <div class="fields">
+          <span class="field">Name <span class="line"></span></span>
+          <span class="field">Date <span class="line short"></span></span>
+        </div>
+        @if (kid()) {
+          <p class="kid-note">⭐ Colour a star for every one you get right!</p>
+        }
+      </header>
+
+      <ol class="questions">
+        @for (q of questions(); track $index; let i = $index) {
+          <li class="question" [attr.data-tone]="i % 5">
+            <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+            <div class="q-body">
+              <p class="prompt"><app-math-text [text]="q.prompt"></app-math-text></p>
+              @if (q.choices; as choices) {
+                <p class="circle-label">Circle one:</p>
+                <div class="circle-choices">
+                  @for (c of choices; track c.value) {
+                    <span class="bubble">@if (c.icon) {<span class="bubble-icon" aria-hidden="true">{{ c.icon }}</span>}{{ c.label }}</span>
+                  }
+                </div>
+              } @else if (kid()) {
+                <div class="answer-box" aria-label="Write your answer here"></div>
+              } @else {
+                <p class="answer-line">Answer: <span class="line"></span></p>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+
+      <footer class="sheet-foot">
+        @if (kid()) {
+          <div class="star-row" aria-hidden="true">
+            @for (s of stars(); track s) {
+              <span class="star">☆</span>
+            }
+          </div>
+        }
+        <p class="well-done">Well done! 🌟 Keep practising every day.</p>
+      </footer>
+    </article>
+
+    @if (answerKey()) {
+      <article class="sheet answer-key" aria-label="Answer key">
+        <h2 class="sheet-title">Answers: {{ title() }}</h2>
+        <p class="muted">For the grown-up checking the sheet.</p>
+        <ol class="answers">
+          @for (q of questions(); track $index; let i = $index) {
+            <li><strong>{{ i + 1 }}.&nbsp;</strong><app-math-text [text]="q.answer"></app-math-text></li>
+          }
+        </ol>
+      </article>
+    }
+  }
+</main>

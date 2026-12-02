@@ -22,6 +22,7 @@ describe('QuestionRendererComponent for young children', () => {
       supported: true,
       speakingId: signal<string | null>(null),
       speak: (_id: string, text: string) => spoken.push(text),
+      speakQuestion: (_id: string, english: string) => spoken.push(english),
       stop: () => undefined,
     };
     TestBed.configureTestingModule({

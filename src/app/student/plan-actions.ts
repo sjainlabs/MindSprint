@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
 import { Router } from '@angular/router';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
 import { PlanAction } from '../services/learning-plan.service';
@@ -8,6 +9,7 @@ import { PlanAction } from '../services/learning-plan.service';
 export class PlanActions {
   private readonly router = inject(Router);
   private readonly catalog = inject(PracticeTopicCatalogService);
+  private readonly young = inject(YoungLearnerService);
 
   async open(action: PlanAction, grade?: number | null): Promise<void> {
     switch (action.type) {
@@ -25,17 +27,19 @@ export class PlanActions {
 
   /** The normal practice worksheet flow for one topic, at the plan's level. */
   async practise(topicId: string, level: string, grade?: number | null): Promise<void> {
-    await this.catalog.loadMergedCatalogAsync();
+    await Promise.all([this.catalog.loadMergedCatalogAsync(), this.young.load()]);
     const topic = this.catalog.getCatalog().find((t) => t.id.toLowerCase() === topicId.toLowerCase());
+    // 5 questions in Kindergarten, 10 otherwise
+    const questionCount = this.young.roundSize(10);
     await this.router.navigate(['/practice/worksheet'], {
       state: topic
-        ? { selectedTopics: [topic], selectedLevel: level, questionCount: 10 }
+        ? { selectedTopics: [topic], selectedLevel: level, questionCount }
         : {
             // Topic missing from the cached catalog: fall back to the id-based worksheet state.
             selectedTopics: [topicId],
             selectedGrade: grade !== null && grade !== undefined ? String(grade) : undefined,
             selectedLevel: level,
-            questionCount: 10,
+            questionCount,
           },
     });
   }

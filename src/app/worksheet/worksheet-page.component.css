@@ -605,3 +605,8 @@
   text-decoration: none;
   text-align: center;
 }
+
+/* Kindergarten: an idea for the grown-up */
+.together-tip { display: flex; align-items: flex-start; gap: 12px; background: #ecfdf5; border: 2px solid #a7f3d0; }
+.together-tip p { margin: 0; color: #065f46; line-height: 1.5; }
+.together-icon { font-size: 1.8rem; }

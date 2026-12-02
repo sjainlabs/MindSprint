@@ -77,3 +77,6 @@
 .kid-choice-icon { font-size: 1.6rem; }
 .kid-choice.picked { border-color: #4338ca; background: #4338ca; color: #fff; }
 .kid-choice:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+/* Kindergarten: big question text, so the pictures are easy to count */
+.prompt.kid { font-size: 1.7rem; line-height: 1.8; }

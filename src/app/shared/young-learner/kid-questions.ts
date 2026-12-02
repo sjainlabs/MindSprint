@@ -8,6 +8,12 @@ export interface KidChoice {
   icon?: string;
 }
 
+/** A picture beside an answer word, so a child who can't read yet can still pick it */
+const PICTURE_OF: Record<string, string> = {
+  apples: '🍎', bananas: '🍌', fish: '🐟', ducks: '🦆', stars: '⭐', cars: '🚗', balloons: '🎈', puppies: '🐶',
+  circle: '⚪', triangle: '🔺', square: '🟦', rectangle: '▬',
+};
+
 const NUMBER_WORDS = [
   'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
   'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
@@ -42,6 +48,28 @@ export function kidChoices(prompt: string): KidChoice[] | null {
     }
   }
 
+  // "Put these numbers in order from smallest to largest: 5, 2, 9": three orders to pick from
+  const order = /in order from (smallest|largest) to (?:largest|smallest):\s*([\d,\s]+)$/i.exec(text.trim());
+  if (order) {
+    const numbers = order[2].split(',').map((n) => Number(n.trim())).filter((n) => Number.isFinite(n));
+    if (numbers.length >= 2) {
+      const up = [...numbers].sort((a, b) => a - b);
+      const right = order[1].toLowerCase() === 'smallest' ? up : [...up].reverse();
+      const wrong = [[...right].reverse(), numbers, [right[1], right[0], ...right.slice(2)]];
+      const seen = new Set<string>();
+      const options = [right, ...wrong].map((list) => list.join(', ')).filter((o) => !seen.has(o) && !!seen.add(o)).slice(0, 3);
+      // Sorted, so the right one isn't always first
+      return options.sort().map((o) => ({ value: o, label: o }));
+    }
+  }
+
+  // "… Answer: apples or bananas." / "Answer: circle, triangle or square."
+  const offered = /Answer:\s*([a-z][a-z ]*?(?:,\s*[a-z][a-z ]*?)*,?\s+or\s+[a-z][a-z ]*?)\.?\s*$/i.exec(text.trim());
+  if (offered) {
+    const words = offered[1].split(/,\s*|\s+or\s+/).map((w) => w.trim()).filter(Boolean);
+    if (words.length >= 2 && words.length <= 4) return words.map((w) => ({ value: w, label: w, icon: PICTURE_OF[w.toLowerCase()] }));
+  }
+
   if (/\btrue or false\b/i.test(text)) return [{ value: 'true', label: 'true', icon: '👍' }, { value: 'false', label: 'false', icon: '👎' }];
   if (/\byes or no\b/i.test(text)) return [{ value: 'yes', label: 'yes', icon: '👍' }, { value: 'no', label: 'no', icon: '👎' }];
   return null;
@@ -65,7 +93,8 @@ const NUMBER_ASKED = /\b(write the digit|as a number|how many|missing number|wha
 const stripQuoted = (text: string) => (text ?? '').replace(/["“][^"”]*["”]/g, '');
 
 /** Counting pictures (dots, stars, dice…): said as nothing, so reading the question doesn't count for them */
-const PICTURES = /[●⚫○★☆■□▲△◆♥❤⚀-⚅]+(?:\s*[●⚫○★☆■□▲△◆♥❤⚀-⚅]+)*/g;
+const PICTURE = '[●⚫○★☆■□▲△◆♥❤▬⚀-⚅]|\\p{Extended_Pictographic}\\uFE0F?';
+const PICTURES = new RegExp(`(?:${PICTURE})+(?:\\s*[+]?\\s*(?:${PICTURE})+)*`, 'gu');
 
 /** A question the way a teacher would read it to a young child (symbols are said by the reader) */
 export function questionSpeech(prompt: string): string {

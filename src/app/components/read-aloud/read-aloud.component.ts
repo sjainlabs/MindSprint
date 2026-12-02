@@ -39,6 +39,29 @@ export class ReadAloudService {
     window.speechSynthesis.speak(utterance);
   }
 
+  /**
+   * A question: in Hindi when Hindi is picked, there is a Hindi version and the device has a Hindi
+   * voice; otherwise the English as written.
+   */
+  speakQuestion(id: string, english: string, hindi: string | null): void {
+    if (!this.supported) return;
+    const hindiVoice = this.language.current === 'hi' && hindi ? bestVoice(window.speechSynthesis.getVoices(), 'hi') : null;
+    if (!hindi || !hindiVoice) {
+      this.speak(id, english);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(forHindiSpeech(hindi));
+    utterance.voice = hindiVoice;
+    utterance.lang = hindiVoice.lang;
+    utterance.rate = 0.9;
+    utterance.onend = utterance.onerror = () => {
+      if (this.speakingId() === id) this.speakingId.set(null);
+    };
+    this.speakingId.set(id);
+    window.speechSynthesis.speak(utterance);
+  }
+
   stop(): void {
     if (!this.supported) return;
     window.speechSynthesis.cancel();

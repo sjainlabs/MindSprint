@@ -17,6 +17,8 @@
 
   <!-- Results Screen with Mascot Reaction -->
   <ng-container *ngIf="results() && !loading()">
+    <!-- Kindergarten: a sticker for every finished sheet -->
+    <app-kid-sticker *ngIf="young.preReader()" [seed]="results()?.worksheetId ?? ''" />
     <!-- Mascot Reaction Card -->
     <section class="card mascot-reaction-card">
       <div class="reaction-top">
@@ -144,7 +146,7 @@
         </div>
         <div class="info-row">
           <span class="label">📍 Grade:</span>
-          <span class="value">Grade {{ selectedGrade() }}</span>
+          <span class="value">{{ gradeText(selectedGrade()) }}</span>
         </div>
         <div class="info-row">
           <span class="label">⭐ Level:</span>
@@ -158,6 +160,12 @@
         </div>
         <p class="progress-text">{{ answeredCount() }} of {{ questions().length }} answered</p>
       </div>
+    </section>
+
+    <!-- Kindergarten: an idea for the grown-up, from the study guide -->
+    <section class="card together-tip" *ngIf="togetherTip() as tip">
+      <span class="together-icon" aria-hidden="true">👪</span>
+      <p><strong>Grown-ups, try this together:</strong> {{ tip }}</p>
     </section>
 
     <!-- Questions -->

@@ -8,6 +8,7 @@ import { LearningPlanService } from '../../services/learning-plan.service';
 import { PracticeTopicCatalogService } from '../../services/practice-topic-catalog.service';
 import { TopicTestService } from '../../services/topic-test.service';
 import { PracticeHubComponent } from './practice-hub.component';
+import { YoungLearnerService } from '../../shared/young-learner/young-learner.service';
 
 describe('PracticeHubComponent: each topic card\'s progress bar', () => {
   function setup(topics: () => Promise<unknown>) {
@@ -27,6 +28,7 @@ describe('PracticeHubComponent: each topic card\'s progress bar', () => {
         { provide: PracticeTopicCatalogService, useValue: { catalogFor: vi.fn().mockResolvedValue(catalogTopics), curriculaFor: vi.fn().mockResolvedValue(['india']), loadMergedCatalogAsync: vi.fn() } },
         { provide: TopicTestService, useValue: { ingest: vi.fn(), statusFor: vi.fn(), notStartedStatus: vi.fn() } },
         { provide: AuthService, useValue: { getStoredStudentId: () => 'sia' } },
+        { provide: YoungLearnerService, useValue: { load: async () => undefined, preReader: () => false } },
       ],
     });
     return TestBed.runInInjectionContext(() => new PracticeHubComponent());

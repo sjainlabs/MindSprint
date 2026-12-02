@@ -15,7 +15,8 @@ import {
 import { MathTextComponent } from '../components/math-text/math-text.component';
 import { columnLayout } from '../shared/utils/column-layout';
 import { QuestionVoiceComponent } from '../components/question-voice/question-voice.component';
-import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
+import { KINDERGARTEN_ROUND, YoungLearnerService } from '../shared/young-learner/young-learner.service';
+import { KidStickerComponent } from '../shared/young-learner/kid-sticker.component';
 import { kidChoices } from '../shared/young-learner/kid-questions';
 import { DailyAnswerPadComponent } from './daily-answer-pad.component';
 import { GradePickerComponent } from '../components/grade-picker/grade-picker.component';
@@ -26,7 +27,7 @@ type Phase = 'loading' | 'grade' | 'question' | 'feedback' | 'completed' | 'erro
 @Component({
   selector: 'app-daily-play-page',
   standalone: true,
-  imports: [CommonModule, MathTextComponent, DailyAnswerPadComponent, GradePickerComponent, ResultsRewardsComponent, QuestionVoiceComponent],
+  imports: [CommonModule, MathTextComponent, DailyAnswerPadComponent, GradePickerComponent, ResultsRewardsComponent, QuestionVoiceComponent, KidStickerComponent],
   templateUrl: './daily-play-page.component.html',
   styleUrls: ['../tests/test-pages.css', './daily-play-page.component.css'],
 })
@@ -47,8 +48,11 @@ export class DailyPlayPageComponent implements OnInit {
   readonly notice = signal('');
   readonly question = signal<DailyQuestion | null>(null);
   readonly answer = signal('');
-  private readonly young = inject(YoungLearnerService);
+  protected readonly young = inject(YoungLearnerService);
   /** Kindergarten: big buttons for word answers, so nothing has to be spelt */
+  /** Questions answered since the page opened: Kindergarten gets a sticker every 5 */
+  readonly answeredThisVisit = signal(0);
+  readonly stickerBreak = computed(() => this.young.preReader() && this.answeredThisVisit() > 0 && this.answeredThisVisit() % KINDERGARTEN_ROUND === 0);
   readonly tapChoices = computed(() => (this.young.preReader() ? kidChoices(this.question()?.prompt ?? '') : null));
   readonly submitting = signal(false);
   readonly submitError = signal('');
@@ -180,6 +184,7 @@ export class DailyPlayPageComponent implements OnInit {
       this.api.saveElapsed(this.studentId, '', 0);
       this.today.set(res.today ?? this.today());
       this.feedback.set(res);
+      this.answeredThisVisit.update((n) => n + 1);
       this.notice.set('');
       this.phase.set('feedback');
     } catch (err) {

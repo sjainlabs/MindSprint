@@ -71,3 +71,34 @@ describe('who counts as a young learner', () => {
     expect(stageForGrade(null)).toBeNull();
   });
 });
+
+describe('Kindergarten picture questions', () => {
+  it('reads the story without the pictures', () => {
+    expect(questionSpeech('There are 3 apples 🍎🍎🍎. 2 more come 🍎🍎. How many apples now?')).toBe('There are 3 apples. 2 more come. How many apples now?');
+    expect(questionSpeech('What is 3 + 4? 🍎🍎🍎 + 🍎🍎🍎🍎')).toBe('What is 3 + 4?');
+    expect(questionSpeech('How many ducks? 🦆🦆🦆🦆🦆 🦆🦆')).toBe('How many ducks?');
+    expect(questionSpeech('Are there more apples or bananas? 🍎🍎🍎  🍌🍌 Answer: apples or bananas.')).toBe('Are there more apples or bananas? Answer: apples or bananas.');
+    expect(questionSpeech('How many corners does a triangle have? 🔺')).toBe('How many corners does a triangle have?');
+  });
+
+  it('offers the named answers as picture buttons', () => {
+    expect(kidChoices('Are there more apples or bananas? 🍎🍎🍎  🍌🍌 Answer: apples or bananas.')).toEqual([
+      { value: 'apples', label: 'apples', icon: '🍎' },
+      { value: 'bananas', label: 'bananas', icon: '🍌' },
+    ]);
+    expect(kidChoices('Which shape has 3 corners? Answer: circle, triangle or square.')?.map((c) => `${c.icon} ${c.value}`)).toEqual(['⚪ circle', '🔺 triangle', '🟦 square']);
+  });
+
+  it('offers three orders to pick from, one of them right', () => {
+    const choices = kidChoices('Put these numbers in order from smallest to largest: 9, 2, 5')!.map((c) => c.value);
+    expect(choices).toContain('2, 5, 9');
+    expect(choices).toHaveLength(3);
+    expect(new Set(choices).size).toBe(3);
+  });
+
+  it('uses the number pad for counting pictures and picture sums', () => {
+    for (const prompt of ['How many ducks? 🦆🦆🦆', 'What is 3 + 4? 🍎🍎🍎 + 🍎🍎🍎🍎', 'There are 5 fish 🐟🐟🐟🐟🐟. 2 swim away. How many fish are left?']) {
+      expect({ prompt, n: wantsNumber(prompt) }).toEqual({ prompt, n: true });
+    }
+  });
+});

@@ -22,12 +22,14 @@ let nextId = 0;
   selector: 'app-question-renderer',
   imports: [CommonModule, FormsModule, VerticalMultiplicationComponent, MathTextComponent, MicButtonComponent, QuestionVoiceComponent],
   templateUrl: './question-renderer.component.html',
+  // Kindergarten: big text, so the pictures are easy to count
+  host: { '[class.kid]': 'young.preReader()' },
   styleUrl: './question-renderer.component.css',
 })
 export class QuestionRendererComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly questionSignal = signal<PracticeWorksheetQuestion | null>(null);
-  private readonly young = inject(YoungLearnerService);
+  protected readonly young = inject(YoungLearnerService);
 
   @Input({ required: true }) set question(value: PracticeWorksheetQuestion) {
     this.questionSignal.set(value);

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, take } from 'rxjs';
 import { Location } from '@angular/common';
 import {
   LearningApiService,
@@ -23,6 +23,9 @@ import {QuestionRendererComponent} from '../question-renderer/question-renderer.
 import { TopicTestService } from '../services/topic-test.service';
 import { TopicTestCardComponent } from '../components/topic-test-card/topic-test-card.component';
 import { ResultsRewardsComponent } from '../rewards/results-rewards.component';
+import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
+import { StudyGuideService } from '../services/study-guide.service';
+import { KidStickerComponent } from '../shared/young-learner/kid-sticker.component';
 
 interface WorksheetNavState {
   worksheet?: any;
@@ -36,7 +39,7 @@ interface WorksheetNavState {
 @Component({
   selector: 'app-clean-worksheet-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, AppMascotComponent, AppRewardStarsComponent, QuestionRendererComponent, TopicTestCardComponent, RouterLink, ResultsRewardsComponent, HoursMinutesPipe],
+  imports: [CommonModule, FormsModule, KidStickerComponent, AppMascotComponent, AppRewardStarsComponent, QuestionRendererComponent, TopicTestCardComponent, RouterLink, ResultsRewardsComponent, HoursMinutesPipe],
   templateUrl: './worksheet-page.component.html',
   styleUrls: ['./worksheet-page.component.css'],
 })
@@ -54,6 +57,10 @@ export class WorksheetPageComponent implements OnInit {
   readonly errorMessage = signal('');
   readonly answers = signal<Record<string, string | number | string[]>>({});
   readonly results = signal<any | null>(null);
+  protected readonly young = inject(YoungLearnerService);
+  private readonly guides = inject(StudyGuideService);
+  /** Kindergarten: one idea for the grown-up to try with the child, from the topic's study guide */
+  readonly togetherTip = signal<string | null>(null);
 
   /** Exact time for the results tooltip. */
   readonly describeDuration = describeDuration;
@@ -135,7 +142,7 @@ export class WorksheetPageComponent implements OnInit {
   });
 
   readonly selectedQuestionCount = computed(() =>
-    this.incomingState().questionCount ?? 10
+    this.incomingState().questionCount ?? this.young.roundSize(10)
   );
 
   // Mascot reaction based on accuracy
@@ -150,7 +157,24 @@ export class WorksheetPageComponent implements OnInit {
 
 
   async ngOnInit(): Promise<void> {
+    // Kindergarten gets 5-question sheets and a sticker, so know the grade first
+    await this.young.load();
+    this.loadTogetherTip();
     await this.loadWorksheet();
+  }
+
+  private loadTogetherTip(): void {
+    const topicId = this.selectedTopics()[0];
+    if (!this.young.preReader() || !topicId || topicId === 'General Practice') return;
+    this.guides.topicGuide(topicId).pipe(take(1)).subscribe({
+      next: (res) => this.togetherTip.set(res.guide.practiceTogether?.[0] ?? null),
+      error: () => undefined,
+    });
+  }
+
+  /** "Kindergarten" rather than "Grade 0" */
+  gradeText(grade: string): string {
+    return grade === '0' || grade.toUpperCase() === 'K' ? 'Kindergarten' : `Grade ${grade}`;
   }
 
   async loadWorksheet(): Promise<void> {

@@ -69,7 +69,7 @@
               </div>
             </div>
           } @else {
-            <p class="prompt" id="daily-prompt"><app-math-text [text]="q.prompt"></app-math-text></p>
+            <p class="prompt" [class.kid]="young.preReader()" id="daily-prompt"><app-math-text [text]="q.prompt"></app-math-text></p>
           }
 
           <app-question-voice [prompt]="q.prompt" />
@@ -187,7 +187,16 @@
           </section>
         }
 
-        @if (f.completed) {
+        <!-- Kindergarten: a sticker and a natural place to stop after every 5 questions -->
+        @if (stickerBreak() && !f.completed && !f.dailyGoalJustReached) {
+          <app-kid-sticker [seed]="'daily-' + answeredThisVisit()" title="5 questions done! 🎉" />
+          <div class="actions row">
+            @if (!f.recommendStudyGuide) {
+              <button type="button" class="btn primary big" (click)="next()">Keep going ▶</button>
+            }
+            <button type="button" class="btn" (click)="finishForToday()">Stop for today</button>
+          </div>
+        } @else if (f.completed) {
           <button type="button" class="btn primary big" (click)="next()">See what you achieved</button>
         } @else if (!f.dailyGoalJustReached && !f.recommendStudyGuide) {
           <button type="button" class="btn primary big" (click)="next()">Next question →</button>

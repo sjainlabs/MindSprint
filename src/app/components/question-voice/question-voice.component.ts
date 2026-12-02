@@ -2,6 +2,7 @@ import { Component, Input, OnDestroy, OnInit, computed, effect, inject, signal, 
 import { ReadAloudService } from '../read-aloud/read-aloud.component';
 import { YoungLearnerService } from '../../shared/young-learner/young-learner.service';
 import { questionSpeech } from '../../shared/young-learner/kid-questions';
+import { LanguageService } from '../../services/language.service';
 
 let nextId = 0;
 
@@ -49,6 +50,7 @@ let nextId = 0;
 export class QuestionVoiceComponent implements OnInit, OnDestroy {
   protected readonly speech = inject(ReadAloudService);
   protected readonly young = inject(YoungLearnerService);
+  private readonly language = inject(LanguageService);
   private readonly id = `qv-${nextId++}`;
   private readonly text = signal('');
 
@@ -79,7 +81,15 @@ export class QuestionVoiceComponent implements OnInit, OnDestroy {
   }
 
   private read(): void {
-    this.speech.speak(this.id, questionSpeech(this.text()));
+    const prompt = this.text();
+    if (this.language.current !== 'hi') {
+      this.speech.speak(this.id, questionSpeech(prompt));
+      return;
+    }
+    // In Hindi when the family picked Hindi and the question has a Hindi version (loaded only then)
+    void import('../../shared/young-learner/kid-questions-hindi')
+      .then(({ hindiQuestionSpeech }) => this.speech.speakQuestion(this.id, questionSpeech(prompt), hindiQuestionSpeech(prompt)))
+      .catch(() => this.speech.speak(this.id, questionSpeech(prompt)));
   }
 
   ngOnDestroy(): void {

@@ -41,6 +41,13 @@
       [attr.aria-label]="'Study guide for ' + topic?.name"
       (click)="$event.stopPropagation()"
     >📘 Study guide</a>
+    <a
+      class="guide-btn print-btn"
+      routerLink="/practice/print"
+      [queryParams]="{ topic: topic?.id }"
+      [attr.aria-label]="'Print a worksheet for ' + topic?.name"
+      (click)="$event.stopPropagation()"
+    >🖨️ Print</a>
   </div>
 </div>
 

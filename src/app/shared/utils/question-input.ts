@@ -37,8 +37,8 @@ const INEQUALITY_KEYS: HelperKey[] = [
   { label: '≥', insert: '≥', aria: 'Insert greater than or equal to' },
 ];
 
-// Counting dots and dice faces ⚀–⚅.
-const DOTS = /[●⚫\u2680-\u2685]/;
+// Counting dots, dice faces ⚀–⚅ and counting pictures (🍎, 🦆, ⭐…).
+const DOTS = /[●⚫\u2680-\u2685]|\p{Extended_Pictographic}/u;
 /** "Give x, y …", "Give p, q where p ≤ q", "Give a, b, c, R": single letters separated by commas (or "and"). */
 const GIVE_VARIABLES = /\bGive\s+([a-z](?:(?:\s*,\s*|\s+and\s+)[a-z])+)\b/i;
 const FRACTION_IN_PROMPT = /\d\s*\/\s*\d|fraction|simplest form|mixed number/i;
