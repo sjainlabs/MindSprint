@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { gradeForSyllabus, gradeOptionsFor } from '../shared/utils/school-grade';
 import { Component, Input, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { guessCurricula, type Curriculum } from '../shared/curricula';
@@ -24,10 +25,10 @@ export interface AddStudentPayload {
         <label class="label" for="grade">Grade</label>
         <select id="grade" class="input" [(ngModel)]="grade">
           <option value="">Select grade</option>
-          <option *ngFor="let option of grades" [value]="option">{{ option }}</option>
+          <option *ngFor="let option of grades" [value]="option.value">{{ option.label }}</option>
         </select>
 
-        <app-curricula-picker [value]="curricula" (valueChange)="curricula = $event" />
+        <app-curricula-picker [value]="curricula" (valueChange)="setCurricula($event)" />
 
         <div class="actions">
           <button class="secondary" (click)="closed.emit()">Cancel</button>
@@ -57,10 +58,19 @@ export class AddStudentModalComponent {
   @Output() readonly saved = new EventEmitter<AddStudentPayload>();
   @Output() readonly closed = new EventEmitter<void>();
 
-  readonly grades = ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
   childName = '';
   grade = '';
   curricula: Curriculum[] = guessCurricula();
+
+  /** LKG and UKG for Indian maths, Kindergarten for US maths */
+  get grades() {
+    return gradeOptionsFor(this.curricula, this.grade);
+  }
+
+  setCurricula(curricula: Curriculum[]): void {
+    this.curricula = curricula;
+    this.grade = gradeForSyllabus(this.grade, curricula);
+  }
 
   submit(): void {
     if (this.busy) return;

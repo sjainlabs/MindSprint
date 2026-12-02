@@ -128,6 +128,7 @@
             [topic]="topic"
             [selected]="isTopicSelected(topic.id)"
             [progress]="topic.progress || 0"
+            [kgYears]="kgYears()"
             [guideLink]="'/study-guides/topic/' + topic.id"
             (toggle)="selectTopic(topic)"
             (start)="startPractice(topic)"

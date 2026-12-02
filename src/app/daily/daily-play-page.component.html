@@ -72,6 +72,27 @@
             <p class="prompt" id="daily-prompt"><app-math-text [text]="q.prompt"></app-math-text></p>
           }
 
+          <app-question-voice [prompt]="q.prompt" />
+
+          <!-- Kindergarten: word answers are big buttons to tap -->
+          @if (tapChoices(); as choices) {
+            <div class="kid-choices" role="radiogroup" aria-labelledby="daily-prompt">
+              @for (c of choices; track c.value) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="kid-choice"
+                  [class.picked]="answer().toLowerCase() === c.value.toLowerCase()"
+                  [attr.aria-checked]="answer().toLowerCase() === c.value.toLowerCase()"
+                  [disabled]="submitting()"
+                  (click)="answer.set(c.value)"
+                >
+                  @if (c.icon) { <span class="kid-choice-icon" aria-hidden="true">{{ c.icon }}</span> }
+                  <span>{{ c.label }}</span>
+                </button>
+              }
+            </div>
+          } @else {
           <app-daily-answer-pad
             [prompt]="q.prompt"
             [placeholder]="q.placeholder"
@@ -81,6 +102,7 @@
             (valueChange)="answer.set($event)"
             (submitted)="submit()"
           ></app-daily-answer-pad>
+          }
 
           @if (submitError()) {
             <p class="notice error" role="alert">{{ submitError() }}</p>

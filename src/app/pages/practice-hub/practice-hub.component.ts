@@ -10,6 +10,7 @@ import { LearningApiService } from '../../services/learning-api.service';
 import { PracticeTopicCatalogService } from '../../services/practice-topic-catalog.service';
 import { TopicTestService } from '../../services/topic-test.service';
 import { LearningPlanService } from '../../services/learning-plan.service';
+import { usesKgYears } from '../../shared/utils/school-grade';
 import { TopicTestCardComponent } from '../../components/topic-test-card/topic-test-card.component';
 
 import { AppMascotComponent } from '../../shared/components/app-mascot/app-mascot.component';
@@ -38,6 +39,8 @@ export class PracticeHubComponent implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly catalog = inject(PracticeTopicCatalogService);
   private readonly learningPlan = inject(LearningPlanService);
+  /** Name Kindergarten topics as LKG or UKG work (children following Indian maths) */
+  readonly kgYears = signal(false);
   protected readonly topicTests = inject(TopicTestService);
   protected readonly router = inject(Router);
 
@@ -146,6 +149,8 @@ export class PracticeHubComponent implements OnInit {
       // 1. Load static modular topics from FE catalog
       // Shared maths plus the topics of the school maths this child follows
       const staticTopics = await this.catalog.catalogFor(studentId);
+      // LKG and UKG are Indian names: only children following Indian maths see them
+      this.kgYears.set(usesKgYears(await this.catalog.curriculaFor(studentId)));
 
       // 2. Topic test progress, and each topic's score from the learning plan (the same 0-100 the
       //    plan shows). A plan that can't load yet (no grade saved) just leaves the bars empty.
@@ -307,7 +312,8 @@ export class PracticeHubComponent implements OnInit {
   readonly isSearching = computed(() => this.topicSearch().trim().length > 0);
 
   gradeLabel(grade: number | null): string {
-    return grade === 0 ? 'K' : String(grade ?? '');
+    // In Indian maths, Kindergarten is the two pre-primary years
+    return grade === 0 ? (this.kgYears() ? 'K · LKG/UKG' : 'K') : String(grade ?? '');
   }
 
   readonly autoGrade = computed(() => {

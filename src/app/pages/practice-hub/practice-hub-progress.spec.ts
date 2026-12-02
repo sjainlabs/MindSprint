@@ -24,7 +24,7 @@ describe('PracticeHubComponent: each topic card\'s progress bar', () => {
         // Overall mastery is one number, not a per-topic map: it must not end up on the cards
         { provide: LearningApiService, useValue: { getFullInsights: vi.fn().mockResolvedValue({ mastery: 62, topicTests: [] }) } },
         { provide: LearningPlanService, useValue: { topics: vi.fn().mockImplementation(topics) } },
-        { provide: PracticeTopicCatalogService, useValue: { catalogFor: vi.fn().mockResolvedValue(catalogTopics), loadMergedCatalogAsync: vi.fn() } },
+        { provide: PracticeTopicCatalogService, useValue: { catalogFor: vi.fn().mockResolvedValue(catalogTopics), curriculaFor: vi.fn().mockResolvedValue(['india']), loadMergedCatalogAsync: vi.fn() } },
         { provide: TopicTestService, useValue: { ingest: vi.fn(), statusFor: vi.fn(), notStartedStatus: vi.fn() } },
         { provide: AuthService, useValue: { getStoredStudentId: () => 'sia' } },
       ],

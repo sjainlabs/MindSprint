@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { kindergartenYear } from '../../utils/school-grade';
 
 @Component({
   selector: 'app-practice-card',
@@ -25,6 +26,13 @@ export class AppPracticeCardComponent {
   @Input() guideLink: string | null = null;
   @Output() toggle = new EventEmitter<void>();
   @Output() start = new EventEmitter<void>();
+
+  /** For children following Indian maths: Kindergarten topics say whether they are LKG or UKG work */
+  @Input() kgYears = false;
+
+  get kgYear(): 'LKG' | 'UKG' | null {
+    return this.kgYears && this.topic ? kindergartenYear(this.topic) : null;
+  }
 
   /** No icon, or a file path / URL, rather than an emoji. */
   get iconIsImage(): boolean {

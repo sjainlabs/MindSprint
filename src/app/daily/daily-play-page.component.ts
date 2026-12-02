@@ -14,6 +14,9 @@ import {
 } from '../services/daily-challenge.service';
 import { MathTextComponent } from '../components/math-text/math-text.component';
 import { columnLayout } from '../shared/utils/column-layout';
+import { QuestionVoiceComponent } from '../components/question-voice/question-voice.component';
+import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
+import { kidChoices } from '../shared/young-learner/kid-questions';
 import { DailyAnswerPadComponent } from './daily-answer-pad.component';
 import { GradePickerComponent } from '../components/grade-picker/grade-picker.component';
 import { ResultsRewardsComponent } from '../rewards/results-rewards.component';
@@ -23,7 +26,7 @@ type Phase = 'loading' | 'grade' | 'question' | 'feedback' | 'completed' | 'erro
 @Component({
   selector: 'app-daily-play-page',
   standalone: true,
-  imports: [CommonModule, MathTextComponent, DailyAnswerPadComponent, GradePickerComponent, ResultsRewardsComponent],
+  imports: [CommonModule, MathTextComponent, DailyAnswerPadComponent, GradePickerComponent, ResultsRewardsComponent, QuestionVoiceComponent],
   templateUrl: './daily-play-page.component.html',
   styleUrls: ['../tests/test-pages.css', './daily-play-page.component.css'],
 })
@@ -44,6 +47,9 @@ export class DailyPlayPageComponent implements OnInit {
   readonly notice = signal('');
   readonly question = signal<DailyQuestion | null>(null);
   readonly answer = signal('');
+  private readonly young = inject(YoungLearnerService);
+  /** Kindergarten: big buttons for word answers, so nothing has to be spelt */
+  readonly tapChoices = computed(() => (this.young.preReader() ? kidChoices(this.question()?.prompt ?? '') : null));
   readonly submitting = signal(false);
   readonly submitError = signal('');
   readonly feedback = signal<AnswerResponse | null>(null);

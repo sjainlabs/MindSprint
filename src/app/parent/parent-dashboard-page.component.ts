@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { childGradeLabel } from '../shared/utils/school-grade';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -86,7 +87,7 @@ interface DashboardStudent {
         <div class="child-head">
           <div class="who">
             <h2 translate="no">{{ student.name }}</h2>
-            <p class="meta">Grade {{ student.grade || 'not set' }}<ng-container *ngIf="student.curricula.length"> · {{ curriculaText(student.curricula) }} maths</ng-container> · {{ student.masterySummary }}</p>
+            <p class="meta">{{ gradeText(student.grade) }}<ng-container *ngIf="student.curricula.length"> · {{ curriculaText(student.curricula) }} maths</ng-container> · {{ student.masterySummary }}</p>
             <!-- Asked once, for children added before the choice existed; gone after an answer -->
             <div class="ask-curricula" *ngIf="!student.curricula.length" role="group" [attr.aria-label]="'School maths for ' + student.name">
               <p><strong>Which school maths does <span translate="no">{{ student.name }}</span> follow?</strong> We'll show the right topics and money (₹ or $).</p>
@@ -415,6 +416,11 @@ export class ParentDashboardPageComponent implements OnInit {
 
   gradeName(grade: number): string {
     return grade === 0 ? 'Kindergarten' : `Grade ${grade}`;
+  }
+
+  /** The child's grade as the parent picked it: LKG, UKG, Kindergarten or Grade 4 */
+  gradeText(grade: string): string {
+    return childGradeLabel(grade);
   }
 
   /** How the band compares with school, in a few words */

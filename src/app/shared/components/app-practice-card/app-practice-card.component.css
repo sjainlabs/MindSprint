@@ -51,3 +51,4 @@
 
 /* Optional stretch topics (olympiad, SAT/ACT) */
 .title-group .challenge{ display:inline-block; margin:4px 0 0 6px; font-size:0.75rem; font-weight:700; color:#92400e; background:#fef3c7; border-radius:999px; padding:1px 8px; }
+.title-group .kg-year{ display:inline-block; margin:4px 6px 0 0; font-size:0.75rem; font-weight:800; color:#9a3412; background:#ffedd5; border-radius:999px; padding:1px 8px; }

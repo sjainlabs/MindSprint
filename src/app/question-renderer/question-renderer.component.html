@@ -46,6 +46,28 @@
 }
 
 <ng-template #answerArea>
+  <app-question-voice [prompt]="question.prompt" />
+
+  <!-- Kindergarten: tap, don't type. Word answers get big buttons; number answers the number pad. -->
+  @if (tapChoices(); as choices) {
+    <div class="qr-choices" role="radiogroup" [attr.aria-labelledby]="uid + '-prompt'">
+      @for (c of choices; track c.value) {
+        <button
+          type="button"
+          role="radio"
+          class="qr-choice"
+          [class.picked]="answerText.toLowerCase() === c.value.toLowerCase()"
+          [attr.aria-checked]="answerText.toLowerCase() === c.value.toLowerCase()"
+          (click)="answerChange.emit(c.value)"
+        >
+          @if (c.icon) { <span class="qr-choice-icon" aria-hidden="true">{{ c.icon }}</span> }
+          <span>{{ c.label }}</span>
+        </button>
+      }
+    </div>
+  } @else if (tapNumber()) {
+    <ng-container *ngTemplateOutlet="countPad"></ng-container>
+  } @else {
   @switch (spec().kind) {
 
     <!-- Several values: one small box each, joined as "3, -2" in prompt order. -->
@@ -74,28 +96,7 @@
 
     <!-- Counting dots: a big number pad. -->
     @case ('dots') {
-      <div class="qr-count">
-        <input
-          #countInput
-          type="text"
-          class="answer-input qr-count-input"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          autocomplete="off"
-          aria-label="How many? Your answer"
-          [attr.aria-describedby]="uid + '-prompt'"
-          [value]="answerText"
-          (input)="onInputEvent($event)"
-        />
-        <div class="qr-pad" role="group" aria-label="Number pad">
-          @for (k of padKeys; track k) {
-            <button type="button" class="qr-pad-key" (click)="padPress(k)">{{ k }}</button>
-          }
-          <button type="button" class="qr-pad-key qr-pad-muted" aria-label="Clear" (click)="padClear()">C</button>
-          <button type="button" class="qr-pad-key" (click)="padPress('0')">0</button>
-          <button type="button" class="qr-pad-key qr-pad-muted" aria-label="Delete" (click)="padDelete()">⌫</button>
-        </div>
-      </div>
+      <ng-container *ngTemplateOutlet="countPad"></ng-container>
     }
 
     @default {
@@ -116,9 +117,11 @@
     }
   }
 
+  }
+
   <app-mic-button (heardAnswer)="onSpoken($event)" />
 
-  @if (spec().kind !== 'dots' && spec().helperKeys.length) {
+  @if (spec().kind !== 'dots' && !tapChoices() && !tapNumber() && spec().helperKeys.length) {
     <div class="qr-keys" role="group" aria-label="Maths symbols">
       @for (k of spec().helperKeys; track k.label) {
         <button
@@ -135,4 +138,29 @@
   @if (spec().hint) {
     <p class="qr-hint" [id]="uid + '-hint'">{{ spec().hint }}</p>
   }
+</ng-template>
+
+<ng-template #countPad>
+      <div class="qr-count">
+        <input
+          #countInput
+          type="text"
+          class="answer-input qr-count-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          autocomplete="off"
+          [attr.aria-label]="spec().kind === 'dots' ? 'How many? Your answer' : 'Your answer'"
+          [attr.aria-describedby]="uid + '-prompt'"
+          [value]="answerText"
+          (input)="onInputEvent($event)"
+        />
+        <div class="qr-pad" role="group" aria-label="Number pad">
+          @for (k of padKeys; track k) {
+            <button type="button" class="qr-pad-key" (click)="padPress(k)">{{ k }}</button>
+          }
+          <button type="button" class="qr-pad-key qr-pad-muted" aria-label="Clear" (click)="padClear()">C</button>
+          <button type="button" class="qr-pad-key" (click)="padPress('0')">0</button>
+          <button type="button" class="qr-pad-key qr-pad-muted" aria-label="Delete" (click)="padDelete()">⌫</button>
+        </div>
+      </div>
 </ng-template>

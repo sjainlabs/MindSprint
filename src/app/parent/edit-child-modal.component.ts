@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { gradeForSyllabus, gradeOptionsFor } from '../shared/utils/school-grade';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { type Curriculum } from '../shared/curricula';
@@ -31,10 +32,10 @@ export interface EditChildPayload {
         <label class="label" for="edit-grade">Grade</label>
         <select id="edit-grade" class="input" [ngModel]="grade" (ngModelChange)="grade = $event">
           <option value="">Select grade</option>
-          <option *ngFor="let option of grades" [value]="option">{{ option }}</option>
+          <option *ngFor="let option of grades" [value]="option.value">{{ option.label }}</option>
         </select>
 
-        <app-curricula-picker [value]="curricula" (valueChange)="curricula = $event" />
+        <app-curricula-picker [value]="curricula" (valueChange)="setCurricula($event)" />
 
         <div class="actions">
           <button class="secondary" (click)="closed.emit()">Cancel</button>
@@ -68,7 +69,15 @@ export class EditChildModalComponent {
   @Output() readonly saved = new EventEmitter<EditChildPayload>();
   @Output() readonly closed = new EventEmitter<void>();
 
-  readonly grades = ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+  /** LKG and UKG for Indian maths, Kindergarten for US maths; the child's current grade stays listed */
+  get grades() {
+    return gradeOptionsFor(this.curricula, this.grade);
+  }
+
+  setCurricula(curricula: Curriculum[]): void {
+    this.curricula = curricula;
+    this.grade = gradeForSyllabus(this.grade, curricula);
+  }
 
   submit(): void {
     this.saved.emit({ childName: this.childName.trim(), grade: this.grade, curricula: this.curricula });

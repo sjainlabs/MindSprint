@@ -12,18 +12,22 @@ import {
   splitMultiAnswer,
 } from '../shared/utils/question-input';
 import { columnLayout } from '../shared/utils/column-layout';
+import { QuestionVoiceComponent } from '../components/question-voice/question-voice.component';
+import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
+import { kidChoices, wantsNumber } from '../shared/young-learner/kid-questions';
 
 let nextId = 0;
 
 @Component({
   selector: 'app-question-renderer',
-  imports: [CommonModule, FormsModule, VerticalMultiplicationComponent, MathTextComponent, MicButtonComponent],
+  imports: [CommonModule, FormsModule, VerticalMultiplicationComponent, MathTextComponent, MicButtonComponent, QuestionVoiceComponent],
   templateUrl: './question-renderer.component.html',
   styleUrl: './question-renderer.component.css',
 })
 export class QuestionRendererComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly questionSignal = signal<PracticeWorksheetQuestion | null>(null);
+  private readonly young = inject(YoungLearnerService);
 
   @Input({ required: true }) set question(value: PracticeWorksheetQuestion) {
     this.questionSignal.set(value);
@@ -52,6 +56,17 @@ export class QuestionRendererComponent {
     if (rows.length !== 2 || rows[1].op !== '×') return null;
     const [a, b] = rows.map((r) => Number(r.value.replace(/,/g, '')));
     return Number.isFinite(a) && Number.isFinite(b) ? { top: a, bottom: b } : null;
+  });
+
+  /** Kindergarten: big buttons for word answers ("less", "greater", "three"), so nothing is spelt */
+  readonly tapChoices = computed(() => (this.young.preReader() ? kidChoices(this.questionSignal()?.prompt ?? '') : null));
+
+  /** Kindergarten: the number pad for every number answer, not the phone keyboard */
+  readonly tapNumber = computed(() => {
+    const q = this.questionSignal();
+    if (!q || !this.young.preReader() || this.tapChoices()) return false;
+    const kind = this.spec().kind;
+    return kind !== 'dots' && kind !== 'multi' && kind !== 'inequality' && !this.spec().helperKeys.length && wantsNumber(q.prompt ?? '');
   });
 
   /** Keyboard, helper keys and hint for this question, chosen from its prompt. */
