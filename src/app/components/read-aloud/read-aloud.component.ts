@@ -8,20 +8,28 @@ export class ReadAloudService {
   readonly supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
   readonly speakingId = signal<string | null>(null);
 
+  constructor() {
+    // Chrome loads its voice list a moment after it is first asked for, so ask early
+    if (this.supported) window.speechSynthesis.getVoices();
+  }
+
   /**
    * Reads `text` aloud. With Hindi picked, it reads the Hindi on screen instead: `shown` are the
    * elements holding this text, which Google's translator has already put into Hindi. Devices with
    * no Hindi voice read the English, which is better than an English voice stumbling over Hindi.
+   * Either way it uses the most natural-sounding voice the device has, not the default.
    */
   speak(id: string, text: string, shown: readonly HTMLElement[] = []): void {
     if (!this.supported) return;
     window.speechSynthesis.cancel();
-    const hindiVoice = this.language.current === 'hi' ? this.hindiVoice() : null;
+    const voices = window.speechSynthesis.getVoices();
+    const hindiVoice = this.language.current === 'hi' ? bestVoice(voices, 'hi') : null;
     const hindiText = hindiVoice ? shown.map(spokenText).filter(Boolean).join('। ') : '';
+    const voice = hindiText ? hindiVoice : bestVoice(voices, 'en');
     const utterance = new SpeechSynthesisUtterance(hindiText ? forHindiSpeech(hindiText) : forSpeech(text));
-    if (hindiText && hindiVoice) {
-      utterance.voice = hindiVoice;
-      utterance.lang = hindiVoice.lang || 'hi-IN';
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
     }
     utterance.rate = 0.9; // a little slower for young listeners
     utterance.onend = utterance.onerror = () => {
@@ -37,12 +45,36 @@ export class ReadAloudService {
     this.speakingId.set(null);
   }
 
-  private hindiVoice(): SpeechSynthesisVoice | null {
-    const voices = window.speechSynthesis.getVoices();
-    return voices.find((voice) => voice.lang.toLowerCase().replace('_', '-') === 'hi-in')
-      ?? voices.find((voice) => voice.lang.toLowerCase().startsWith('hi'))
-      ?? null;
-  }
+}
+
+/** Novelty and old robotic voices that ship with some systems (mostly macOS and eSpeak) */
+const ROBOTIC = /\b(fred|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|kathy|princess|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|espeak)\b/i;
+/** Voices that sound close to a person: Microsoft's neural ones, Apple's premium ones, Google's */
+const NATURAL = /natural|neural|premium|enhanced|siri/i;
+/** Good everyday voices by name, on Apple, Windows and Android */
+const PLEASANT = /\b(samantha|ava|allison|susan|zoe|karen|daniel|serena|kate|moira|tessa|rishi|veena|aria|jenny|guy|libby|sonia|neerja|prabhat|swara|madhur|lekha|kiyara)\b/i;
+
+/** How natural a voice should sound; higher is better */
+export function voiceScore(voice: Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>, preferredLang = ''): number {
+  const name = voice.name;
+  let score = 0;
+  if (ROBOTIC.test(name)) score -= 100;
+  if (NATURAL.test(name)) score += 100;
+  if (/online/i.test(name)) score += 50; // Edge's cloud voices
+  if (/^google/i.test(name)) score += 60; // Chrome's cloud voices
+  if (PLEASANT.test(name)) score += 40;
+  if (preferredLang && voice.lang.toLowerCase().replace('_', '-') === preferredLang.toLowerCase()) score += 10;
+  return score;
+}
+
+/** The most natural voice for a language ('en' or 'hi'), or null when the device has none */
+export function bestVoice(voices: readonly SpeechSynthesisVoice[], language: 'en' | 'hi'): SpeechSynthesisVoice | null {
+  const own = voices.filter((voice) => voice.lang.toLowerCase().startsWith(language));
+  if (!own.length) return null;
+  // Prefer the reader's own English (en-IN, en-GB…) when it sounds as good, else US English
+  const browser = typeof navigator !== 'undefined' ? navigator.language : '';
+  const preferred = language === 'hi' ? 'hi-IN' : browser.toLowerCase().startsWith('en-') ? browser : 'en-US';
+  return [...own].sort((a, b) => voiceScore(b, preferred) - voiceScore(a, preferred))[0];
 }
 
 /**

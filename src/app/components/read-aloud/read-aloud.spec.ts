@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../services/language.service';
-import { forHindiSpeech, forSpeech, ReadAloudService, spokenText } from './read-aloud.component';
+import { bestVoice, forHindiSpeech, forSpeech, ReadAloudService, spokenText, voiceScore } from './read-aloud.component';
 
 describe('read aloud in the page language', () => {
   let spoken: SpeechSynthesisUtterance[];
@@ -48,19 +48,36 @@ describe('read aloud in the page language', () => {
     service('en').speak('a', 'Add 1/2 and ₹5', [shownInHindi()]);
     expect(spoken[0].text).toContain('1 over 2');
     expect(spoken[0].text).toContain('5 rupees');
-    expect(spoken[0].lang).toBe('');
+    expect(spoken[0].voice).toMatchObject({ name: 'Samantha' });
   });
 
   it('falls back to English on a device with no Hindi voice', () => {
     voices = [{ lang: 'en-GB', name: 'Daniel' }];
     service('hi').speak('a', 'Add 1/2', [shownInHindi()]);
     expect(spoken[0].text).toContain('1 over 2');
-    expect(spoken[0].voice).toBeNull();
+    expect(spoken[0].voice).toMatchObject({ name: 'Daniel' });
   });
 
   it('reads the English when there is nothing on screen to read', () => {
     service('hi').speak('a', 'Add 1/2', []);
     expect(spoken[0].text).toContain('1 over 2');
+  });
+
+  it('picks the most natural English voice, never a robotic one', () => {
+    const v = (name: string, lang = 'en-US') => ({ name, lang, localService: true }) as SpeechSynthesisVoice;
+    // macOS: Fred is the old robot voice; Samantha sounds like a person
+    expect(bestVoice([v('Fred'), v('Zarvox'), v('Samantha'), v('Albert')], 'en')?.name).toBe('Samantha');
+    // Edge: its neural "Natural" voices beat the older desktop ones
+    expect(bestVoice([v('Microsoft David - English (United States)'), v('Microsoft Aria Online (Natural) - English (United States)')], 'en')?.name)
+      .toBe('Microsoft Aria Online (Natural) - English (United States)');
+    // Chrome: Google's voice beats eSpeak
+    expect(bestVoice([v('espeak English'), v('Google US English')], 'en')?.name).toBe('Google US English');
+    // Never a Hindi voice for English, and none at all when the device has no English
+    expect(bestVoice([v('Lekha', 'hi-IN'), v('Fred')], 'en')?.name).toBe('Fred');
+    expect(bestVoice([v('Lekha', 'hi-IN')], 'en')).toBeNull();
+    expect(bestVoice([v('Microsoft Kalpana', 'hi-IN'), v('Microsoft Swara Online (Natural) - Hindi (India)', 'hi-IN')], 'hi')?.name)
+      .toBe('Microsoft Swara Online (Natural) - Hindi (India)');
+    expect(voiceScore(v('Samantha (Enhanced)'))).toBeGreaterThan(voiceScore(v('Samantha')));
   });
 
   it('says maths symbols in Hindi', () => {
