@@ -77,11 +77,13 @@
         <div class="what-body">
           <div class="section-head">
             <h2 id="h-what" tabindex="-1">What is it?</h2>
-            <app-read-aloud [text]="g.forKids" label="what it is"></app-read-aloud>
+            <app-read-aloud [text]="g.forKids" label="what it is" [source]="whatText"></app-read-aloud>
           </div>
-          @for (p of paragraphs(g.forKids); track $index) {
-            <p class="kid-text"><app-math-text [text]="p"></app-math-text></p>
-          }
+          <div class="what-text" #whatText>
+            @for (p of paragraphs(g.forKids); track $index) {
+              <p class="kid-text"><app-math-text [text]="p"></app-math-text></p>
+            }
+          </div>
         </div>
       </section>
     }
@@ -112,11 +114,11 @@
           @for (t of g.tricks; track $index; let i = $index) {
             <li class="trick" [attr.data-tone]="i % 4">
               <div class="section-head">
-                <h3>{{ t.name }}</h3>
-                <app-read-aloud [text]="trickSpeech(t)" [label]="'the trick ' + t.name"></app-read-aloud>
+                <h3 #trickName>{{ t.name }}</h3>
+                <app-read-aloud [text]="trickSpeech(t)" [label]="'the trick ' + t.name" [source]="[trickName, trickHow, trickExample]"></app-read-aloud>
               </div>
-              <p><app-math-text [text]="t.how"></app-math-text></p>
-              <div class="trick-example">
+              <p #trickHow><app-math-text [text]="t.how"></app-math-text></p>
+              <div class="trick-example" #trickExample>
                 <span class="example-label">Example</span>
                 <p><app-math-text [text]="t.example"></app-math-text></p>
               </div>
@@ -146,8 +148,8 @@
                 @for (step of ex.steps.slice(0, visibleSteps(i, ex.steps.length)); track $index; let s = $index) {
                   <li class="step">
                     <span class="step-num" aria-hidden="true">{{ s + 1 }}</span>
-                    <span class="step-text"><app-math-text [text]="step"></app-math-text></span>
-                    <app-read-aloud [text]="step" [label]="'step ' + (s + 1)"></app-read-aloud>
+                    <span class="step-text" #stepText><app-math-text [text]="step"></app-math-text></span>
+                    <app-read-aloud [text]="step" [label]="'step ' + (s + 1)" [source]="stepText"></app-read-aloud>
                   </li>
                 }
               </ol>
