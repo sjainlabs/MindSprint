@@ -9,6 +9,7 @@ import { AuthService } from '../../services/auth.service';
 import { LearningApiService } from '../../services/learning-api.service';
 import { PracticeTopicCatalogService } from '../../services/practice-topic-catalog.service';
 import { TopicTestService } from '../../services/topic-test.service';
+import { LearningPlanService } from '../../services/learning-plan.service';
 import { TopicTestCardComponent } from '../../components/topic-test-card/topic-test-card.component';
 
 import { AppMascotComponent } from '../../shared/components/app-mascot/app-mascot.component';
@@ -36,6 +37,7 @@ export class PracticeHubComponent implements OnInit {
   private readonly api = inject(LearningApiService);
   protected readonly auth = inject(AuthService);
   private readonly catalog = inject(PracticeTopicCatalogService);
+  private readonly learningPlan = inject(LearningPlanService);
   protected readonly topicTests = inject(TopicTestService);
   protected readonly router = inject(Router);
 
@@ -145,14 +147,18 @@ export class PracticeHubComponent implements OnInit {
       // Shared maths plus the topics of the school maths this child follows
       const staticTopics = await this.catalog.catalogFor(studentId);
 
-      // 2. Load dynamic mastery insights
-      const insights = await this.api.getFullInsights(studentId);
+      // 2. Topic test progress, and each topic's score from the learning plan (the same 0-100 the
+      //    plan shows). A plan that can't load yet (no grade saved) just leaves the bars empty.
+      const [insights, scores] = await Promise.all([
+        this.api.getFullInsights(studentId),
+        this.topicScores(studentId),
+      ]);
       this.topicTests.ingest(insights.topicTests);
 
-      // 3. Merge mastery into topics
+      // 3. Merge each topic's score into its card
       const enriched = staticTopics.map(t => ({
         ...t,
-        progress: insights.mastery?.[t.id] ?? 0
+        progress: scores.get(t.id) ?? 0
       }));
 
       this.topics.set(enriched);
@@ -168,6 +174,20 @@ export class PracticeHubComponent implements OnInit {
       console.error(err);
       this.syllabusError.set('Unable to load topics.');
       this.syllabusLoading.set(false);
+    }
+  }
+
+  /** Topic id → score 0-100 for topics practised so far */
+  async topicScores(studentId: string): Promise<Map<string, number>> {
+    try {
+      const standings = await this.learningPlan.topics(studentId);
+      return new Map(
+        standings
+          .filter((standing) => standing.score !== null)
+          .map((standing) => [standing.topicId, Math.max(0, Math.min(100, Math.round(standing.score!)))]),
+      );
+    } catch {
+      return new Map();
     }
   }
 
