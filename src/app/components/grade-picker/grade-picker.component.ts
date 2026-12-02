@@ -1,7 +1,22 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Injector, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { OnboardingFlowService } from '../../services/onboarding-flow.service';
+import { AuthService } from '../../services/auth.service';
+import { PracticeTopicCatalogService } from '../../services/practice-topic-catalog.service';
 
-const GRADE_CHOICES = ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+const NUMBERED = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+const GRADE_CHOICES = ['K', ...NUMBERED];
+
+/**
+ * Kindergarten as the child's syllabus names it: LKG and UKG for Indian maths, K for US maths (or
+ * when the syllabus isn't known), all three for a child following both.
+ */
+export const pickerChoices = (curricula: readonly string[]): string[] => {
+  const india = curricula.includes('india');
+  const us = curricula.includes('us');
+  if (india && !us) return ['LKG', 'UKG', ...NUMBERED];
+  if (india && us) return ['LKG', 'UKG', 'K', ...NUMBERED];
+  return GRADE_CHOICES;
+};
 
 /** Big grade buttons (K–12) for when an API says GRADE_REQUIRED. Pre-highlights the onboarding grade. */
 @Component({
@@ -9,10 +24,10 @@ const GRADE_CHOICES = ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '
   standalone: true,
   template: `
     <div class="grade-grid">
-      @for (g of choices; track g) {
+      @for (g of choices(); track g) {
         <button type="button" class="grade-btn" [class.suggested]="g === suggested()" [disabled]="busy" (click)="picked.emit(g)">
           {{ g }}
-          <span class="grade-sub">{{ g === 'K' ? 'Kindergarten' : 'Grade' }}</span>
+          <span class="grade-sub">{{ g === 'K' ? 'Kindergarten' : g === 'LKG' || g === 'UKG' ? 'Pre-primary' : 'Grade' }}</span>
         </button>
       }
     </div>
@@ -40,19 +55,38 @@ const GRADE_CHOICES = ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '
 export class GradePickerComponent implements OnInit {
   private readonly onboarding = inject(OnboardingFlowService);
 
+  private readonly injector = inject(Injector);
+
   @Input() busy = false;
-  /** 'K' or '1'–'12'. */
+  /** 'LKG', 'UKG', 'K' or '1'–'12'. LKG and UKG are both Kindergarten (grade 0) to the app. */
   @Output() picked = new EventEmitter<string>();
 
-  readonly choices = GRADE_CHOICES;
+  readonly choices = signal<string[]>(GRADE_CHOICES);
   readonly suggested = signal('');
 
   ngOnInit(): void {
     const raw = this.onboarding.getState().grade ?? '';
-    if (/^k|kinder/i.test(raw)) this.suggested.set('K');
+    if (/^lkg/i.test(raw)) this.suggested.set('LKG');
+    else if (/^ukg/i.test(raw)) this.suggested.set('UKG');
+    else if (/^k|kinder/i.test(raw)) this.suggested.set('K');
     else {
       const n = raw.match(/\d+/)?.[0];
       if (n && GRADE_CHOICES.includes(n)) this.suggested.set(n);
+    }
+    void this.loadSyllabus();
+  }
+
+  /** The child's syllabus decides how Kindergarten is named; K stays if it can't be read */
+  private async loadSyllabus(): Promise<void> {
+    try {
+      const studentId = this.injector.get(AuthService).getStoredStudentId();
+      if (!studentId) return;
+      const curricula = await this.injector.get(PracticeTopicCatalogService).curriculaFor(studentId);
+      this.choices.set(pickerChoices(curricula));
+      // A Kindergarten suggestion follows the names shown
+      if (this.suggested() === 'K' && !this.choices().includes('K')) this.suggested.set('');
+    } catch {
+      // Keep K
     }
   }
 }
