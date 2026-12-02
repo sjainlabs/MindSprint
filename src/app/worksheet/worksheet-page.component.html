@@ -57,6 +57,7 @@
       </div>
 
       <app-reward-stars [accuracy]="results()?.accuracy"></app-reward-stars>
+      <a *ngIf="printQuery().topic" class="print-link" routerLink="/practice/print" [queryParams]="printQuery()">🖨️ Print more on paper</a>
       <app-results-rewards />
     </section>
 
@@ -135,7 +136,10 @@
 
     <!-- Header Card -->
     <section class="card header-card">
-      <h1>{{ worksheetTitle() }}</h1>
+      <div class="title-row">
+        <h1>{{ worksheetTitle() }}</h1>
+        <a *ngIf="printQuery().topic" class="print-link" routerLink="/practice/print" [queryParams]="printQuery()">🖨️ Print</a>
+      </div>
       <p class="description">{{ worksheetDescription() }}</p>
 
       <!-- Topic details -->

@@ -74,8 +74,20 @@ export class WorksheetPageComponent implements OnInit {
   readonly questionsV2 = computed<EnhancedWorksheetQuestionV2[]>(() => this.worksheetV2()?.questions ?? []);
 
 
-  readonly worksheetTitle = computed(() => this.worksheet()?.title ?? 'Worksheet');
-  readonly worksheetDescription = computed(() => this.worksheet()?.instructions ?? 'Loading worksheet instructions...');
+  // Topic names and "Kindergarten" rather than the server's "Grade 0 number-tracing"
+  readonly worksheetTitle = computed(() => {
+    const names = this.selectedTopicsLabel();
+    return names ? `${names} practice` : (this.worksheet()?.title ?? 'Worksheet');
+  });
+  readonly worksheetDescription = computed(() => {
+    if (!this.selectedTopicsLabel()) return this.worksheet()?.instructions ?? 'Loading worksheet instructions...';
+    return `${this.gradeText(this.selectedGrade())} questions. Take your time and show your steps if needed.`;
+  });
+  /** Query for the print page: the same topics and number of questions, on paper */
+  readonly printQuery = computed(() => ({
+    topic: this.selectedTopics().filter((id) => id !== 'General Practice').join(','),
+    count: this.questions().length || this.selectedQuestionCount(),
+  }));
   readonly questions = computed<PracticeWorksheetQuestion[]>(() => this.worksheet()?.questions ?? []);
 
   readonly incomingState = computed(() => {

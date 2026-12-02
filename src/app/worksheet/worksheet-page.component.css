@@ -610,3 +610,13 @@
 .together-tip { display: flex; align-items: flex-start; gap: 12px; background: #ecfdf5; border: 2px solid #a7f3d0; }
 .together-tip p { margin: 0; color: #065f46; line-height: 1.5; }
 .together-icon { font-size: 1.8rem; }
+
+/* Print this topic on paper */
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.title-row h1 { margin: 0; }
+.print-link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px;
+  border: 2px solid #ec4899; color: #be185d; background: #fff; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.print-link:hover { background: #fdf2f8; }
+.print-link:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
