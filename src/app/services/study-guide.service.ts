@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, catchError, concat, EMPTY, firstValueFrom, of, tap, throwError } from 'rxjs';
+import { Observable, catchError, concat, EMPTY, firstValueFrom, from, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import type { MathBrainLink } from './math-brain.service';
 import { AuthService } from './auth.service';
+import { PracticeTopicCatalogService } from './practice-topic-catalog.service';
 
 /* ---------------- Types (mirror /api/study-guides) ---------------- */
 
@@ -62,8 +63,8 @@ export interface StudyGuideProgress {
 /** Guides change rarely: serve from cache for a day, then show the cached copy while refetching. */
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 // Bump the version when cached guide or topic data must be discarded (v2: corrected grades and bands;
-// v3: guides follow each child's school maths and currency, so they are cached per child).
-const CACHE_PREFIX = 'mindsprint.studyGuide.cache.v3';
+// v4: guides follow each child's school maths and currency, so they are cached per child and syllabus).
+const CACHE_PREFIX = 'mindsprint.studyGuide.cache.v4';
 const PROGRESS_PREFIX = 'mindsprint.studyGuide.progress';
 const PREF_PREFIX = 'mindsprint.studyGuide.pref';
 
@@ -76,6 +77,7 @@ interface CacheEntry<T> {
 export class StudyGuideService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly catalog = inject(PracticeTopicCatalogService);
   private readonly apiBase = `${environment.apiUrl}/study-guides`;
   private readonly memory = new Map<string, CacheEntry<unknown>>();
 
@@ -84,31 +86,44 @@ export class StudyGuideService {
    * or missing) the fresh copy from the server. A failed refresh is ignored when a cached copy was shown.
    */
   topicGuide(topicId: string): Observable<TopicStudyGuideResponse> {
-    return this.cached(this.key(`topic.${topicId.toLowerCase()}`), () =>
-      this.forChild((params) => this.http.get<TopicStudyGuideResponse>(`${this.apiBase}/topic/${encodeURIComponent(topicId)}`, { params })),
+    return this.withKey(`topic.${topicId.toLowerCase()}`, (key) =>
+      this.cached(key, () =>
+        this.forChild((params) => this.http.get<TopicStudyGuideResponse>(`${this.apiBase}/topic/${encodeURIComponent(topicId)}`, { params })),
+      ),
     );
   }
 
   /** The guides for the child's school maths (India, US or both), or every guide when no child is active */
   index(): Observable<StudyGuideIndexResponse> {
-    return this.cached(this.key('index'), () => this.forChild((params) => this.http.get<StudyGuideIndexResponse>(this.apiBase, { params })));
+    return this.withKey('index', (key) =>
+      this.cached(key, () => this.forChild((params) => this.http.get<StudyGuideIndexResponse>(this.apiBase, { params }))),
+    );
   }
 
   /** Force a network fetch, e.g. for "Try again". */
   async refreshTopicGuide(topicId: string): Promise<TopicStudyGuideResponse> {
-    this.forget(this.key(`topic.${topicId.toLowerCase()}`));
+    this.forget(await this.key(`topic.${topicId.toLowerCase()}`));
     return firstValueFrom(this.topicGuide(topicId));
   }
 
   /** Cache a guide that arrived another way (e.g. from the Daily Challenge pause call), so it opens instantly. */
   seedTopicGuide(topicId: string, data: TopicStudyGuideResponse): void {
-    this.store(this.key(`topic.${topicId.toLowerCase()}`), data);
+    void this.key(`topic.${topicId.toLowerCase()}`).then((key) => this.store(key, data));
   }
 
-  /** Guides come in the active child's currency, so each child keeps their own copies */
-  private key(name: string): string {
+  /**
+   * Guides come in the active child's syllabus and currency, so each child keeps their own copies, and
+   * a new copy is fetched when a parent changes the child's syllabus.
+   */
+  private async key(name: string): Promise<string> {
     const studentId = this.auth.getStoredStudentId();
-    return studentId ? `${studentId}.${name}` : name;
+    if (!studentId) return name;
+    const curricula = await this.catalog.curriculaFor(studentId);
+    return `${studentId}.${curricula.length ? curricula.join('+') : 'all'}.${name}`;
+  }
+
+  private withKey<T>(name: string, run: (key: string) => Observable<T>): Observable<T> {
+    return from(this.key(name)).pipe(switchMap(run));
   }
 
   /**
