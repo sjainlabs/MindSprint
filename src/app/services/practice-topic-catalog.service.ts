@@ -9,6 +9,7 @@ import {
   PRACTICE_TOPIC_CATALOG
 } from './practice-topic-catalog';
 import { withoutHiddenTopics } from '../constants/hidden-topics';
+import { topicLook } from '../shared/utils/topic-icon';
 
 @Injectable({ providedIn: 'root' })
 export class PracticeTopicCatalogService {
@@ -50,8 +51,8 @@ export class PracticeTopicCatalogService {
             groupKey: meta.groupKey ?? 'default',
             groupLabel: meta.groupLabel ?? 'General',
             generatorKey: meta.generatorKey ?? meta.id,
-            icon: meta.icon ?? '📘',
-            color: meta.color ?? '#4F46E5',
+            icon: meta.icon ?? topicLook(meta).icon,
+            color: meta.color ?? topicLook(meta).color,
             difficulty: meta.difficulty ?? 'beginner',
             description: meta.description ?? '',
           }));
@@ -105,8 +106,8 @@ export class PracticeTopicCatalogService {
           groupKey: meta.groupKey ?? 'default',
           groupLabel: meta.groupLabel ?? 'General',
           generatorKey: meta.generatorKey ?? meta.id,
-          icon: meta.icon ?? '📘',
-          color: meta.color ?? '#4F46E5',
+          icon: meta.icon ?? topicLook(meta).icon,
+          color: meta.color ?? topicLook(meta).color,
           difficulty: meta.difficulty ?? 'beginner',
           description: meta.description ?? '',
         }));

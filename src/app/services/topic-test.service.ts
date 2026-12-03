@@ -24,6 +24,10 @@ export interface TopicTestStatus {
   state: TopicTestState;
   qualifyingSheets: number;
   sheetsRequired: number;
+  /** Practice sheets finished on this topic, at any score */
+  sheetsCompleted?: number;
+  /** Average score on those sheets; null before the first */
+  averageAccuracy?: number | null;
   sheetsRemaining: number;
   attempts: number;
   lastTestAccuracy: number | null;
@@ -133,6 +137,8 @@ export class TopicTestService {
       state: 'practising',
       qualifyingSheets: 0,
       sheetsRequired: SHEETS_REQUIRED,
+      sheetsCompleted: 0,
+      averageAccuracy: null,
       sheetsRemaining: SHEETS_REQUIRED,
       attempts: 0,
       lastTestAccuracy: null,

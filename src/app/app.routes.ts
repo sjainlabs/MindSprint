@@ -23,7 +23,6 @@ import { teacherAuthGuard } from './guards/teacher-auth.guard';
 import { adminAuthGuard } from './guards/admin-auth.guard';
 import { viewerAuthGuard } from './guards/viewer-auth.guard';
 import { studentAuthGuard } from './guards/student-auth.guard';
-import {PracticeHubComponent} from './pages/practice-hub/practice-hub.component';
 import {TopicProgressPageComponent} from './pages/topic-progress-page/topic-progress-page.component';
 import { analystGuard, toAnalystEntry } from './analyst/analyst.guard';
 
@@ -69,7 +68,7 @@ export const routes: Routes = [
   { path: 'onboarding/topic-selection', canActivate: [studentAuthGuard], component: TopicSelectionPageComponent },
   { path: 'diagnostic/start', canActivate: [studentAuthGuard], component: DiagnosticPageComponent },
   { path: 'diagnostic/result', canActivate: [studentAuthGuard], component: DiagnosticResultPageComponent },
-  { path: 'practice/hub', canActivate: [studentAuthGuard], component: PracticeHubComponent },
+  { path: 'practice/hub', canActivate: [studentAuthGuard], loadComponent: () => import('./pages/practice-hub/practice-hub.component').then((m) => m.PracticeHubComponent) },
   { path: 'practice/topic/:topicId', canActivate: [studentAuthGuard], component: TopicDetailPageComponent },
   { path: 'practice/worksheet', canActivate: [studentAuthGuard], component: WorksheetPageComponent },
   { path: 'practice/print', canActivate: [studentAuthGuard], loadComponent: () => import('./print/print-worksheet-page.component').then((m) => m.PrintWorksheetPageComponent) },

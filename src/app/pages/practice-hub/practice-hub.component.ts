@@ -9,10 +9,8 @@ import { AuthService } from '../../services/auth.service';
 import { LearningApiService } from '../../services/learning-api.service';
 import { PracticeTopicCatalogService } from '../../services/practice-topic-catalog.service';
 import { TopicTestService } from '../../services/topic-test.service';
-import { LearningPlanService } from '../../services/learning-plan.service';
-import { usesKgYears } from '../../shared/utils/school-grade';
+import { kindergartenYear, usesKgYears } from '../../shared/utils/school-grade';
 import { YoungLearnerService } from '../../shared/young-learner/young-learner.service';
-import { TopicTestCardComponent } from '../../components/topic-test-card/topic-test-card.component';
 
 import { AppMascotComponent } from '../../shared/components/app-mascot/app-mascot.component';
 import { AppPracticeCardComponent } from '../../shared/components/app-practice-card/app-practice-card.component';
@@ -30,7 +28,6 @@ import { sortBands } from '../../shared/utils/bands';
     AppMascotComponent,
     AppPracticeCardComponent,
     AppDailyGoalComponent,
-    TopicTestCardComponent,
     RouterLink,
   ],
   templateUrl: './practice-hub.component.html',
@@ -40,10 +37,18 @@ export class PracticeHubComponent implements OnInit {
   private readonly api = inject(LearningApiService);
   protected readonly auth = inject(AuthService);
   private readonly catalog = inject(PracticeTopicCatalogService);
-  private readonly learningPlan = inject(LearningPlanService);
   private readonly young = inject(YoungLearnerService);
   /** Name Kindergarten topics as LKG or UKG work (children following Indian maths) */
   readonly kgYears = signal(false);
+  /** Kindergarten for children on Indian maths: show LKG or UKG topics only, or both */
+  readonly kgYearFilter = signal<'all' | 'LKG' | 'UKG'>('all');
+  readonly kgYearOptions: Array<{ value: 'all' | 'LKG' | 'UKG'; label: string; tip: string }> = [
+    { value: 'all', label: 'Both', tip: 'Every Kindergarten topic' },
+    { value: 'LKG', label: 'LKG', tip: 'Lower KG: counting and numbers to 10' },
+    { value: 'UKG', label: 'UKG', tip: 'Upper KG: numbers to 20, adding and taking away' },
+  ];
+  /** The LKG/UKG toggle shows while browsing Kindergarten */
+  readonly showKgYearFilter = computed(() => this.kgYears() && !this.isSearching() && this.browseBy() === 'grade' && this.selectedGrade() === 0);
   protected readonly topicTests = inject(TopicTestService);
   protected readonly router = inject(Router);
 
@@ -59,6 +64,10 @@ export class PracticeHubComponent implements OnInit {
   questionCount = signal(20);
   generatingWorksheet = signal(false);
   worksheetError = signal('');
+  /** The card whose Start was tapped, while its sheet is being made */
+  readonly startingTopicId = signal<string | null>(null);
+  /** A Start that failed, shown on that card rather than at the bottom of the page */
+  readonly cardError = signal<{ topicId: string; message: string } | null>(null);
   topicSearch = signal('');
 
   // Mascot + daily goals
@@ -122,6 +131,8 @@ export class PracticeHubComponent implements OnInit {
       result = result.filter(t => t.band === band).sort((a, b) => a.cbseGrade - b.cbseGrade);
     } else if (grade != null) {
       result = result.filter(t => t.cbseGrade === grade);
+      const year = this.kgYearFilter();
+      if (grade === 0 && this.kgYears() && year !== 'all') result = result.filter(t => kindergartenYear(t) === year);
     }
 
     // Optional challenge topics after the grade's core topics
@@ -158,21 +169,11 @@ export class PracticeHubComponent implements OnInit {
       // LKG and UKG are Indian names: only children following Indian maths see them
       this.kgYears.set(usesKgYears(await this.catalog.curriculaFor(studentId)));
 
-      // 2. Topic test progress, and each topic's score from the learning plan (the same 0-100 the
-      //    plan shows). A plan that can't load yet (no grade saved) just leaves the bars empty.
-      const [insights, scores] = await Promise.all([
-        this.api.getFullInsights(studentId),
-        this.topicScores(studentId),
-      ]);
-      this.topicTests.ingest(insights.topicTests);
+      // 2. Each topic's sheets done, accuracy and test progress (shown on its card)
+      const insights = await this.api.getFullInsights(studentId).catch(() => null);
+      this.topicTests.ingest(insights?.topicTests);
 
-      // 3. Merge each topic's score into its card
-      const enriched = staticTopics.map(t => ({
-        ...t,
-        progress: scores.get(t.id) ?? 0
-      }));
-
-      this.topics.set(enriched);
+      this.topics.set(staticTopics);
       this.syllabusLoading.set(false);
 
       // Auto-select first grade
@@ -193,18 +194,13 @@ export class PracticeHubComponent implements OnInit {
     return this.selectedTopics().map((t) => t.id).join(',');
   }
 
-  /** Topic id → score 0-100 for topics practised so far */
-  async topicScores(studentId: string): Promise<Map<string, number>> {
-    try {
-      const standings = await this.learningPlan.topics(studentId);
-      return new Map(
-        standings
-          .filter((standing) => standing.score !== null)
-          .map((standing) => [standing.topicId, Math.max(0, Math.min(100, Math.round(standing.score!)))]),
-      );
-    } catch {
-      return new Map();
-    }
+  /** Sheets, accuracy and test progress for a topic's card */
+  testStatusFor(topic: { id: string; name: string }) {
+    return this.topicTests.statusFor(topic.id) ?? this.topicTests.notStartedStatus(topic.id, topic.name);
+  }
+
+  openTopicTest(topicId: string): void {
+    void this.router.navigate(['/tests/topic', topicId]);
   }
 
   // ── Band selection ───────────────────────────────────────────────────────────
@@ -235,6 +231,7 @@ export class PracticeHubComponent implements OnInit {
     // Picked topics stay picked, so one sheet can mix topics from several grades.
     this.topicSearch.set('');
     this.selectedGrade.set(grade);
+    this.kgYearFilter.set('all');
   }
 
   // ── Topic selection ──────────────────────────────────────────────────────────
@@ -263,19 +260,22 @@ export class PracticeHubComponent implements OnInit {
   );
 
   // ── Generate worksheet ───────────────────────────────────────────────────────
-  async generatePractice(): Promise<void> {
+  /** A sheet for the picked topics, or for one card's topic when its Start is tapped */
+  async generatePractice(topics?: any[]): Promise<void> {
 
-    if (!this.canGenerate()) return;
+    if (this.generatingWorksheet()) return;
+    if (!topics && !this.canGenerate()) return;
 
-    const grade = this.autoGrade();
-
-    const selected = this.selectedTopics();
+    const selected = topics ?? this.selectedTopics();
+    // Several topics across grades: the lowest grade labels the sheet
+    const grade = selected.length ? Math.min(...selected.map((t: any) => t.cbseGrade)) : null;
     const studentId = this.auth.getStoredStudentId();
 
     if (!studentId || grade === null || selected.length === 0) return;
 
     this.generatingWorksheet.set(true);
     this.worksheetError.set('');
+    this.cardError.set(null);
 
     const topicIds = selected.map(t => t.id);
 
@@ -302,14 +302,19 @@ export class PracticeHubComponent implements OnInit {
       });
 
     } catch {
-      this.worksheetError.set('Failed to generate worksheet.');
+      const message = "We couldn't make your sheet. Check your connection and try again.";
+      if (topics?.length === 1) this.cardError.set({ topicId: topics[0].id, message });
+      else this.worksheetError.set(message);
     } finally {
       this.generatingWorksheet.set(false);
+      this.startingTopicId.set(null);
     }
   }
+  /** One topic's sheet straight away; topics picked for a mixed sheet stay picked */
   async startPractice(topic: any): Promise<void> {
-    this.selectedTopics.set([topic]);
-    await this.generatePractice();
+    if (this.generatingWorksheet()) return;
+    this.startingTopicId.set(topic.id);
+    await this.generatePractice([topic]);
   }
 
   onTopicSearchChange(value: string): void {

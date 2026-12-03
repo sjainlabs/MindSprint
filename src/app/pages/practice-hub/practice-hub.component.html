@@ -95,6 +95,17 @@
             Grade {{ gradeLabel(g) }}
           </button>
         </div>
+        @if (showKgYearFilter()) {
+          <div class="browse-head kg-year-filter">
+            <span class="filter-label">Kindergarten year</span>
+            <div class="browse-toggle" role="group" aria-label="Kindergarten year">
+              @for (y of kgYearOptions; track y.value) {
+                <button type="button" [class.active]="kgYearFilter() === y.value" [attr.aria-pressed]="kgYearFilter() === y.value"
+                        [title]="y.tip" (click)="kgYearFilter.set(y.value)">{{ y.label }}</button>
+              }
+            </div>
+          </div>
+        }
         }
       </div>
     </section>
@@ -119,7 +130,7 @@
       </p>
 
       <p class="hint" *ngIf="selectedGrade() !== null && filteredTopics().length === 0">
-        {{ isSearching() ? 'No topics match your search. Try a shorter word.' : (browseBy() === 'band' ? 'No topics in this band.' : 'No topics available for this grade.') }}
+        {{ isSearching() ? 'No topics match your search. Try a shorter word.' : (browseBy() === 'band' ? 'No topics in this band.' : (showKgYearFilter() && kgYearFilter() !== 'all' ? 'No ' + kgYearFilter() + ' topics yet.' : 'No topics available for this grade.')) }}
       </p>
 
       <div class="topic-grid friendly-grid" *ngIf="filteredTopics().length > 0">
@@ -127,18 +138,17 @@
           <app-practice-card
             [topic]="topic"
             [selected]="isTopicSelected(topic.id)"
-            [progress]="topic.progress || 0"
+            [testStatus]="testStatusFor(topic)"
             [kgYears]="kgYears()"
             [guideLink]="'/study-guides/topic/' + topic.id"
+            [questionCount]="questionCount()"
+            [starting]="startingTopicId() === topic.id"
+            [busy]="generatingWorksheet()"
+            [error]="cardError()?.topicId === topic.id ? cardError()!.message : ''"
             (toggle)="selectTopic(topic)"
             (start)="startPractice(topic)"
-          >
-            <app-topic-test-card
-              [topicStatus]="topicTests.statusFor(topic.id) ?? topicTests.notStartedStatus(topic.id, topic.name)"
-              [compact]="true"
-              [showGuideLink]="false"
-            ></app-topic-test-card>
-          </app-practice-card>
+            (takeTest)="openTopicTest(topic.id)"
+          ></app-practice-card>
         </div>
       </div>
 

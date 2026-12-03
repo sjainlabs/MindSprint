@@ -9,7 +9,7 @@
       <h4>{{ topic?.name }}</h4>
       <!-- Grade Badge -->
       <span class="grade-badge" [attr.data-grade]="topic?.cbseGrade">
-  G{{ topic?.cbseGrade }}
+  {{ topic?.cbseGrade === 0 ? 'K' : 'G' + topic?.cbseGrade }}
 </span>
 
 
@@ -22,32 +22,80 @@
     </div>
   </div>
 
-  <div class="progress-wrap">
-    <div class="progress-bar">
-      <div class="progress-fill" [style.width.%]="progress"></div>
-    </div>
-    <div class="progress-label">{{ progress }}%</div>
-  </div>
+  <!-- Not started: one short line instead of three empty tiles -->
+  <div
+    *ngIf="testStatus && isNew; else statsRow"
+    class="stats-new tip"
+    [attr.data-tip]="testTip"
+    [attr.aria-label]="testTip"
+    tabindex="0"
+    (click)="$event.stopPropagation()"
+  >✨ New topic · {{ testStatus.sheetsRequired }} good sheets unlock the test <span class="info" aria-hidden="true">ⓘ</span></div>
 
-  <!-- Optional extras for this topic (e.g. topic test status) -->
-  <ng-content></ng-content>
+  <!-- Sheets done, accuracy, and how close the Topic Test is (details on hover or tap) -->
+  <ng-template #statsRow>
+  <div class="stats" *ngIf="testStatus as s">
+    <div class="stat">
+      <span class="stat-value">{{ sheetsDone }}</span>
+      <span class="stat-label">sheet{{ sheetsDone === 1 ? '' : 's' }} done</span>
+    </div>
+    <div class="stat" [class.good]="accuracy !== null && accuracy >= 80">
+      <span class="stat-value">{{ accuracy === null ? '–' : accuracy + '%' }}</span>
+      <span class="stat-label">accuracy</span>
+    </div>
+    <div
+      class="stat test tip"
+      [class.ready]="s.state === 'eligible'"
+      [class.passed]="s.state === 'passed'"
+      [attr.data-tip]="testTip"
+      [attr.aria-label]="testTip"
+      tabindex="0"
+      (click)="$event.stopPropagation()"
+      (keydown.enter)="$event.stopPropagation()"
+    >
+      @if (s.state === 'eligible') {
+        <button type="button" class="test-btn" (click)="$event.stopPropagation(); takeTest.emit()">Take test ▶</button>
+      } @else {
+        <span class="stat-value">{{ testValue }}</span>
+      }
+      <span class="stat-label">{{ testLabel }} <span class="info" aria-hidden="true">ⓘ</span></span>
+    </div>
+  </div>
+  </ng-template>
+
+  @if (error) {
+    <p class="start-error" role="alert">{{ error }}</p>
+  }
 
   <div class="card-actions">
-    <button class="start-btn" (click)="$event.stopPropagation(); start.emit();">Start Practice</button>
+    <button
+      type="button"
+      class="start-btn"
+      [class.secondary]="startIsSecondary"
+      [class.starting]="starting"
+      [disabled]="busy"
+      [attr.aria-busy]="starting"
+      (click)="$event.stopPropagation(); start.emit();"
+    >
+      @if (starting) { <span class="spin" aria-hidden="true"></span> }
+      <span>{{ startLabel }}</span>
+      @if (questionCount && !starting) { <span class="q-count">{{ questionCount }} Qs</span> }
+    </button>
     <a
       *ngIf="guideLink"
-      class="guide-btn"
+      class="icon-btn tip"
       [routerLink]="guideLink"
+      data-tip="Study guide"
       [attr.aria-label]="'Study guide for ' + topic?.name"
       (click)="$event.stopPropagation()"
-    >📘 Study guide</a>
+    >📘</a>
     <a
-      class="guide-btn print-btn"
+      class="icon-btn tip"
       routerLink="/practice/print"
       [queryParams]="{ topic: topic?.id }"
+      data-tip="Print a worksheet"
       [attr.aria-label]="'Print a worksheet for ' + topic?.name"
       (click)="$event.stopPropagation()"
-    >🖨️ Print</a>
+    >🖨️</a>
   </div>
 </div>
-
