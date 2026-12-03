@@ -10,7 +10,7 @@
   display: grid;
   gap: 16px;
   background: var(--bg);
-  font-family: 'Nunito', 'Poppins', 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito Variable', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
   color: #1f2937;
 }
 

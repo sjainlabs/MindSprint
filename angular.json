@@ -27,6 +27,7 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/nunito/wght.css",
               "src/styles.css"
             ]
           },
