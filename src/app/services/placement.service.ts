@@ -116,6 +116,11 @@ export class PlacementService {
     return this.call(this.http.post<PlacementView>(`${this.url(studentId)}/skip`, {}));
   }
 
+  /** "I'm done for now": place the child from the answers given so far (no answers counts as skipping) */
+  finish(studentId: string): Promise<PlacementView> {
+    return this.call(this.http.post<PlacementView>(`${this.url(studentId)}/finish`, {}));
+  }
+
   setPace(studentId: string, pace: PlacementPace): Promise<{ pace: PlacementPace }> {
     return this.call(this.http.put<{ pace: PlacementPace }>(`${this.url(studentId)}/pace`, { pace }));
   }

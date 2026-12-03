@@ -34,6 +34,7 @@
 .progress-fill { height: 100%; background: #6366f1; transition: width 0.3s ease; }
 .feedback { margin: 0; font-weight: 800; color: #b45309; text-align: center; }
 .feedback.right { color: #15803d; }
+.feedback.calm { color: #4338ca; }
 
 /* Result */
 .result p { margin: 0; }

@@ -56,6 +56,8 @@ export class PlacementPageComponent implements OnInit {
   readonly ahead = signal(false);
   readonly answer = signal('');
   readonly feedback = signal<boolean | null>(null);
+  /** The last question was passed with "I don't know", so the note is kind rather than "not quite" */
+  readonly passed = signal(false);
 
   readonly tiles = computed(() => this.view()?.tiles ?? []);
   readonly answeredTiles = computed(() => this.tiles().filter((t) => this.reports()[t.strand]).length);
@@ -152,12 +154,18 @@ export class PlacementPageComponent implements OnInit {
     this.stage.set('question');
   }
 
-  async submit(): Promise<void> {
+  /** "I don't know": counts as not yet known, so the check moves to easier questions */
+  dontKnow(): Promise<void> {
+    return this.submit(true);
+  }
+
+  async submit(dontKnow = false): Promise<void> {
     const q = this.question();
-    if (!q || this.busy() || !this.answer().trim()) return;
+    if (!q || this.busy() || (!dontKnow && !this.answer().trim())) return;
     this.busy.set(true);
     try {
-      const v = await this.api.answer(this.studentId, q.id, this.answer().trim(), Date.now() - this.shownAt);
+      const v = await this.api.answer(this.studentId, q.id, dontKnow ? '' : this.answer().trim(), Date.now() - this.shownAt);
+      this.passed.set(dontKnow);
       this.feedback.set(v.lastCorrect);
       await new Promise((resolve) => setTimeout(resolve, FEEDBACK_MS));
       this.view.set(v);
@@ -171,6 +179,25 @@ export class PlacementPageComponent implements OnInit {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** "I'm done for now": the plan starts from the answers so far; with none it is the same as skipping */
+  async finishNow(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    try {
+      const v = await this.api.finish(this.studentId);
+      this.view.set(v);
+      if (v.status === 'done') {
+        this.stage.set('result');
+        return;
+      }
+    } catch {
+      // Best-effort, like skipping: the home page still works from the school grade
+    } finally {
+      this.busy.set(false);
+    }
+    await this.router.navigate(['/student/dashboard']);
   }
 
   async skip(): Promise<void> {

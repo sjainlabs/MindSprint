@@ -101,12 +101,14 @@
           <app-question-renderer [question]="asRendererQuestion(q)" [answer]="answer()" (answerChange)="setAnswer($event)" (keydown.enter)="submit()" />
 
           @if (feedback() !== null) {
-            <p class="feedback" [class.right]="feedback()" role="status">{{ feedback() ? '✓ Nice!' : 'Not quite, keep going!' }}</p>
+            <p class="feedback" [class.right]="feedback()" [class.calm]="passed()" role="status">{{ feedback() ? '✓ Nice!' : passed() ? "That's OK! Here's another one." : 'Not quite, keep going!' }}</p>
           }
           <div class="actions row">
             <button type="button" class="btn primary big" [disabled]="busy() || !answer().trim()" (click)="submit()">Next</button>
+            <button type="button" class="btn big" [disabled]="busy()" (click)="dontKnow()">🤷 I don't know</button>
           </div>
-          <p class="muted small center-text">Don't know? Make your best guess, it's fine.</p>
+          <p class="muted small center-text">Not learnt this yet? Tap "I don't know". That helps us find the right starting point.</p>
+          <button type="button" class="link-btn" [disabled]="busy()" (click)="finishNow()">I'm done for now, take me to my plan ▶</button>
         </section>
       }
     }
