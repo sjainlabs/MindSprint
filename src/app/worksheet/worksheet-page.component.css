@@ -620,3 +620,5 @@
 }
 .print-link:hover { background: #fdf2f8; }
 .print-link:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+.paper-note { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #fef3c7; color: #78350f; }

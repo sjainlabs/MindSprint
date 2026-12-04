@@ -11,13 +11,14 @@ import { PrintWorksheetPageComponent } from './print-worksheet-page.component';
 describe('PrintWorksheetPageComponent', () => {
   async function render(topic: { id: string; name: string; cbseGrade: number; practiceLevel: string }, questions: Array<[string, string]>, query: Record<string, string> = {}) {
     const createPracticeWorksheetV1 = vi.fn().mockImplementation((payload: { questionCount: number }) =>
-      of({ questions: questions.slice(0, payload.questionCount).map(([prompt, correctAnswer], i) => ({ id: `q${i}`, prompt, correctAnswer, type: 'short_text' })) }),
+      of({ printCode: '7K3Q-M9XA', questions: questions.slice(0, payload.questionCount).map(([prompt, correctAnswer], i) => ({ id: `q${i}`, prompt, correctAnswer, type: 'short_text' })) }),
     );
+    const markWorksheetPrinted = vi.fn().mockReturnValue(of({}));
     TestBed.configureTestingModule({
       imports: [PrintWorksheetPageComponent],
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ topic: topic.id, ...query }) } } },
-        { provide: LearningApiService, useValue: { createPracticeWorksheetV1 } },
+        { provide: LearningApiService, useValue: { createPracticeWorksheetV1, markWorksheetPrinted } },
         { provide: AuthService, useValue: { getStoredStudentId: () => 'kai' } },
         { provide: PracticeTopicCatalogService, useValue: { loadMergedCatalogAsync: async () => undefined, getCatalog: () => [topic] } },
         { provide: YoungLearnerService, useValue: { load: async () => undefined, preReader: signal(false) } },
@@ -26,7 +27,7 @@ describe('PrintWorksheetPageComponent', () => {
     const fixture = TestBed.createComponent(PrintWorksheetPageComponent);
     await fixture.componentInstance.ngOnInit();
     fixture.detectChanges();
-    return { fixture, el: fixture.nativeElement as HTMLElement, createPracticeWorksheetV1 };
+    return { fixture, el: fixture.nativeElement as HTMLElement, createPracticeWorksheetV1, markWorksheetPrinted };
   }
 
   const K_TOPIC = { id: 'k-more-or-fewer', name: 'More or Fewer (Pictures)', cbseGrade: 0, practiceLevel: 'PreBeginner' };
@@ -66,6 +67,28 @@ describe('PrintWorksheetPageComponent', () => {
     expect(el.querySelector('.answer-line')).not.toBeNull();
     expect(el.querySelector('.star')).toBeNull();
     expect(el.querySelector('.sheet-grade')?.textContent).toBe('Grade 3');
+  });
+
+  it('prints the sheet code, and only uses the sheet up once it is printed', async () => {
+    const { fixture, el, markWorksheetPrinted } = await render(K_TOPIC, K_QUESTIONS);
+    expect(el.querySelector('.sheet-code')?.textContent).toBe('7K3Q-M9XA');
+    expect(el.querySelector('.enter-later')?.textContent).toContain('#/practice/printed');
+    // Previewing and changing the count use nothing up
+    fixture.componentInstance.setCount('4');
+    expect(markWorksheetPrinted).not.toHaveBeenCalled();
+
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    fixture.componentInstance.print();
+    // Ctrl+P after the button doesn't mark it twice
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(print).toHaveBeenCalled();
+    expect(markWorksheetPrinted).toHaveBeenCalledTimes(1);
+    // "We'll type the answers in later" is ticked unless they untick it
+    expect(markWorksheetPrinted).toHaveBeenCalledWith('7K3Q-M9XA', true);
+    // Unticked after printing, the printed sheet comes off the waiting list
+    fixture.componentInstance.setAnswersLater(false);
+    expect(markWorksheetPrinted).toHaveBeenLastCalledWith('7K3Q-M9XA', false);
+    print.mockRestore();
   });
 
   it('asks for a topic when none was picked', async () => {

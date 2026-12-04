@@ -30,6 +30,8 @@
 .control-row label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
 .control-row select { padding: 6px 10px; border-radius: 10px; border: 2px solid #cbd5e1; font-size: 1rem; }
 .center { text-align: center; }
+.later { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-weight: 600; }
+.later .muted { color: #64748b; font-weight: 500; font-size: 0.9rem; }
 
 /* ---------- The sheet ---------- */
 
@@ -63,6 +65,10 @@
 .field { display: inline-flex; align-items: flex-end; gap: 8px; }
 .line { display: inline-block; width: 220px; border-bottom: 2px solid #1e1b4b; height: 1.1em; }
 .line.short { width: 120px; }
+
+.code-field { margin-left: auto; }
+.sheet-code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 1.15rem; letter-spacing: 0.08em; padding: 2px 8px; border: 2px solid #1e1b4b; border-radius: 8px; }
+.enter-later { margin: 8px 0 0; font-size: 0.85rem; color: #475569; overflow-wrap: anywhere; }
 
 .kid-note { margin: 10px 0 0; font-weight: 700; color: #b45309; }
 

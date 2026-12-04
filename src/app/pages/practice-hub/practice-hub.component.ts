@@ -62,6 +62,8 @@ export class PracticeHubComponent implements OnInit {
   selectedGrade = signal<number | null>(null);
 
   questionCount = signal(20);
+  /** Printed sheets waiting for their answers to be typed in */
+  printedWaiting = signal(0);
   generatingWorksheet = signal(false);
   worksheetError = signal('');
   /** The card whose Start was tapped, while its sheet is being made */
@@ -147,6 +149,11 @@ export class PracticeHubComponent implements OnInit {
       await this.router.navigate(['/access-code']);
       return;
     }
+    // A count on the "Enter answers" link; the link works without it
+    this.api.getPrintedSheetsAwaitingAnswers?.(studentId).subscribe({
+      next: ({ sheets }) => this.printedWaiting.set(sheets?.length ?? 0),
+      error: () => undefined,
+    });
     // ⭐ Load dynamic catalog first
     await this.catalog.loadMergedCatalogAsync();
 

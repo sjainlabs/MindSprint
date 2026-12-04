@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { WHATSAPP_COMMUNITY_URL, isWhatsAppInvite } from '../shared/community';
 
 interface SignInChoice {
   icon: string;
@@ -99,6 +100,16 @@ interface Reason {
         </ol>
       </section>
 
+      <!-- Families helping families -->
+      <section class="community" *ngIf="communityUrl" aria-labelledby="community-title">
+        <span class="community-icon" aria-hidden="true">💬</span>
+        <div class="community-text">
+          <h2 id="community-title">Join our WhatsApp community</h2>
+          <p>Practice ideas, new features first, and help from other MindSprint-Math parents.</p>
+        </div>
+        <a class="btn whatsapp" [href]="communityUrl" target="_blank" rel="noopener noreferrer">Join on WhatsApp</a>
+      </section>
+
       <!-- 4. Last call -->
       <section class="final">
         <h2>Ready to find your child's level?</h2>
@@ -191,6 +202,15 @@ interface Reason {
       .steps-band h3 { font-size: 1rem; color: #0f172a; margin-bottom: 4px; }
       .steps-band p { color: #475569; line-height: 1.5; font-size: 0.93rem; }
 
+      /* WhatsApp community */
+      .community { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding: 18px 20px; border-radius: 18px; background: #f0fdf4; border: 2px solid #bbf7d0; }
+      .community-icon { font-size: 2.2rem; line-height: 1; }
+      .community-text { flex: 1 1 260px; display: grid; gap: 4px; }
+      .community h2 { font-size: 1.15rem; color: #14532d; }
+      .community p { color: #166534; line-height: 1.5; }
+      .btn.whatsapp { background: #128c3e; color: #fff; white-space: nowrap; }
+      .btn.whatsapp:hover { background: #0f7a35; }
+
       /* 4. Final call */
       .final { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 28px 16px; border-radius: 18px; background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%); color: #fff; }
       .final h2 { font-size: 1.4rem; }
@@ -208,6 +228,7 @@ interface Reason {
 })
 export class LandingPageComponent {
   readonly year = new Date().getFullYear();
+  readonly communityUrl = isWhatsAppInvite(WHATSAPP_COMMUNITY_URL) ? WHATSAPP_COMMUNITY_URL.trim() : '';
   readonly choices: SignInChoice[] = [
     { icon: '👪', who: 'Parent', what: 'Sign in with Google', path: '/auth/parent-login' },
     { icon: '🎒', who: 'Student', what: 'Enter the 6-character code from your parent', path: '/auth/access-code' },

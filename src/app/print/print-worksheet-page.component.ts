@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MathTextComponent } from '../components/math-text/math-text.component';
@@ -43,9 +43,15 @@ export class PrintWorksheetPageComponent implements OnInit {
   readonly title = signal('Maths practice');
   readonly gradeLabel = signal('');
   readonly questions = signal<PrintQuestion[]>([]);
+  /** The code printed on the sheet, to type the answers in later */
+  readonly printCode = signal('');
+  /** Where to type them in */
+  readonly enterAnswersUrl = `${window.location.origin}${window.location.pathname}#/practice/printed`;
   readonly count = signal(10);
   readonly answerKey = signal(true);
   readonly inkSaver = signal(false);
+  /** "We'll type the answers in later": keeps the printed sheet on the child's waiting list */
+  readonly answersLater = signal(true);
   /** Kindergarten topic or child: bigger, shorter, answers to circle */
   readonly kid = signal(false);
 
@@ -94,6 +100,7 @@ export class PrintWorksheetPageComponent implements OnInit {
           source: 'print',
         }),
       );
+      this.printCode.set(sheet.printCode ?? '');
       this.questions.set(
         sheet.questions.map((q: PracticeWorksheetQuestion & { correctAnswer?: string }) => ({
           prompt: q.prompt,
@@ -114,6 +121,33 @@ export class PrintWorksheetPageComponent implements OnInit {
   }
 
   print(): void {
+    this.markPrinted();
     window.print();
+  }
+
+  /** Ctrl+P or the browser menu prints the sheet too */
+  @HostListener('window:beforeprint')
+  onBeforePrint(): void {
+    this.markPrinted();
+  }
+
+  private readonly printedCodes = new Set<string>();
+
+  /** Changed after printing, the choice is saved for the sheet already printed too */
+  setAnswersLater(later: boolean): void {
+    this.answersLater.set(later);
+    const code = this.printCode();
+    if (code && this.printedCodes.has(code)) this.api.markWorksheetPrinted(code, later).subscribe({ error: () => undefined });
+  }
+
+  /**
+   * Previews use up nothing: the questions only count as the child's, and the code only works, once
+   * the sheet is printed. If this fails the paper still prints; its code just won't find it.
+   */
+  private markPrinted(): void {
+    const code = this.printCode();
+    if (!code || this.printedCodes.has(code)) return;
+    this.printedCodes.add(code);
+    this.api.markWorksheetPrinted(code, this.answersLater()).subscribe({ error: () => this.printedCodes.delete(code) });
   }
 }

@@ -2,6 +2,12 @@
 
   <div class="header">
     <h2>📝 Practice worksheets</h2>
+    <a class="paper-link" routerLink="/practice/printed">
+      ✏️ Enter answers from a printed sheet
+      @if (printedWaiting()) {
+        <span class="waiting-count" [attr.aria-label]="printedWaiting() + ' waiting'">{{ printedWaiting() }} waiting</span>
+      }
+    </a>
   </div>
 
   <!-- Loading state -->

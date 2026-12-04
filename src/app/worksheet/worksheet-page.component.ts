@@ -18,7 +18,8 @@ import { worksheetLevel } from '../shared/utils/practice-level';
 import { AppMascotComponent } from '../shared/components/app-mascot/app-mascot.component';
 import { AppRewardStarsComponent } from '../shared/components/app-reward-stars/app-reward-stars.component';
 import { triggerConfetti } from '../shared/utils/confetti';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
 import {QuestionRendererComponent} from '../question-renderer/question-renderer.component';
 import { TopicTestService } from '../services/topic-test.service';
 import { TopicTestCardComponent } from '../components/topic-test-card/topic-test-card.component';
@@ -49,6 +50,17 @@ export class WorksheetPageComponent implements OnInit {
   private readonly onboarding = inject(OnboardingFlowService);
   private readonly topicTests = inject(TopicTestService);
   protected readonly location = inject(Location);
+  private readonly route = inject(ActivatedRoute);
+  private readonly catalog = inject(PracticeTopicCatalogService);
+
+  /** A printed sheet to type the answers in for, by the code on the paper (?code=7K3Q-M9XA) */
+  private printedCode = this.route.snapshot.queryParamMap.get('code')?.trim() ?? '';
+  /** The printed sheet's topics, so titles, guides and "Try another" follow them */
+  private readonly printedTopics = signal<EnhancedTopic[]>([]);
+  /** True while the page shows a sheet that was done on paper */
+  readonly fromPaper = signal(false);
+  /** The code didn't open a sheet: offer to type it again rather than make a random sheet */
+  readonly codeError = signal(false);
 
   // V1 & V2 Support
   readonly worksheet = signal<PracticeWorksheetResponse | null>(null);
@@ -96,6 +108,7 @@ export class WorksheetPageComponent implements OnInit {
 
   // New: EnhancedTopic-based properties
   readonly selectedTopicsArray = computed(() => {
+    if (this.printedTopics().length) return this.printedTopics();
     const state = this.incomingState();
     // Check if selectedTopics is an array of EnhancedTopic objects (new format)
     if (Array.isArray(state.selectedTopics) && state.selectedTopics.length > 0) {
@@ -195,6 +208,11 @@ export class WorksheetPageComponent implements OnInit {
     this.results.set(null);
 
     try {
+      if (this.printedCode) {
+        await this.loadPrintedWorksheet(this.printedCode);
+        return;
+      }
+      this.fromPaper.set(false);
       const payload = {
         studentId: this.authService.getStoredStudentId() ?? undefined,
         grade: this.selectedGrade(),
@@ -226,6 +244,30 @@ export class WorksheetPageComponent implements OnInit {
       this.answers.set({});
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /** The sheet done on paper, once; "Try another" after it makes a new sheet on the same topics */
+  private async loadPrintedWorksheet(code: string): Promise<void> {
+    this.printedCode = '';
+    this.codeError.set(false);
+    try {
+      // Topic names only label the page, so the sheet still opens if the topic list can't load
+      const [worksheet] = await Promise.all([
+        firstValueFrom(this.api.getPrintedWorksheet(code)),
+        this.catalog.loadMergedCatalogAsync().catch(() => undefined),
+      ]);
+      const ids = new Set((worksheet.topicIds ?? []).map((id) => String(id).toLowerCase()));
+      this.printedTopics.set(this.catalog.getCatalog().filter((topic) => ids.has(String(topic?.id ?? '').toLowerCase())));
+      this.fromPaper.set(true);
+      this.worksheet.set(worksheet);
+      this.answers.set(Object.fromEntries(worksheet.questions.map((question) => [question.id, ''])));
+    } catch (error) {
+      const message = (error as { error?: { error?: { message?: string } } })?.error?.error?.message;
+      this.codeError.set(true);
+      this.errorMessage.set(message ?? 'We couldn\'t open that worksheet. Check the code and try again.');
+      this.worksheet.set(null);
+      this.answers.set({});
     }
   }
 

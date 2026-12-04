@@ -113,8 +113,29 @@ export interface PracticeWorksheetRequest {
   source?: 'recommended' | 'practice' | 'diagnostic-followup' | 'print';
 }
 
+export interface PrintedSheetStatus {
+  worksheetId: string;
+  printCode: string;
+  printedAt: string;
+  answersLater: boolean;
+}
+
+/** A printed sheet the family said they'd type the answers in for, and hasn't yet */
+export interface PrintedSheetAwaitingAnswers {
+  worksheetId: string;
+  printCode: string;
+  title: string;
+  topicIds: string[];
+  questionCount: number;
+  printedAt: string;
+}
+
 export interface PracticeWorksheetResponse {
   worksheetId: string;
+  /** Printed sheets: the code on the paper for typing the answers in later, like 7K3Q-M9XA */
+  printCode?: string;
+  /** A printed sheet looked up by its code: its topics */
+  topicIds?: string[];
   recommendedLabel: string;
   title: string;
   instructions: string;
@@ -514,6 +535,30 @@ export class LearningApiService {
       topic: Array.isArray(payload.topic) ? payload.topic.map((t) => t.toLowerCase()) : [],
     } as PracticeWorksheetRequest;
     return this.http.post<PracticeWorksheetResponse>(`${this.apiBase}/v1/practice/worksheet`, normalized);
+  }
+
+  /** A printed worksheet by the code on the paper (questions only), to type its answers in */
+  getPrintedWorksheet(code: string) {
+    return this.http.get<PracticeWorksheetResponse>(`${this.apiBase}/v1/practice/worksheet/printed/${encodeURIComponent(code.trim())}`);
+  }
+
+  /**
+   * The sheet is being printed: its questions are used up and its code starts working. `answersLater`
+   * says whether the family will type the answers in later, which keeps it on the child's waiting
+   * list; sent again for a printed sheet, it just changes that (false takes it off the list).
+   */
+  markWorksheetPrinted(code: string, answersLater?: boolean) {
+    return this.http.post<PrintedSheetStatus>(
+      `${this.apiBase}/v1/practice/worksheet/printed/${encodeURIComponent(code)}/printed`,
+      answersLater === undefined ? {} : { answersLater },
+    );
+  }
+
+  /** The child's printed sheets still waiting for their answers to be typed in, newest first */
+  getPrintedSheetsAwaitingAnswers(studentId: string) {
+    return this.http.get<{ sheets: PrintedSheetAwaitingAnswers[] }>(`${this.apiBase}/v1/practice/worksheet/printed`, {
+      params: { studentId },
+    });
   }
 
   async getFullInsights(studentId: string): Promise<FullInsightsResponse> {

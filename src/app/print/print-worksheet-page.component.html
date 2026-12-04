@@ -14,6 +14,11 @@
       <label class="check"><input type="checkbox" [checked]="answerKey()" (change)="answerKey.set($any($event.target).checked)" /> Answer key</label>
       <label class="check"><input type="checkbox" [checked]="inkSaver()" (change)="inkSaver.set($any($event.target).checked)" /> Save ink</label>
     </div>
+    <label class="check later">
+      <input type="checkbox" [checked]="answersLater()" (change)="setAnswersLater($any($event.target).checked)" />
+      ✏️ We'll type the answers in later to get it marked
+      <span class="muted">(it waits on the Practice page until then)</span>
+    </label>
     <div class="control-row">
       <button type="button" class="btn" [disabled]="loading()" (click)="load()">🔀 New questions</button>
       <button type="button" class="btn primary" [disabled]="loading() || !questions().length" (click)="print()">🖨️ Print</button>
@@ -39,6 +44,9 @@
         <div class="fields">
           <span class="field">Name <span class="line"></span></span>
           <span class="field">Date <span class="line short"></span></span>
+          @if (printCode()) {
+            <span class="field code-field">Sheet code <strong class="sheet-code">{{ printCode() }}</strong></span>
+          }
         </div>
         @if (kid()) {
           <p class="kid-note">⭐ Colour a star for every one you get right!</p>
@@ -77,6 +85,9 @@
           </div>
         }
         <p class="well-done">Well done! 🌟 Keep practising every day.</p>
+        @if (printCode()) {
+          <p class="enter-later">Finished? Type your answers in at <strong>{{ enterAnswersUrl }}</strong> with code <strong>{{ printCode() }}</strong> to see your score.</p>
+        }
       </footer>
     </article>
 

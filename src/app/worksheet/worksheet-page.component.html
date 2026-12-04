@@ -12,7 +12,8 @@
   <section class="card error-card" *ngIf="errorMessage()">
     <h1>Oops!</h1>
     <p>{{ errorMessage() }}</p>
-    <button class="retry-btn" (click)="loadWorksheet()">Retry</button>
+    <a *ngIf="codeError(); else retry" class="retry-btn" routerLink="/practice/printed">Enter the code again</a>
+    <ng-template #retry><button class="retry-btn" (click)="loadWorksheet()">Retry</button></ng-template>
   </section>
 
   <!-- Results Screen with Mascot Reaction -->
@@ -141,6 +142,7 @@
         <a *ngIf="printQuery().topic" class="print-link" routerLink="/practice/print" [queryParams]="printQuery()">🖨️ Print</a>
       </div>
       <p class="description">{{ worksheetDescription() }}</p>
+      <p class="paper-note" *ngIf="fromPaper()">📝 Copy the answers from the paper sheet <strong>{{ worksheet()?.printCode }}</strong>, then press Submit to see the score.</p>
 
       <!-- Topic details -->
       <div class="topic-info" *ngIf="selectedTopicsArray().length > 0">
