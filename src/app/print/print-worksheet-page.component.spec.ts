@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { JourneyService } from '../services/journey.service';
 import { LearningApiService } from '../services/learning-api.service';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
 import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
@@ -19,6 +20,7 @@ describe('PrintWorksheetPageComponent', () => {
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ topic: topic.id, ...query }) } } },
         { provide: LearningApiService, useValue: { createPracticeWorksheetV1, markWorksheetPrinted } },
+        { provide: JourneyService, useValue: { track: vi.fn() } },
         { provide: AuthService, useValue: { getStoredStudentId: () => 'kai' } },
         { provide: PracticeTopicCatalogService, useValue: { loadMergedCatalogAsync: async () => undefined, getCatalog: () => [topic] } },
         { provide: YoungLearnerService, useValue: { load: async () => undefined, preReader: signal(false) } },
@@ -97,6 +99,7 @@ describe('PrintWorksheetPageComponent', () => {
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
         { provide: LearningApiService, useValue: {} },
+        { provide: JourneyService, useValue: { track: vi.fn() } },
         { provide: AuthService, useValue: { getStoredStudentId: () => 'kai' } },
         { provide: PracticeTopicCatalogService, useValue: {} },
         { provide: YoungLearnerService, useValue: {} },

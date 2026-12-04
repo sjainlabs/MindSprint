@@ -5,6 +5,7 @@ import { MathTextComponent } from '../components/math-text/math-text.component';
 import { AuthService } from '../services/auth.service';
 import { LearningApiService, type PracticeWorksheetQuestion } from '../services/learning-api.service';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
+import { JourneyService } from '../services/journey.service';
 import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
 import { kidChoices, type KidChoice } from '../shared/young-learner/kid-questions';
 import { childGradeLabel } from '../shared/utils/school-grade';
@@ -37,6 +38,7 @@ export class PrintWorksheetPageComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly catalog = inject(PracticeTopicCatalogService);
   private readonly young = inject(YoungLearnerService);
+  private readonly journey = inject(JourneyService);
 
   readonly loading = signal(true);
   readonly error = signal('');
@@ -148,6 +150,7 @@ export class PrintWorksheetPageComponent implements OnInit {
     const code = this.printCode();
     if (!code || this.printedCodes.has(code)) return;
     this.printedCodes.add(code);
+    this.journey.track(this.answersLater() ? 'worksheet.printed.answers-later' : 'worksheet.printed');
     this.api.markWorksheetPrinted(code, this.answersLater()).subscribe({ error: () => this.printedCodes.delete(code) });
   }
 }
