@@ -233,6 +233,11 @@
                 <p *ngIf="showCorrect()[q.questionId]" class="correct-answer">
                   Correct answer: {{ q.expectedAnswer }}
                 </p>
+                <!-- Worked steps, for the child or the parent going over it together -->
+                <div *ngIf="showCorrect()[q.questionId] && q.steps?.length" class="history-steps">
+                  <strong>How to work it out</strong>
+                  <ol><li *ngFor="let step of q.steps">{{ step }}</li></ol>
+                </div>
               </div>
 
               <!-- Correction Mode Input -->

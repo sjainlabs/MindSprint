@@ -327,6 +327,11 @@
   border-radius: 8px;
 }
 
+.steps { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(76, 175, 80, 0.35); }
+.steps ol { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; }
+.steps li { line-height: 1.5; color: var(--text, #1f2937); }
+.correct-answer .steps-label { color: var(--primary); }
+
 .correct-answer .label {
   display: block;
   font-size: 0.8rem;

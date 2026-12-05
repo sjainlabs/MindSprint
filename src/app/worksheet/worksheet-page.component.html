@@ -111,13 +111,20 @@
             <p class="answer-text">{{ q.submittedAnswer }}</p>
           </div>
 
-          <button class="toggle-answer-btn" (click)="toggleCorrect(q.questionId)">
-            {{ showCorrect()[q.questionId] ? '⬆️ Hide' : '⬇️ Show' }} Correct Answer
+          <button class="toggle-answer-btn" (click)="toggleCorrect(q.questionId)" [attr.aria-expanded]="!!showCorrect()[q.questionId]">
+            {{ showCorrect()[q.questionId] ? '⬆️ Hide' : '⬇️ Show' }} {{ !q.correct && q.steps?.length ? 'the answer and how to work it out' : 'Correct Answer' }}
           </button>
 
           <div class="correct-answer" *ngIf="showCorrect()[q.questionId]">
             <span class="label">Correct answer:</span>
             <p class="answer-text correct">{{ q.expectedAnswer }}</p>
+            <!-- Worked steps for a wrong answer, so the child sees how, not only what -->
+            <div class="steps" *ngIf="!q.correct && q.steps?.length">
+              <span class="label steps-label">How to work it out</span>
+              <ol>
+                <li *ngFor="let step of q.steps">{{ step }}</li>
+              </ol>
+            </div>
           </div>
         </div>
 
