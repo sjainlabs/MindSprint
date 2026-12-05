@@ -1,0 +1,140 @@
+import { Component, Input, computed, signal } from '@angular/core';
+
+/** The pictures the backend can attach to a question (`metadata.visual`) */
+export type QuestionVisual =
+  | { kind: 'clock'; hour: number; minute: number; caption?: string; alt: string }
+  | { kind: 'barGraph'; title: string; unit: string; bars: Array<{ label: string; value: number }>; step: number; alt: string }
+  | { kind: 'numberLine'; from: number; to: number; parts: number; point?: { mark: number; label: string }; alt: string };
+
+const KINDS = new Set(['clock', 'barGraph', 'numberLine']);
+
+/** The visuals on a question, from its metadata (one or several), or [] */
+export const visualsOf = (value: unknown): QuestionVisual[] => {
+  const list = Array.isArray(value) ? value : value ? [value] : [];
+  return list.filter((v): v is QuestionVisual => !!v && typeof v === 'object' && KINDS.has((v as { kind?: string }).kind ?? ''));
+};
+
+/**
+ * Draws a question's picture: a clock face, a bar graph or a number line, as SVG that scales to the
+ * screen and prints cleanly. Each has its description for screen readers; values on bar graphs are
+ * read from the scale, not printed on the bars, because reading the scale is the skill.
+ */
+@Component({
+  selector: 'app-question-visual',
+  standalone: true,
+  template: `
+    <div class="visuals" [class.pair]="items().length > 1">
+      @for (v of items(); track $index) {
+        <figure class="visual">
+          @switch (v.kind) {
+            @case ('clock') {
+              @if (v.caption) { <figcaption>{{ v.caption }}</figcaption> }
+              <svg viewBox="0 0 200 200" role="img" [attr.aria-label]="v.alt" class="clock">
+                <circle cx="100" cy="100" r="92" class="face" />
+                @for (t of ticks; track t) {
+                  <line [attr.x1]="100 + 84 * sin(t * 6)" [attr.y1]="100 - 84 * cos(t * 6)" [attr.x2]="100 + (t % 5 === 0 ? 74 : 79) * sin(t * 6)" [attr.y2]="100 - (t % 5 === 0 ? 74 : 79) * cos(t * 6)" [class.major]="t % 5 === 0" class="tick" />
+                }
+                @for (n of numbers; track n) {
+                  <text [attr.x]="100 + 61 * sin(n * 30)" [attr.y]="100 - 61 * cos(n * 30)" class="num">{{ n }}</text>
+                }
+                <!-- Hour hand moves on through the hour; minute hand points at the minute, stopping short of the numbers -->
+                <line x1="100" y1="100" [attr.x2]="100 + 34 * sin(((v.hour % 12) + v.minute / 60) * 30)" [attr.y2]="100 - 34 * cos(((v.hour % 12) + v.minute / 60) * 30)" class="hand hour" />
+                <line x1="100" y1="100" [attr.x2]="100 + 52 * sin(v.minute * 6)" [attr.y2]="100 - 52 * cos(v.minute * 6)" class="hand minute" />
+                <circle cx="100" cy="100" r="5" class="pin" />
+              </svg>
+            }
+            @case ('barGraph') {
+              <figcaption>{{ v.title }}</figcaption>
+              <svg [attr.viewBox]="'0 0 ' + graphWidth(v) + ' 230'" role="img" [attr.aria-label]="v.alt" class="graph">
+                <!-- Scale: a gridline at every step -->
+                @for (g of gridlines(v); track g) {
+                  <line x1="44" [attr.x2]="graphWidth(v) - 8" [attr.y1]="barY(v, g)" [attr.y2]="barY(v, g)" class="grid" />
+                  <text x="38" [attr.y]="barY(v, g) + 4" class="axis-num">{{ g }}</text>
+                }
+                @for (b of v.bars; track b.label; let i = $index) {
+                  <rect [attr.x]="56 + i * 64" [attr.y]="barY(v, b.value)" width="40" [attr.height]="190 - barY(v, b.value)" rx="4" class="bar" [class.alt-bar]="i % 2 === 1" />
+                  <text [attr.x]="76 + i * 64" y="210" class="bar-label">{{ b.label }}</text>
+                }
+                <line x1="44" y1="190" [attr.x2]="graphWidth(v) - 8" y2="190" class="axis" />
+                <text x="8" y="14" class="unit">{{ v.unit }}</text>
+              </svg>
+            }
+            @case ('numberLine') {
+              <svg [attr.viewBox]="'0 0 320 ' + (v.point ? 86 : 64)" role="img" [attr.aria-label]="v.alt" class="line">
+                <g [attr.transform]="'translate(0,' + (v.point ? 22 : 0) + ')'">
+                  <line x1="16" y1="30" x2="304" y2="30" class="axis" />
+                  @for (m of marks(v); track m) {
+                    <line [attr.x1]="markX(v, m)" [attr.x2]="markX(v, m)" [attr.y1]="m % v.parts === 0 ? 18 : 23" [attr.y2]="m % v.parts === 0 ? 42 : 37" class="tick" [class.major]="m % v.parts === 0" />
+                    @if (m % v.parts === 0) { <text [attr.x]="markX(v, m)" y="58" class="whole">{{ v.from + m / v.parts }}</text> }
+                  }
+                  @if (v.point; as p) {
+                    <circle [attr.cx]="markX(v, p.mark)" cy="30" r="6" class="point" />
+                    <text [attr.x]="markX(v, p.mark)" y="10" class="point-label">{{ p.label }}</text>
+                  }
+                </g>
+              </svg>
+            }
+          }
+        </figure>
+      }
+    </div>
+  `,
+  styles: [
+    `
+      .visuals { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 10px 0 14px; }
+      .visual { margin: 0; display: grid; justify-items: center; gap: 4px; flex: 1 1 220px; max-width: 360px; }
+      /* Two clocks side by side, even on a phone, so start and end can be compared */
+      .pair { flex-wrap: nowrap; }
+      .pair .visual { flex: 1 1 0; min-width: 0; max-width: 200px; }
+      figcaption { font-weight: 800; color: #1e1b4b; font-size: 0.95rem; }
+      svg { width: 100%; height: auto; display: block; }
+      .clock { max-width: 220px; }
+      .face { fill: #fff; stroke: #1e1b4b; stroke-width: 5; }
+      .tick { stroke: #94a3b8; stroke-width: 1.5; }
+      .tick.major { stroke: #1e1b4b; stroke-width: 3; }
+      .num { font: 700 17px Arial, sans-serif; fill: #1e1b4b; text-anchor: middle; dominant-baseline: central; }
+      .hand { stroke-linecap: round; }
+      .hand.hour { stroke: #1e1b4b; stroke-width: 7; }
+      .hand.minute { stroke: #4f46e5; stroke-width: 4.5; }
+      .pin { fill: #f59e0b; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; }
+      .axis { stroke: #1e1b4b; stroke-width: 2; }
+      .axis-num, .unit { font: 600 11px Arial, sans-serif; fill: #475569; text-anchor: end; }
+      .unit { text-anchor: start; }
+      .bar { fill: #6366f1; }
+      .bar.alt-bar { fill: #f59e0b; }
+      .bar-label { font: 700 11px Arial, sans-serif; fill: #1e1b4b; text-anchor: middle; }
+      .whole { font: 700 13px Arial, sans-serif; fill: #1e1b4b; text-anchor: middle; }
+      .point { fill: #e11d48; }
+      .point-label { font: 800 14px Arial, sans-serif; fill: #e11d48; text-anchor: middle; }
+      @media print { .bar { fill: #9ca3af; } .bar.alt-bar { fill: #d1d5db; } .hand.minute { stroke: #000; } .point, .point-label { fill: #000; } }
+    `,
+  ],
+})
+export class QuestionVisualComponent {
+  private readonly value = signal<unknown>(null);
+  @Input({ required: true }) set visual(value: unknown) {
+    this.value.set(value);
+  }
+  readonly items = computed(() => visualsOf(this.value()));
+
+  readonly ticks = Array.from({ length: 60 }, (_unused, i) => i);
+  readonly numbers = Array.from({ length: 12 }, (_unused, i) => i + 1);
+  sin = (deg: number) => Math.sin((deg * Math.PI) / 180);
+  cos = (deg: number) => Math.cos((deg * Math.PI) / 180);
+
+  // Bar graphs: 64 px per bar, scale to the next step above the tallest bar
+  graphWidth = (v: Extract<QuestionVisual, { kind: 'barGraph' }>) => 64 + v.bars.length * 64;
+  private top = (v: Extract<QuestionVisual, { kind: 'barGraph' }>) => Math.max(v.step, Math.ceil(Math.max(...v.bars.map((b) => b.value)) / v.step) * v.step);
+  barY = (v: Extract<QuestionVisual, { kind: 'barGraph' }>, value: number) => 190 - (value / this.top(v)) * 165;
+  gridlines = (v: Extract<QuestionVisual, { kind: 'barGraph' }>) => {
+    const steps = this.top(v) / v.step;
+    // At most about 10 labelled lines, so small steps don't crowd the scale
+    const every = Math.ceil(steps / 10) * v.step;
+    return Array.from({ length: Math.floor(this.top(v) / every) + 1 }, (_unused, i) => i * every);
+  };
+
+  // Number lines: every mark from `from` to `to`
+  marks = (v: Extract<QuestionVisual, { kind: 'numberLine' }>) => Array.from({ length: (v.to - v.from) * v.parts + 1 }, (_unused, i) => i);
+  markX = (v: Extract<QuestionVisual, { kind: 'numberLine' }>, mark: number) => 16 + (mark / ((v.to - v.from) * v.parts)) * 288;
+}

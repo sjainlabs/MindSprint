@@ -15,12 +15,13 @@ import { columnLayout } from '../shared/utils/column-layout';
 import { QuestionVoiceComponent } from '../components/question-voice/question-voice.component';
 import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
 import { kidChoices, wantsNumber } from '../shared/young-learner/kid-questions';
+import { QuestionVisualComponent } from '../shared/components/question-visual.component';
 
 let nextId = 0;
 
 @Component({
   selector: 'app-question-renderer',
-  imports: [CommonModule, FormsModule, VerticalMultiplicationComponent, MathTextComponent, MicButtonComponent, QuestionVoiceComponent],
+  imports: [CommonModule, FormsModule, VerticalMultiplicationComponent, MathTextComponent, MicButtonComponent, QuestionVoiceComponent, QuestionVisualComponent],
   templateUrl: './question-renderer.component.html',
   // Kindergarten: big text, so the pictures are easy to count
   host: { '[class.kid]': 'young.preReader()' },
@@ -59,6 +60,9 @@ export class QuestionRendererComponent {
     const [a, b] = rows.map((r) => Number(r.value.replace(/,/g, '')));
     return Number.isFinite(a) && Number.isFinite(b) ? { top: a, bottom: b } : null;
   });
+
+  /** The question's picture (clock, bar graph, number line), when it has one */
+  readonly visual = computed(() => ((this.questionSignal()?.metadata ?? {}) as Record<string, unknown>)['visual'] ?? null);
 
   /** Kindergarten: big buttons for word answers ("less", "greater", "three"), so nothing is spelt */
   readonly tapChoices = computed(() => (this.young.preReader() ? kidChoices(this.questionSignal()?.prompt ?? '') : null));

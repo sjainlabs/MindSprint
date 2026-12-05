@@ -17,6 +17,7 @@ import { AssignedTest, authorLabel } from '../services/parent-test.service';
 import { LearningPlanService, shortDate } from '../services/learning-plan.service';
 import { TestApiError } from '../services/test-api-error';
 import { QuestionRendererComponent } from '../question-renderer/question-renderer.component';
+import { QuestionVisualComponent } from '../shared/components/question-visual.component';
 import { ResultsRewardsComponent } from '../rewards/results-rewards.component';
 
 type Stage = 'taking' | 'review' | 'results' | 'regenerating' | 'error';
@@ -27,7 +28,7 @@ const WEAK_TOPIC_ACCURACY = 80;
 @Component({
   selector: 'app-custom-test-take-page',
   standalone: true,
-  imports: [CommonModule, QuestionRendererComponent, ResultsRewardsComponent],
+  imports: [CommonModule, QuestionRendererComponent, QuestionVisualComponent, ResultsRewardsComponent],
   templateUrl: './custom-test-take-page.component.html',
   styleUrls: ['./test-pages.css', './custom-test-take-page.component.css'],
 })

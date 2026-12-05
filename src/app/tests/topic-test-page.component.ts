@@ -13,6 +13,7 @@ import {
   lockMessage,
 } from '../services/topic-test.service';
 import { QuestionRendererComponent } from '../question-renderer/question-renderer.component';
+import { QuestionVisualComponent } from '../shared/components/question-visual.component';
 import { TopicTestCardComponent } from '../components/topic-test-card/topic-test-card.component';
 import { triggerConfetti } from '../shared/utils/confetti';
 import { ResultsRewardsComponent } from '../rewards/results-rewards.component';
@@ -30,7 +31,7 @@ type Stage =
 @Component({
   selector: 'app-topic-test-page',
   standalone: true,
-  imports: [CommonModule, QuestionRendererComponent, TopicTestCardComponent, ResultsRewardsComponent],
+  imports: [CommonModule, QuestionRendererComponent, QuestionVisualComponent, TopicTestCardComponent, ResultsRewardsComponent],
   templateUrl: './topic-test-page.component.html',
   styleUrls: ['./topic-test-page.component.css'],
 })

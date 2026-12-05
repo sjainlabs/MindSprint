@@ -197,6 +197,7 @@
           </span>
         </div>
         <p class="prompt">{{ item.prompt }}</p>
+        @if (item.visual) { @defer (on immediate) { <app-question-visual [visual]="item.visual" /> } }
         <p>
           <span class="muted">Your answer:</span>
           <strong>{{ item.submittedAnswer || '(no answer)' }}</strong>
@@ -208,6 +209,10 @@
           <p *ngIf="showExpected()[item.questionId]" class="expected">
             <span class="muted">Correct answer:</span> <strong>{{ item.expectedAnswer }}</strong>
           </p>
+          <div *ngIf="showExpected()[item.questionId] && item.steps?.length" class="test-steps">
+            <strong>How to work it out</strong>
+            <ol><li *ngFor="let step of item.steps">{{ step }}</li></ol>
+          </div>
         </ng-container>
       </div>
     </section>

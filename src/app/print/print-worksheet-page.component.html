@@ -59,6 +59,7 @@
             <span class="num" aria-hidden="true">{{ i + 1 }}</span>
             <div class="q-body">
               <p class="prompt"><app-math-text [text]="q.prompt"></app-math-text></p>
+              @if (q.visual) { <app-question-visual [visual]="q.visual" /> }
               @if (q.choices; as choices) {
                 <p class="circle-label">Circle one:</p>
                 <div class="circle-choices">

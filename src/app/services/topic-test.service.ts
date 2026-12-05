@@ -84,6 +84,10 @@ export interface TopicTestResult {
     correct: boolean;
     expectedAnswer: string;
     submittedAnswer: string;
+    /** The question's picture, when it has one */
+    visual?: unknown;
+    /** How to work it out, for a wrong answer */
+    steps?: string[];
   }>;
   status: TopicTestStatus;
   submittedAt: string;

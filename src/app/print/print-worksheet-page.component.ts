@@ -9,12 +9,15 @@ import { JourneyService } from '../services/journey.service';
 import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
 import { kidChoices, type KidChoice } from '../shared/young-learner/kid-questions';
 import { childGradeLabel } from '../shared/utils/school-grade';
+import { QuestionVisualComponent } from '../shared/components/question-visual.component';
 
 interface PrintQuestion {
   prompt: string;
   answer: string;
   /** Answers to circle, for word answers in Kindergarten */
   choices: KidChoice[] | null;
+  /** The question's picture, printed with it */
+  visual: unknown;
 }
 
 const KID_COUNTS = [4, 6, 8, 10];
@@ -28,7 +31,7 @@ const COUNTS = [6, 8, 10, 12, 16, 20];
 @Component({
   selector: 'app-print-worksheet-page',
   standalone: true,
-  imports: [MathTextComponent],
+  imports: [MathTextComponent, QuestionVisualComponent],
   templateUrl: './print-worksheet-page.component.html',
   styleUrls: ['./print-worksheet-page.component.css'],
 })
@@ -108,6 +111,7 @@ export class PrintWorksheetPageComponent implements OnInit {
           prompt: q.prompt,
           answer: String(q.correctAnswer ?? ''),
           choices: this.kid() ? kidChoices(q.prompt) : null,
+          visual: (q.metadata as { visual?: unknown } | undefined)?.visual ?? null,
         })),
       );
     } catch (err) {

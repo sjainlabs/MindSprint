@@ -12,6 +12,7 @@
       <!-- No numbers to stack: show it as a normal question rather than NaN -->
       <div class="qr">
         <p class="qr-prompt" [id]="uid + '-prompt'"><app-math-text [text]="question.prompt"></app-math-text></p>
+        @if (visual()) { @defer (on immediate) { <app-question-visual [visual]="visual()" /> } }
         <ng-container *ngTemplateOutlet="answerArea"></ng-container>
       </div>
     }
@@ -20,6 +21,7 @@
   @case ('horizontal_with_hint') {
     <div class="qr">
       <p class="qr-prompt" [id]="uid + '-prompt'"><app-math-text [text]="question.prompt"></app-math-text></p>
+        @if (visual()) { @defer (on immediate) { <app-question-visual [visual]="visual()" /> } }
       <button type="button" class="hint-toggle-btn" (click)="showHint = !showHint">
         {{ showHint ? 'Hide Steps' : 'Show Steps' }}
       </button>
@@ -40,6 +42,7 @@
   @default {
     <div class="qr">
       <p class="qr-prompt" [id]="uid + '-prompt'"><app-math-text [text]="question.prompt"></app-math-text></p>
+        @if (visual()) { @defer (on immediate) { <app-question-visual [visual]="visual()" /> } }
       <ng-container *ngTemplateOutlet="answerArea"></ng-container>
     </div>
   }

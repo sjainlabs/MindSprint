@@ -104,6 +104,7 @@
         </div>
 
         <p class="question-prompt"><strong>{{ q.prompt }}</strong></p>
+        @if (q.visual) { @defer (on immediate) { <app-question-visual [visual]="q.visual" /> } }
 
         <div class="answer-section">
           <div class="student-answer">

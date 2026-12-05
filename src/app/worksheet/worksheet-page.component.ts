@@ -21,6 +21,7 @@ import { triggerConfetti } from '../shared/utils/confetti';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
 import {QuestionRendererComponent} from '../question-renderer/question-renderer.component';
+import { QuestionVisualComponent } from '../shared/components/question-visual.component';
 import { TopicTestService } from '../services/topic-test.service';
 import { TopicTestCardComponent } from '../components/topic-test-card/topic-test-card.component';
 import { ResultsRewardsComponent } from '../rewards/results-rewards.component';
@@ -40,7 +41,7 @@ interface WorksheetNavState {
 @Component({
   selector: 'app-clean-worksheet-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, KidStickerComponent, AppMascotComponent, AppRewardStarsComponent, QuestionRendererComponent, TopicTestCardComponent, RouterLink, ResultsRewardsComponent, HoursMinutesPipe],
+  imports: [CommonModule, FormsModule, KidStickerComponent, AppMascotComponent, AppRewardStarsComponent, QuestionRendererComponent, QuestionVisualComponent, TopicTestCardComponent, RouterLink, ResultsRewardsComponent, HoursMinutesPipe],
   templateUrl: './worksheet-page.component.html',
   styleUrls: ['./worksheet-page.component.css'],
 })
