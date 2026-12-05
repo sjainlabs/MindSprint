@@ -16,6 +16,7 @@ import { ReviewModalComponent } from './review-modal.component';
 import { ShareReportsModalComponent } from './share-reports-modal.component';
 import { TeachersModalComponent } from './teachers-modal.component';
 import { TrialBannerComponent } from '../trial/trial-banner.component';
+import { SpeechSupportPanelComponent } from '../shared/components/speech-support-panel.component';
 import { curriculaText, normaliseCurricula, type Curriculum } from '../shared/curricula';
 import { recheckDue } from '../shared/skill-recheck';
 
@@ -44,6 +45,7 @@ interface DashboardStudent {
     ShareReportsModalComponent,
     TeachersModalComponent,
     TrialBannerComponent,
+    SpeechSupportPanelComponent,
     RouterLink,
   ],
   template: `
@@ -155,6 +157,10 @@ interface DashboardStudent {
             <a class="link" routerLink="/rewards/parent" [queryParams]="{ studentId: student.id }">🎁 Reward shop</a>
           </div>
         </div>
+      </section>
+
+      <section class="card" *ngIf="students().length > 0">
+        <app-speech-support-panel />
       </section>
 
       <app-add-student-modal

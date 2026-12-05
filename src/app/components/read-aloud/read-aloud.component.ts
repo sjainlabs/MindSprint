@@ -1,10 +1,12 @@
 import { Component, Injectable, Input, OnDestroy, computed, inject, signal } from '@angular/core';
 import { LanguageService } from '../../services/language.service';
+import { SpeechSupportService } from '../../shared/speech-support.service';
 
 /** Wraps the browser's speech synthesis so only one thing is read at a time. */
 @Injectable({ providedIn: 'root' })
 export class ReadAloudService {
   private readonly language = inject(LanguageService);
+  private readonly support = inject(SpeechSupportService);
   readonly supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
   readonly speakingId = signal<string | null>(null);
 
@@ -31,7 +33,7 @@ export class ReadAloudService {
       utterance.voice = voice;
       utterance.lang = voice.lang;
     }
-    utterance.rate = 0.9; // a little slower for young listeners
+    utterance.rate = this.support.rate(); // a little slower for young listeners, slower still when asked
     utterance.onend = utterance.onerror = () => {
       if (this.speakingId() === id) this.speakingId.set(null);
     };
@@ -54,7 +56,7 @@ export class ReadAloudService {
     const utterance = new SpeechSynthesisUtterance(forHindiSpeech(hindi));
     utterance.voice = hindiVoice;
     utterance.lang = hindiVoice.lang;
-    utterance.rate = 0.9;
+    utterance.rate = this.support.rate();
     utterance.onend = utterance.onerror = () => {
       if (this.speakingId() === id) this.speakingId.set(null);
     };

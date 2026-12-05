@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, NgZone, OnDestroy, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, NgZone, OnDestroy, Output, computed, inject, signal } from '@angular/core';
 import { spokenToAnswer } from '../utils/spoken-answer';
+import { SpeechSupportService } from '../speech-support.service';
 
 /* The Web Speech API isn't in the TypeScript DOM types yet */
 interface SpeechAlternative { transcript: string }
@@ -41,11 +42,17 @@ let nextTipId = 0;
 const PAUSE_MS = 1200;
 /** …and listening always stops after this long */
 const MAX_LISTEN_MS = 10000;
+/**
+ * "Take my time", for children who stammer or speak slowly: a pause to find a word doesn't end the
+ * answer; the child taps 🎤 when they've finished (or it stops after a minute).
+ */
+const PATIENT_PAUSE_MS = 4000;
+const PATIENT_MAX_LISTEN_MS = 60000;
 
 const ERRORS: Record<string, string> = {
   'not-allowed': 'Allow the microphone for this site to speak answers.',
   'service-not-allowed': 'Allow the microphone for this site to speak answers.',
-  'no-speech': "Didn't hear anything. Tap 🎤 and try again.",
+  'no-speech': "Take your time. Tap 🎤 when you're ready, or type your answer.",
   'audio-capture': 'No microphone found.',
   network: 'Speech needs an internet connection.',
 };
@@ -59,7 +66,7 @@ const ERRORS: Record<string, string> = {
   selector: 'app-mic-button',
   standalone: true,
   template: `
-    @if (supported) {
+    @if (supported && support.settings().mic) {
       <div class="mic">
         <span class="mic-anchor">
           <button
@@ -77,10 +84,17 @@ const ERRORS: Record<string, string> = {
           }
         </span>
         <span class="mic-status" aria-live="polite">
-          @if (listening()) { {{ heard() ? 'Hearing “' + heard() + '”…' : 'Listening…' }} }
+          @if (listening()) {
+            {{ heard() ? 'Hearing “' + heard() + '”…' : patient() ? 'Listening… take your time.' : 'Listening…' }}
+            @if (patient()) { <span class="mic-done">Tap 🎤 when you've finished.</span> }
+          }
           @else if (error()) { {{ error() }} }
           @else if (heard()) { Heard “{{ heard() }}” }
         </span>
+        <!-- Offered when the mic seems to have stopped too soon -->
+        @if (!listening() && !patient() && offerTime()) {
+          <button type="button" class="mic-time" (click)="takeMyTime()">🐢 Give me more time to speak</button>
+        }
       </div>
     }
   `,
@@ -97,7 +111,14 @@ const ERRORS: Record<string, string> = {
       .mic-btn.listening { background: #fee2e2; border-color: #f87171; animation: pulse 1.2s ease-in-out infinite; }
       @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(248, 113, 113, 0.2); } }
       @media (prefers-reduced-motion: reduce) { .mic-btn.listening { animation: none; } }
+      .mic { flex-wrap: wrap; }
       .mic-status { font-size: 0.85rem; color: #475569; overflow-wrap: anywhere; }
+      .mic-done { display: block; font-weight: 700; color: #3730a3; }
+      .mic-time {
+        border: 1px solid #c7d2fe; background: #fff; color: #3730a3; border-radius: 999px;
+        padding: 6px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; min-height: 36px;
+      }
+      .mic-time:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
       /* Hover-only tooltip: shown to mouse users and on keyboard focus, never stuck open on touch */
       .mic-anchor { position: relative; display: inline-flex; }
       .mic-tooltip {
@@ -120,6 +141,7 @@ const ERRORS: Record<string, string> = {
 })
 export class MicButtonComponent implements OnDestroy {
   private readonly zone = inject(NgZone);
+  protected readonly support = inject(SpeechSupportService);
 
   @Input() disabled = false;
   /** The answer, already turned into digits and symbols */
@@ -134,6 +156,10 @@ export class MicButtonComponent implements OnDestroy {
   readonly error = signal('');
   /** What the student said, as words, so they can see why the box changed */
   readonly heard = signal('');
+  /** Waiting through pauses for a child who needs longer to speak */
+  readonly patient = computed(() => this.support.settings().takeMyTime);
+  /** Shows "Give me more time" after the mic stopped before hearing a number */
+  readonly offerTime = signal(false);
 
   private recognition: SpeechRecognitionLike | null = null;
   /** Guesses for what was said so far, best first; used when listening ends */
@@ -153,12 +179,15 @@ export class MicButtonComponent implements OnDestroy {
     recognition.lang = speechLang();
     // Interim results too: some mobile browsers never send a final one
     recognition.interimResults = true;
-    recognition.continuous = false;
+    // Patient mode keeps listening across pauses until the child taps 🎤 again
+    recognition.continuous = this.patient();
     recognition.maxAlternatives = 3;
     // Speech callbacks fire outside Angular's zone
     recognition.onresult = (event) => this.zone.run(() => this.onResult(event));
     recognition.onerror = (event) => this.zone.run(() => {
-      if (event.error !== 'aborted') this.error.set(ERRORS[event.error] ?? "Couldn't hear that. Try again.");
+      if (event.error === 'aborted') return;
+      this.error.set(ERRORS[event.error] ?? "Couldn't hear that. Try again, or type your answer.");
+      if (event.error === 'no-speech') this.offerTime.set(true);
     });
     recognition.onend = () => this.zone.run(() => {
       this.clearTimers();
@@ -170,10 +199,11 @@ export class MicButtonComponent implements OnDestroy {
     this.committed = false;
     this.error.set('');
     this.heard.set('');
+    this.offerTime.set(false);
     try {
       recognition.start();
       this.listening.set(true);
-      this.maxTimer = setTimeout(() => this.zone.run(() => this.finish()), MAX_LISTEN_MS);
+      this.maxTimer = setTimeout(() => this.zone.run(() => this.finish()), this.patient() ? PATIENT_MAX_LISTEN_MS : MAX_LISTEN_MS);
     } catch {
       this.error.set("Couldn't start the microphone. Try again.");
     }
@@ -187,12 +217,12 @@ export class MicButtonComponent implements OnDestroy {
       ? Array.from({ length: results[0].length }, (_, i) => results[0][i]?.transcript ?? '').filter((t) => t.trim())
       : [results.map((r) => r[0]?.transcript ?? '').join(' ')];
     this.heard.set(this.pending[0] ?? '');
-    if (results.every((r) => r.isFinal)) {
+    if (results.every((r) => r.isFinal) && !this.patient()) {
       this.finish();
       return;
     }
     clearTimeout(this.pauseTimer);
-    this.pauseTimer = setTimeout(() => this.zone.run(() => this.finish()), PAUSE_MS);
+    this.pauseTimer = setTimeout(() => this.zone.run(() => this.finish()), this.patient() ? PATIENT_PAUSE_MS : PAUSE_MS);
   }
 
   /** Puts the answer in the box and stops listening */
@@ -211,10 +241,20 @@ export class MicButtonComponent implements OnDestroy {
     if (this.committed || !this.pending.length) return;
     this.committed = true;
     // Prefer the first guess that reads as a number ("for" vs "4")
-    const answers = this.pending.map((said) => ({ said, answer: spokenToAnswer(said) }));
+    const stutter = this.patient();
+    const answers = this.pending.map((said) => ({ said, answer: spokenToAnswer(said, { stutter }) }));
     const best = answers.find((a) => /\d/.test(a.answer)) ?? answers[0];
     this.heard.set(best.said);
     if (best.answer) this.heardAnswer.emit(best.answer);
+    // Heard something but no number: maybe cut off mid-word
+    if (!/\d/.test(best.answer)) this.offerTime.set(true);
+  }
+
+  /** Turns on "Take my time" for this device, from the offer under the mic */
+  takeMyTime(): void {
+    this.support.set('takeMyTime', true);
+    this.offerTime.set(false);
+    this.error.set('');
   }
 
   private clearTimers(): void {

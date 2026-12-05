@@ -31,3 +31,18 @@ describe('spokenToAnswer', () => {
     });
   }
 });
+
+describe('spokenToAnswer with take-my-time (stutter) smoothing', () => {
+  const cases: Array<[string, string]> = [
+    ['f- f- four', '4'], ['f f four', '4'], ['th three', '3'], ['sev seven', '7'], ['four four', '4'],
+    ['twenty twenty three', '23'], ['the the answer is 12', '12'], ['t- t- twenty one', '21'],
+    ['th three quarters', '3/4'], ['8 8', '8'],
+    // Not a stammer: repeated digits after "point", and ordinary answers, are unchanged
+    ['zero point five five', '0.55'], ['three point three', '3.3'], ['three and five', '3, 5'], ['one hundred and five', '105'],
+  ];
+  for (const [said, typed] of cases) {
+    it(`turns "${said}" into "${typed}"`, () => {
+      expect(spokenToAnswer(said, { stutter: true })).toBe(typed);
+    });
+  }
+});

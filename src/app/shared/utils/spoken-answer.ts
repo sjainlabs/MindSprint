@@ -147,7 +147,30 @@ const assemble = (items: Item[]): string => {
 /** Single words a speech engine hears instead of a digit said on its own */
 const SOUNDS_LIKE: Record<string, string> = { for: '4', fore: '4', to: '2', too: '2', won: '1', ate: '8', tree: '3', sex: '6' };
 
-export function spokenToAnswer(transcript: string): string {
+/**
+ * For a child who stammers or restarts words: broken-off starts ("f- f- four", "th three") and
+ * words said twice in a row ("four four") become one word. Digits after "point" are left alone,
+ * since "point five five" really is 0.55.
+ */
+export function smoothStutter(transcript: string): string {
+  const words = (transcript ?? '').toLowerCase().replace(/(\w)-(?=\w)/g, '$1 ').replace(/-(\s|$)/g, '$1').split(/\s+/).filter(Boolean);
+  const kept: string[] = [];
+  let afterPoint = false;
+  words.forEach((word, index) => {
+    const next = words[index + 1] ?? '';
+    if (word === 'point') afterPoint = true;
+    else if (!(word in SMALL)) afterPoint = false;
+    // A sound cut off before the word it starts: "f four", "th three", "sev seven"
+    if (/^[a-z]+$/.test(word) && !isNumberWord(word) && next.length > word.length && next.startsWith(word)) return;
+    // The same word again straight after itself
+    if (!afterPoint && word === kept[kept.length - 1]) return;
+    kept.push(word);
+  });
+  return kept.join(' ');
+}
+
+export function spokenToAnswer(transcript: string, options: { stutter?: boolean } = {}): string {
+  if (options.stutter) transcript = smoothStutter(transcript);
   const single = (transcript ?? '').trim().toLowerCase().replace(/[.?!]$/, '');
   if (single in SOUNDS_LIKE) return SOUNDS_LIKE[single];
   const items = tokenize(transcript ?? '');
