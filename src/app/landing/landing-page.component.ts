@@ -15,6 +15,8 @@ interface SignInChoice {
 interface Reason {
   icon: string;
   title: string;
+  /** The one line shown before it is opened */
+  line: string;
   text: string;
   link: { label: string; path: string };
 }
@@ -33,18 +35,18 @@ interface Reason {
       <!-- 1. Promise + sign-in, both on the first screen -->
       <section class="hero">
         <div class="pitch">
-          <p class="eyebrow">Maths practice for kindergarten to Grade 12</p>
+          <p class="eyebrow">Maths practice · K to Grade 12</p>
           <h1>Find where your child really is in maths, and grow them a little every day.</h1>
           <p class="sub">
-            A 10-minute check finds their level. A daily plan builds from there. Every two weeks, AI looks at
-            <em>why</em> they lose marks and suggests what to work on next, and you decide.
+            A 10-minute check finds their level, a few minutes a day builds from there, and AI finds <em>why</em> they lose marks.
+            <span class="wide-only">Every two weeks it suggests what to work on next, and you decide.</span>
           </p>
           <div class="ctas">
             <a routerLink="/auth/parent-login" class="btn primary">Get started as a parent</a>
             <a routerLink="/how-it-works" class="btn ghost">See how it works</a>
           </div>
           <ul class="facts" aria-label="At a glance">
-            <li>📚 340+ topics, CBSE K–12</li>
+            <li>📚 370+ topics, India (CBSE) &amp; US, K–12</li>
             <li>🧭 10-minute skill check</li>
             <li>📱 Phone, tablet or computer</li>
           </ul>
@@ -69,19 +71,30 @@ interface Reason {
         </aside>
       </section>
 
-      <!-- 2. Why MindSprint -->
+      <!-- 2. Why MindSprint: one line each, tap to read more -->
       <section class="reasons" aria-labelledby="why-title">
         <h2 id="why-title">Why families choose MindSprint-Math</h2>
         <ul>
           @for (r of reasons; track r.title) {
-            <li class="reason" [class.highlight]="r.icon === '🧠'">
-              <span class="r-icon" aria-hidden="true">{{ r.icon }}</span>
-              <h3>{{ r.title }}</h3>
-              <p>{{ r.text }}</p>
-              <a [routerLink]="r.link.path" class="more">{{ r.link.label }} →</a>
+            <li>
+              <details class="reason" [class.highlight]="r.icon === '🧠'">
+                <summary>
+                  <span class="r-icon" aria-hidden="true">{{ r.icon }}</span>
+                  <span class="r-head">
+                    <span class="r-title">{{ r.title }}</span>
+                    <span class="r-line">{{ r.line }}</span>
+                  </span>
+                  <span class="chev" aria-hidden="true"></span>
+                </summary>
+                <div class="r-body">
+                  <p>{{ r.text }}</p>
+                  <a [routerLink]="r.link.path" class="more">{{ r.link.label }} →</a>
+                </div>
+              </details>
             </li>
           }
         </ul>
+        <a routerLink="/about" class="story-line">Built by a parent, for their Grade 3 daughter. Read why →</a>
       </section>
 
       <!-- 3. Getting started -->
@@ -110,19 +123,11 @@ interface Reason {
         <a class="btn whatsapp" [href]="communityUrl" target="_blank" rel="noopener noreferrer">Join on WhatsApp</a>
       </section>
 
-      <!-- 4. Last call -->
-      <section class="final">
-        <h2>Ready to find your child's level?</h2>
-        <p>Set up takes two minutes. Your child can start their skill check today.</p>
-        <a routerLink="/auth/parent-login" class="btn primary">Get started as a parent</a>
-        <a routerLink="/about" class="story-link">Built by a parent, for their Grade 3 daughter. Read why →</a>
-      </section>
 
       <footer class="footer">
         <nav aria-label="More about MindSprint-Math">
+          <!-- How it works and Contact are the ? and ✉ buttons at the top of every page -->
           <a routerLink="/about">About MindSprint-Math</a>
-          <a routerLink="/how-it-works">How it works</a>
-          <a routerLink="/contact">Contact us</a>
         </nav>
         <p>© {{ year }} MindSprint-Math</p>
       </footer>
@@ -139,9 +144,6 @@ interface Reason {
       .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 800; text-decoration: none; }
       .btn.primary { background: #2563eb; color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25); }
       .btn.primary:hover { background: #1d4ed8; }
-      .story-link { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.5); }
-      .story-link:hover { text-decoration-color: #fff; }
-      .story-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 4px; }
       .btn.ghost { background: #fff; color: #1e3a8a; border: 2px solid #c7d2fe; }
       .btn.ghost:hover { border-color: #93c5fd; }
 
@@ -176,22 +178,52 @@ interface Reason {
         .what { font-size: 0.75rem; }
       }
       @media (max-width: 599px) {
-        .facts { display: none; }
-        .pitch { gap: 12px; }
-        .sub { font-size: 1rem; }
+        .page { gap: 20px; }
+        /* Sign-in: just who, in a tight 2 × 2; each page explains what it needs */
+        .signin { padding: 14px; }
+        .signin h2 { margin-bottom: 8px; }
+        .signin .what { display: none; }
+        .choice { flex-direction: row; align-items: center; gap: 8px; padding: 10px; min-height: 52px; }
+        .icon { font-size: 1.3rem; }
+        .who { font-size: 0.92rem; line-height: 1.2; }
+        .community-icon { display: none; }
+        .facts, .wide-only, .btn.ghost { display: none; }
+        .eyebrow { font-size: 0.75rem; }
+        .pitch { gap: 10px; padding: 0; }
+        .sub { font-size: 0.98rem; line-height: 1.5; }
+        .ctas .btn.primary { flex: 1; }
+        .steps-band { padding: 16px; }
+        .steps-band ol { gap: 10px; }
+        .num { width: 28px; height: 28px; font-size: 0.9rem; }
+        .community { padding: 14px 16px; gap: 10px 12px; }
+        .community-icon { font-size: 1.6rem; }
+        .community p { font-size: 0.88rem; }
+        .btn.whatsapp { width: 100%; }
       }
 
       /* 2. Reasons */
       .reasons h2, .steps-band h2 { font-size: 1.4rem; color: #1e1b4b; margin-bottom: 14px; }
-      .reasons ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+      .reasons ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-items: start; }
       @media (min-width: 760px) { .reasons ul { grid-template-columns: repeat(3, 1fr); } }
-      .reason { display: grid; gap: 8px; align-content: start; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); border: 1px solid #eef2ff; }
+      .reason { background: #fff; border-radius: 16px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); border: 1px solid #eef2ff; }
       .reason.highlight { border: 2px solid #c7d2fe; background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 75%); }
-      .r-icon { font-size: 1.8rem; }
-      .reason h3 { font-size: 1.05rem; color: #0f172a; }
-      .reason p { color: #475569; line-height: 1.55; font-size: 0.95rem; }
+      .reason summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; min-height: 48px; border-radius: 16px; }
+      .reason summary::-webkit-details-marker { display: none; }
+      .reason summary:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
+      .r-icon { flex: none; font-size: 1.6rem; }
+      .r-head { flex: 1; display: grid; gap: 2px; min-width: 0; }
+      .r-title { font-weight: 800; color: #0f172a; }
+      .r-line { font-size: 0.88rem; color: #64748b; line-height: 1.35; }
+      /* A drawn chevron: turns cleanly, unlike a text glyph */
+      .chev { flex: none; width: 9px; height: 9px; margin: 0 4px 4px; border-right: 2.5px solid #4f46e5; border-bottom: 2.5px solid #4f46e5; transform: rotate(45deg); transition: transform 0.15s; }
+      .reason[open] .chev { transform: rotate(225deg); margin: 4px 4px 0; }
+      @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+      .r-body { display: grid; gap: 8px; padding: 0 16px 16px; }
+      .r-body p { color: #475569; line-height: 1.55; font-size: 0.95rem; }
       .more { color: #1d4ed8; font-weight: 700; text-decoration: none; font-size: 0.92rem; }
       .more:hover { text-decoration: underline; }
+      .story-line { display: inline-block; margin-top: 12px; color: #4338ca; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
+      .story-line:hover { text-decoration: underline; }
 
       /* 3. Steps */
       .steps-band { background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
@@ -212,11 +244,7 @@ interface Reason {
       .btn.whatsapp:hover { background: #0f7a35; }
 
       /* 4. Final call */
-      .final { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 28px 16px; border-radius: 18px; background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%); color: #fff; }
-      .final h2 { font-size: 1.4rem; }
-      .final p { color: #e0e7ff; }
-      .final .btn.primary { background: #fff; color: #1e3a8a; box-shadow: none; margin-top: 6px; }
-      .final .btn.primary:hover { background: #eef2ff; }
+
 
       /* Footer: the places public sites keep About (and later privacy and contact) */
       .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 4px 0; border-top: 1px solid #e2e8f0; padding-top: 16px; font-size: 0.9rem; color: #64748b; }
@@ -240,26 +268,29 @@ export class LandingPageComponent {
     {
       icon: '🧭',
       title: 'Starts at the right level',
+      line: 'A short check finds their real level in each area',
       text: 'School grade and maths level often differ. A short check places your child in each area of maths, even years ahead or behind, so practice is never too easy or too hard.',
       link: { label: 'About the skill check', path: '/about' },
     },
     {
       icon: '🧠',
       title: 'AI that finds the why',
+      line: 'Finds the skill behind the mistakes, every two weeks',
       text: 'Every two weeks, AI reviews your child\'s answers and finds the skill underneath the mistakes. If long division keeps going wrong, the real gap is often the multiplying inside it, so the plan builds that first.',
       link: { label: 'How the analysis works', path: '/about' },
     },
     {
       icon: '🤝',
       title: 'You stay in charge',
+      line: 'Nothing changes in the plan without your yes',
       text: 'Nothing changes in the plan until you or their teacher approve it. See every worksheet, test and minute practised, add a teacher or tutor, and set your own tests and rewards.',
       link: { label: 'The parent guide', path: '/how-it-works' },
     },
   ];
 
   readonly steps = [
-    { title: 'Add your child', text: 'Sign in with Google and add your child with their school grade. They get a 6-character login code.' },
-    { title: 'Find their skill band', text: 'About 20 questions, no timer. Their plan and Daily Challenge start from what they show.' },
-    { title: 'A little every day', text: 'A few minutes of Daily Challenge and worksheets. You see progress, and approve each new focus.' },
+    { title: 'Add your child', text: 'Sign in with Google; your child gets a login code.' },
+    { title: 'Find their skill band', text: 'About 20 questions, no timer.' },
+    { title: 'A little every day', text: 'A few minutes a day; you see the progress.' },
   ];
 }
