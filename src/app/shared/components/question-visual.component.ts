@@ -4,9 +4,14 @@ import { Component, Input, computed, signal } from '@angular/core';
 export type QuestionVisual =
   | { kind: 'clock'; hour: number; minute: number; caption?: string; alt: string }
   | { kind: 'barGraph'; title: string; unit: string; bars: Array<{ label: string; value: number }>; step: number; alt: string }
-  | { kind: 'numberLine'; from: number; to: number; parts: number; point?: { mark: number; label: string }; alt: string };
+  | { kind: 'numberLine'; from: number; to: number; parts: number; point?: { mark: number; label: string }; alt: string }
+  | { kind: 'angle'; degrees: number; label?: string; alt: string }
+  | { kind: 'triangle'; labels: [string, string, string]; alt: string }
+  | { kind: 'straightLine'; degrees: number; labels: [string, string]; alt: string }
+  | { kind: 'rectangle'; length: string; width: string; alt: string }
+  | { kind: 'pictograph'; title: string; icon: string; per: number; rows: Array<{ label: string; count: number }>; alt: string };
 
-const KINDS = new Set(['clock', 'barGraph', 'numberLine']);
+const KINDS = new Set(['clock', 'barGraph', 'numberLine', 'angle', 'triangle', 'straightLine', 'rectangle', 'pictograph']);
 
 /** The visuals on a question, from its metadata (one or several), or [] */
 export const visualsOf = (value: unknown): QuestionVisual[] => {
@@ -74,6 +79,56 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
                 </g>
               </svg>
             }
+            @case ('angle') {
+              <!-- The corner moves right for a wide angle, so both arms stay in the picture -->
+              <svg viewBox="0 0 260 140" role="img" [attr.aria-label]="v.alt" class="shape">
+                <line [attr.x1]="angleX(v.degrees)" y1="125" [attr.x2]="angleX(v.degrees) + 115" y2="125" class="arm" />
+                <line [attr.x1]="angleX(v.degrees)" y1="125" [attr.x2]="angleX(v.degrees) + 110 * cos(v.degrees)" [attr.y2]="125 - 110 * sin(v.degrees)" class="arm" />
+                @if (v.degrees === 90) {
+                  <path [attr.d]="'M ' + (angleX(v.degrees) + 18) + ' 125 L ' + (angleX(v.degrees) + 18) + ' 107 L ' + angleX(v.degrees) + ' 107'" class="right-mark" />
+                } @else {
+                  <path [attr.d]="arc(angleX(v.degrees), 125, 28, 0, v.degrees)" class="arc" />
+                }
+                @if (v.label) { <text [attr.x]="angleX(v.degrees) + 50 * cos(v.degrees / 2)" [attr.y]="125 - 50 * sin(v.degrees / 2)" class="angle-label">{{ v.label }}</text> }
+                <circle [attr.cx]="angleX(v.degrees)" cy="125" r="3.5" class="dot" />
+              </svg>
+            }
+            @case ('triangle') {
+              <!-- Not to scale: the angles are read from the labels -->
+              <svg viewBox="0 0 300 200" role="img" [attr.aria-label]="v.alt" class="shape">
+                <polygon points="30,175 270,175 110,30" class="tri" />
+                <text x="62" y="162" class="angle-label">{{ v.labels[0] }}</text>
+                <text x="232" y="162" class="angle-label">{{ v.labels[1] }}</text>
+                <text x="114" y="70" class="angle-label">{{ v.labels[2] }}</text>
+              </svg>
+            }
+            @case ('straightLine') {
+              <svg viewBox="0 0 300 150" role="img" [attr.aria-label]="v.alt" class="shape">
+                <line x1="10" y1="125" x2="290" y2="125" class="arm" />
+                <line x1="150" y1="125" [attr.x2]="150 + 115 * cos(v.degrees)" [attr.y2]="125 - 115 * sin(v.degrees)" class="arm" />
+                <path [attr.d]="arc(150, 125, 26, 0, v.degrees)" class="arc" />
+                <path [attr.d]="arc(150, 125, 34, v.degrees, 180)" class="arc arc-2" />
+                <text [attr.x]="150 + 58 * cos(v.degrees / 2)" [attr.y]="125 - 58 * sin(v.degrees / 2)" class="angle-label">{{ v.labels[0] }}</text>
+                <text [attr.x]="150 + 62 * cos((v.degrees + 180) / 2)" [attr.y]="125 - 62 * sin((v.degrees + 180) / 2)" class="angle-label">{{ v.labels[1] }}</text>
+                <circle cx="150" cy="125" r="3.5" class="dot" />
+              </svg>
+            }
+            @case ('rectangle') {
+              <svg viewBox="0 0 300 170" role="img" [attr.aria-label]="v.alt" class="shape">
+                <rect x="40" y="25" width="210" height="105" class="rect" />
+                <text x="145" y="155" class="side-label">{{ v.length }}</text>
+                <text x="262" y="82" class="side-label start">{{ v.width }}</text>
+              </svg>
+            }
+            @case ('pictograph') {
+              <figcaption>{{ v.title }}</figcaption>
+              <div class="picto" role="img" [attr.aria-label]="v.alt">
+                @for (r of v.rows; track r.label) {
+                  <div class="picto-row"><span class="picto-label">{{ r.label }}</span><span class="picto-icons" aria-hidden="true">{{ repeat(v.icon, r.count) }}</span></div>
+                }
+                <p class="picto-key">Each {{ v.icon }} stands for {{ v.per }}</p>
+              </div>
+            }
           }
         </figure>
       }
@@ -107,6 +162,20 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
       .whole { font: 700 13px Arial, sans-serif; fill: #1e1b4b; text-anchor: middle; }
       .point { fill: #e11d48; }
       .point-label { font: 800 14px Arial, sans-serif; fill: #e11d48; text-anchor: middle; }
+      .shape { max-width: 300px; }
+      .arm { stroke: #1e1b4b; stroke-width: 3; stroke-linecap: round; }
+      .arc { fill: none; stroke: #4f46e5; stroke-width: 2.5; }
+      .arc-2 { stroke: #f59e0b; }
+      .right-mark { fill: none; stroke: #4f46e5; stroke-width: 2.5; }
+      .dot { fill: #1e1b4b; }
+      .tri, .rect { fill: #eef2ff; stroke: #1e1b4b; stroke-width: 3; stroke-linejoin: round; }
+      .angle-label, .side-label { font: 800 15px Arial, sans-serif; fill: #1e1b4b; text-anchor: middle; dominant-baseline: central; }
+      .side-label.start { text-anchor: start; }
+      .picto { width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; display: grid; gap: 4px; background: #fff; }
+      .picto-row { display: grid; grid-template-columns: minmax(72px, auto) 1fr; gap: 10px; align-items: center; padding: 3px 0; border-bottom: 1px solid #f1f5f9; }
+      .picto-label { font-weight: 700; color: #1e1b4b; font-size: 0.9rem; }
+      .picto-icons { font-size: 1.25rem; letter-spacing: 2px; }
+      .picto-key { margin: 4px 0 0; font-size: 0.85rem; font-weight: 700; color: #475569; }
       @media print { .bar { fill: #9ca3af; } .bar.alt-bar { fill: #d1d5db; } .hand.minute { stroke: #000; } .point, .point-label { fill: #000; } }
     `,
   ],
@@ -133,6 +202,16 @@ export class QuestionVisualComponent {
     const every = Math.ceil(steps / 10) * v.step;
     return Array.from({ length: Math.floor(this.top(v) / every) + 1 }, (_unused, i) => i * every);
   };
+
+  /** An SVG arc around (cx, cy) from one angle to another, in degrees anticlockwise from the right */
+  arc = (cx: number, cy: number, r: number, from: number, to: number) => {
+    const [x1, y1] = [cx + r * this.cos(from), cy - r * this.sin(from)];
+    const [x2, y2] = [cx + r * this.cos(to), cy - r * this.sin(to)];
+    return `M ${x1} ${y1} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 0 ${x2} ${y2}`;
+  };
+  repeat = (icon: string, count: number) => Array(count).fill(icon).join(' ');
+  /** Where an angle's corner goes: further right the wider the angle, so its arm never leaves the picture */
+  angleX = (degrees: number) => 20 + Math.max(0, -110 * this.cos(degrees));
 
   // Number lines: every mark from `from` to `to`
   marks = (v: Extract<QuestionVisual, { kind: 'numberLine' }>) => Array.from({ length: (v.to - v.from) * v.parts + 1 }, (_unused, i) => i);

@@ -20,6 +20,8 @@ export interface AdminChildRow {
   trial: AdminTrialState;
   /** The parent removed this child (record and history kept); null or missing while on their dashboard */
   removedAt?: string | null;
+  /** Skill bands moved from the first check to the latest, and hours practised in between */
+  progress?: { checks: number; bandChange: number; hours: number } | null;
 }
 
 export interface AdminFamilyRow {
@@ -53,6 +55,8 @@ export interface AdminReport {
     children: number;
     /** Removed by their parent; not in children */
     childrenRemoved?: number;
+    /** Children with two or more skill checks, and how far they moved per hour of practice */
+    outcomes?: { childrenRechecked: number; averageBandChange: number; averageHours: number; bandsPer10Hours: number };
     newChildrenLast7: number;
     newChildrenLast30: number;
     childrenNeverPractised: number;

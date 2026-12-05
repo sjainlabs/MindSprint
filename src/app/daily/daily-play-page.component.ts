@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { QuestionVisualComponent } from '../shared/components/question-visual.component';
 import { Component, DestroyRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -27,7 +28,7 @@ type Phase = 'loading' | 'grade' | 'question' | 'feedback' | 'completed' | 'erro
 @Component({
   selector: 'app-daily-play-page',
   standalone: true,
-  imports: [CommonModule, MathTextComponent, DailyAnswerPadComponent, GradePickerComponent, ResultsRewardsComponent, QuestionVoiceComponent, KidStickerComponent],
+  imports: [CommonModule, MathTextComponent, DailyAnswerPadComponent, GradePickerComponent, ResultsRewardsComponent, QuestionVoiceComponent, KidStickerComponent, QuestionVisualComponent],
   templateUrl: './daily-play-page.component.html',
   styleUrls: ['../tests/test-pages.css', './daily-play-page.component.css'],
 })

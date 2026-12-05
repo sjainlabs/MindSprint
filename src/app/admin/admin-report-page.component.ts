@@ -46,6 +46,11 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
             <span class="value">{{ r.totals.children }}</span>
             <span class="note">+{{ r.totals.newChildrenLast7 }} this week · +{{ r.totals.newChildrenLast30 }} in 30 days<ng-container *ngIf="r.totals.childrenRemoved"> · {{ r.totals.childrenRemoved }} removed</ng-container></span>
           </div>
+          <div class="tile" *ngIf="r.totals.outcomes as o">
+            <span class="label">Progress between skill checks</span>
+            <span class="value">{{ o.childrenRechecked ? (o.bandsPer10Hours > 0 ? '+' : '') + o.bandsPer10Hours : '—' }}</span>
+            <span class="note">{{ o.childrenRechecked ? 'skill bands per 10 hours of practice · ' + o.childrenRechecked + ' children re-checked, average ' + (o.averageBandChange > 0 ? '+' : '') + o.averageBandChange + ' bands in ' + o.averageHours + ' hours' : 'Shows once children take a second skill check' }}</span>
+          </div>
           <div class="tile">
             <span class="label">Active children, 7 days</span>
             <span class="value">{{ r.totals.activeChildrenLast7 }}</span>
@@ -174,7 +179,7 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
                     <td class="num">{{ c.hoursLast7 }}</td>
                     <td class="num">{{ c.hours }}</td>
                     <td class="num">{{ c.sheets }}</td>
-                    <td>{{ c.lastActive ? (c.lastActive | date: 'd MMM y') : 'Never' }}</td>
+                    <td>{{ c.lastActive ? (c.lastActive | date: 'd MMM y') : 'Never' }}<span *ngIf="c.progress as p" class="hint"><br />{{ p.bandChange > 0 ? '+' : '' }}{{ p.bandChange }} band{{ p.bandChange === 1 || p.bandChange === -1 ? '' : 's' }} in {{ p.hours }} h</span></td>
                     <td><span class="pill" [attr.data-state]="c.removedAt ? 'inactive' : c.trial">{{ c.removedAt ? 'Inactive' : trialLabel(c.trial) }}</span></td>
                   </tr>
                 </ng-container>

@@ -7,7 +7,8 @@ import { ReadAloudService } from '../components/read-aloud/read-aloud.component'
 describe('QuestionRendererComponent for young children', () => {
   let spoken: string[];
 
-  function render(grade: number | null, prompt: string, autoRead = true) {
+  // The question's picture loads with @defer, which needs the components compiled first
+  async function render(grade: number | null, prompt: string, autoRead = true) {
     spoken = [];
     const g = signal(grade);
     const young = {
@@ -29,6 +30,7 @@ describe('QuestionRendererComponent for young children', () => {
       imports: [QuestionRendererComponent],
       providers: [{ provide: YoungLearnerService, useValue: young }, { provide: ReadAloudService, useValue: speech }],
     });
+    await TestBed.compileComponents();
     const fixture = TestBed.createComponent(QuestionRendererComponent);
     fixture.componentRef.setInput('question', { id: 'q1', prompt, type: 'short_text' });
     const answers: unknown[] = [];
@@ -40,8 +42,8 @@ describe('QuestionRendererComponent for young children', () => {
 
   const buttons = (el: HTMLElement, selector: string) => [...el.querySelectorAll<HTMLButtonElement>(selector)];
 
-  it('gives a Kindergartner big buttons for a word answer, and taps fill the answer', () => {
-    const { el, answers } = render(0, 'Is 6 less than, equal to, or greater than 9? Answer: less, equal, or greater.');
+  it('gives a Kindergartner big buttons for a word answer, and taps fill the answer', async () => {
+    const { el, answers } = await render(0, 'Is 6 less than, equal to, or greater than 9? Answer: less, equal, or greater.');
     const choices = buttons(el, '.qr-choice');
     expect(choices.map((b) => b.textContent?.replace(/\s+/g, ''))).toEqual(['<less', '=equal', '>greater']);
     expect(el.querySelector('input.answer-input')).toBeNull();
@@ -49,16 +51,16 @@ describe('QuestionRendererComponent for young children', () => {
     expect(answers).toEqual(['less']);
   });
 
-  it('gives a Kindergartner the number pad for a number answer, not the keyboard', () => {
-    const { el, answers } = render(0, 'Write "twenty-four" as a number.');
+  it('gives a Kindergartner the number pad for a number answer, not the keyboard', async () => {
+    const { el, answers } = await render(0, 'Write "twenty-four" as a number.');
     const pad = buttons(el, '.qr-pad-key');
     expect(pad.length).toBe(12);
     pad.find((b) => b.textContent === '2')!.click();
     expect(answers).toEqual(['2']);
   });
 
-  it('keeps the usual typed answer for older children', () => {
-    const { el } = render(4, 'Is 6 less than, equal to, or greater than 9? Answer: less, equal, or greater.');
+  it('keeps the usual typed answer for older children', async () => {
+    const { el } = await render(4, 'Is 6 less than, equal to, or greater than 9? Answer: less, equal, or greater.');
     expect(el.querySelector('.qr-choice')).toBeNull();
     expect(el.querySelector('input.answer-input')).not.toBeNull();
     expect(el.querySelector('.qv-hear')).toBeNull();
@@ -67,7 +69,7 @@ describe('QuestionRendererComponent for young children', () => {
   it('reads the question aloud by itself for Kindergarten to Grade 2, and again on "Hear it"', async () => {
     vi.useFakeTimers();
     try {
-      const { el, fixture } = render(1, 'How many dots? ●●●');
+      const { el, fixture } = await render(1, 'How many dots? ●●●');
       expect(el.querySelector('.qv-hear')?.textContent).toContain('Hear it');
       vi.advanceTimersByTime(400);
       expect(spoken).toEqual(['How many dots?']);
@@ -83,10 +85,10 @@ describe('QuestionRendererComponent for young children', () => {
     }
   });
 
-  it('waits for "Hear it" when auto-read is turned off', () => {
+  it('waits for "Hear it" when auto-read is turned off', async () => {
     vi.useFakeTimers();
     try {
-      render(0, 'How many dots? ●●●', false);
+      await render(0, 'How many dots? ●●●', false);
       vi.advanceTimersByTime(400);
       expect(spoken).toEqual([]);
     } finally {

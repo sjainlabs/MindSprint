@@ -71,6 +71,8 @@
           } @else {
             <p class="prompt" [class.kid]="young.preReader()" id="daily-prompt"><app-math-text [text]="q.prompt"></app-math-text></p>
           }
+          <!-- The question's picture: a clock, graph, number line, angle or shape -->
+          @if (q.metadata?.['visual']) { @defer (on immediate) { <app-question-visual [visual]="q.metadata?.['visual']" /> } }
 
           <app-question-voice [prompt]="q.prompt" />
 
