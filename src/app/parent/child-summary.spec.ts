@@ -18,7 +18,7 @@ describe('summariseChild', () => {
       [{ status: 'accepted' }, { status: 'open' }],
       now,
     );
-    expect(summary).toEqual({ lastDay: '2026-12-05', minutes: 37, sheets: 3, accuracy: 80, streak: 3, suggestionWaiting: true });
+    expect(summary).toEqual({ lastDay: '2026-12-05', minutes: 37, sheets: 3, accuracy: 80, streak: 3, activeDays: 5, suggestionWaiting: true });
   });
 
   it('keeps a streak alive until the end of today, and says when they last practised', () => {
@@ -31,7 +31,7 @@ describe('summariseChild', () => {
 
   it('is empty for a child who has not started', () => {
     const summary = summariseChild([], [], now);
-    expect(summary).toEqual({ lastDay: null, minutes: 0, sheets: 0, accuracy: null, streak: 0, suggestionWaiting: false });
+    expect(summary).toEqual({ lastDay: null, minutes: 0, sheets: 0, accuracy: null, streak: 0, activeDays: 0, suggestionWaiting: false });
     expect(lastPractised(null, now)).toBe('not yet');
     expect(daysIdle(null, now)).toBeNull();
   });

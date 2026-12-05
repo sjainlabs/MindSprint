@@ -1,4 +1,5 @@
 import { Component, Input, OnChanges, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DEFAULT_SPEECH, SpeechSupportService, normaliseSpeech, type SpeechSupport } from '../speech-support.service';
 
 /**
@@ -8,6 +9,7 @@ import { DEFAULT_SPEECH, SpeechSupportService, normaliseSpeech, type SpeechSuppo
 @Component({
   selector: 'app-speech-support-panel',
   standalone: true,
+  imports: [RouterLink],
   template: `
     <details class="speech" [open]="startOpen()">
       <summary>
@@ -33,6 +35,7 @@ import { DEFAULT_SPEECH, SpeechSupportService, normaliseSpeech, type SpeechSuppo
           <span><strong>Hide the 🎤</strong> if speaking answers frustrates them; they type instead.</span>
         </label>
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        <a class="note" routerLink="/speaking-help">📖 A note for parents: talking with a child who stammers, and when to see a speech therapist →</a>
       </div>
     </details>
   `,
@@ -51,6 +54,8 @@ import { DEFAULT_SPEECH, SpeechSupportService, normaliseSpeech, type SpeechSuppo
       label { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; color: #1e293b; cursor: pointer; line-height: 1.45; }
       input { width: 20px; height: 20px; margin-top: 1px; flex: none; accent-color: #4f46e5; }
       .error { margin: 0; color: #b91c1c; font-size: 0.85rem; }
+      .note { color: #4338ca; font-weight: 700; font-size: 0.88rem; text-decoration: none; line-height: 1.4; }
+      .note:hover { text-decoration: underline; }
     `,
   ],
 })

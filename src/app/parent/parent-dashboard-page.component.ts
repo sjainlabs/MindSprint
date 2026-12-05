@@ -21,6 +21,7 @@ import type { SpeechSupport } from '../shared/speech-support.service';
 import { curriculaText, normaliseCurricula, type Curriculum } from '../shared/curricula';
 import { recheckDue } from '../shared/skill-recheck';
 import { LearningPlanService } from '../services/learning-plan.service';
+import { ReviewService } from '../services/review.service';
 import { daysIdle, lastPractised, summariseChild, type ChildSummary } from './child-summary';
 
 /** A note on a child's card that needs the parent */
@@ -31,6 +32,10 @@ interface CardAlert {
 }
 
 const TAB_KEY = 'mindsprint.parentTab';
+const RATE_SNOOZE_KEY = 'mindsprint.rateSnoozedUntil';
+/** Practice days (any child) before asking for a rating */
+const RATE_AFTER_DAYS = 3;
+const RATE_SNOOZE_DAYS = 14;
 /** Days without practice before the card says so */
 const IDLE_DAYS = 4;
 
@@ -70,18 +75,27 @@ interface DashboardStudent {
           <h1>Your children today</h1>
         </div>
         <div class="top-actions">
-          <button type="button" class="add" (click)="showAddStudent.set(true)">＋ Add child</button>
-          <details class="menu" #topMenu>
-            <summary aria-label="More">⋯</summary>
-            <div class="menu-list" role="menu">
-              @if (students().length > 0) {
-                <button role="menuitem" (click)="topMenu.open = false; showReview.set(true)">⭐ Rate us</button>
-              }
-              <button role="menuitem" (click)="topMenu.open = false; logout()">🚪 Log out</button>
-            </div>
-          </details>
+          @if (students().length > 0) {
+            <button type="button" class="rate" (click)="openReview()">⭐ {{ hasRated() ? 'Your rating' : 'Rate us' }}</button>
+          }
+          <button type="button" class="logout" (click)="logout()">Log out</button>
         </div>
       </header>
+
+      <!-- Asked once a child has really used the app, and not again for a while after "Not now" -->
+      @if (askToRate()) {
+        <section class="rate-ask" aria-labelledby="rate-ask-title">
+          <span class="rate-stars" aria-hidden="true">⭐⭐⭐⭐⭐</span>
+          <div class="rate-text">
+            <h2 id="rate-ask-title">Is MindSprint-Math helping<span translate="no">{{ ratingChild() ? ' ' + firstName(ratingChild()!) : '' }}</span>?</h2>
+            <p>Rate us in 30 seconds. Every review is read, and your ideas decide what we build next.</p>
+          </div>
+          <div class="rate-actions">
+            <button type="button" class="rate-go" (click)="openReview()">⭐ Rate us</button>
+            <button type="button" class="rate-later" (click)="snoozeRating()">Not now</button>
+          </div>
+        </section>
+      }
 
       <section class="card" *ngIf="loading()">Loading your children…</section>
       <section class="card empty" *ngIf="!loading() && students().length === 0">
@@ -89,8 +103,8 @@ interface DashboardStudent {
         <button type="button" class="open" (click)="showAddStudent.set(true)">＋ Add child</button>
       </section>
 
-      <!-- 2 or more children: one child at a time, on any screen -->
-      <nav class="tabs" *ngIf="students().length > 1" aria-label="Your children">
+      <!-- One child at a time, on any screen; adding another is the last tab -->
+      <nav class="tabs" *ngIf="students().length > 0" aria-label="Your children">
         <button
           type="button"
           *ngFor="let student of students()"
@@ -99,8 +113,9 @@ interface DashboardStudent {
           (click)="select(student.id)"
         >
           <span translate="no">{{ firstName(student.name) }}</span>
-          <span class="dot" *ngIf="attention(student).length" aria-label="needs you"></span>
+          <span class="dot" *ngIf="students().length > 1 && attention(student).length" aria-label="needs you"></span>
         </button>
+        <button type="button" class="add-tab" (click)="showAddStudent.set(true)">＋ Add child</button>
       </nav>
 
       <section
@@ -238,7 +253,7 @@ interface DashboardStudent {
 
       @if (showReview()) {
         @defer {
-          <app-review-modal (closed)="showReview.set(false)" />
+          <app-review-modal (closed)="afterReview()" />
         }
       }
 
@@ -275,8 +290,24 @@ interface DashboardStudent {
       .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 2px; }
       .top h1 { font-size: clamp(1.15rem, 3.6vw, 1.5rem); color: #1e1b4b; line-height: 1.25; }
       .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-      .add { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; white-space: nowrap; }
-      .add:hover { background: #e0e7ff; }
+      .rate { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; white-space: nowrap; }
+      .rate:hover { background: #fde68a; }
+      .logout { background: #fff; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
+      .logout:hover { background: #f1f5f9; }
+      @media (max-width: 420px) { .top-actions button { padding: 8px 10px; font-size: 0.9rem; } }
+      .tabs .add-tab { flex: none; background: #fff; border: 2px dashed #c7d2fe; border-radius: 999px; padding: 8px 14px; color: #4338ca; }
+      .tabs .add-tab:hover { background: #eef2ff; }
+
+      /* The rating ask: warm, one tap away, easy to put off */
+      .rate-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(120deg, #fffbeb, #fef3c7); border: 2px solid #fcd34d; }
+      .rate-stars { font-size: 1.1rem; letter-spacing: 1px; }
+      .rate-text { flex: 1 1 240px; display: grid; gap: 2px; }
+      .rate-text h2 { font-size: 1.05rem; color: #78350f; }
+      .rate-text p { color: #92400e; font-size: 0.9rem; }
+      .rate-actions { display: flex; gap: 8px; }
+      .rate-go { background: #f59e0b; color: #1f1300; }
+      .rate-go:hover { background: #d97706; }
+      .rate-later { background: transparent; color: #92400e; }
       .empty { display: grid; gap: 12px; justify-items: start; }
 
       /* Child tabs: phones only; wider screens show every child */
@@ -410,6 +441,46 @@ export class ParentDashboardPageComponent implements OnInit {
   /** The child shown on phones when there are several */
   readonly selectedId = signal<string>(readTab());
 
+  private readonly reviews = inject(ReviewService);
+  /** Whether this parent has rated us; unknown (null) until asked */
+  readonly hasRated = signal<boolean | null>(null);
+  private readonly rateSnoozed = signal(readSnooze() > Date.now());
+
+  /** The child who has practised most, to name in the rating ask */
+  readonly ratingChild = computed(() => {
+    const summaries = this.summaries();
+    const best = [...this.students()].sort((a, b) => (summaries[b.id]?.activeDays ?? 0) - (summaries[a.id]?.activeDays ?? 0))[0];
+    return best && (summaries[best.id]?.activeDays ?? 0) >= RATE_AFTER_DAYS ? best.name : null;
+  });
+  readonly askToRate = computed(() => this.hasRated() === false && !this.rateSnoozed() && this.ratingChild() !== null);
+
+  openReview(): void {
+    this.showReview.set(true);
+  }
+
+  /** Back after the form closes: rated now, or still not */
+  async afterReview(): Promise<void> {
+    this.showReview.set(false);
+    await this.checkRated();
+  }
+
+  snoozeRating(): void {
+    this.rateSnoozed.set(true);
+    try {
+      localStorage.setItem(RATE_SNOOZE_KEY, String(Date.now() + RATE_SNOOZE_DAYS * 86_400_000));
+    } catch {
+      // Hidden for this visit only
+    }
+  }
+
+  private async checkRated(): Promise<void> {
+    try {
+      this.hasRated.set((await this.reviews.mine()) !== null);
+    } catch {
+      this.hasRated.set(null);
+    }
+  }
+
   /** The child the "Remove?" question is about */
   readonly removing = signal<DashboardStudent | null>(null);
   readonly removingBusy = signal(false);
@@ -498,6 +569,7 @@ export class ParentDashboardPageComponent implements OnInit {
       this.students.set(ordered);
       if (!ordered.some((student) => student.id === this.selectedId()) && ordered.length) this.selectedId.set(ordered[0].id);
       void this.loadSummaries(ordered);
+      if (ordered.length) void this.checkRated();
     } catch (error) {
       this.errorMessage.set(error instanceof Error ? error.message : 'Unable to load students.');
     } finally {
@@ -655,5 +727,13 @@ function readTab(): string {
     return localStorage.getItem(TAB_KEY) ?? '';
   } catch {
     return '';
+  }
+}
+
+function readSnooze(): number {
+  try {
+    return Number(localStorage.getItem(RATE_SNOOZE_KEY) ?? 0);
+  } catch {
+    return 0;
   }
 }

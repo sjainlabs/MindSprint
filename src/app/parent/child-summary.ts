@@ -11,6 +11,8 @@ export interface ChildSummary {
   accuracy: number | null;
   /** Days in a row with some practice, ending today or yesterday */
   streak: number;
+  /** Every day they have ever practised on */
+  activeDays: number;
   /** An AI suggestion is waiting for the parent or teacher to review */
   suggestionWaiting: boolean;
 }
@@ -63,6 +65,7 @@ export function summariseChild(items: readonly ActivityItem[], proposals: Readon
     sheets,
     accuracy: questions ? Math.round((correct / questions) * 100) : null,
     streak,
+    activeDays: days.size,
     suggestionWaiting: proposals.some((proposal) => proposal.status === 'open'),
   };
 }
