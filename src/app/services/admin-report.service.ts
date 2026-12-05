@@ -18,6 +18,8 @@ export interface AdminChildRow {
   sheetsLast7: number;
   lastActive: string | null;
   trial: AdminTrialState;
+  /** The parent removed this child (record and history kept); null or missing while on their dashboard */
+  removedAt?: string | null;
 }
 
 export interface AdminFamilyRow {
@@ -49,6 +51,8 @@ export interface AdminReport {
     parentsWithoutChild: number;
     families: number;
     children: number;
+    /** Removed by their parent; not in children */
+    childrenRemoved?: number;
     newChildrenLast7: number;
     newChildrenLast30: number;
     childrenNeverPractised: number;

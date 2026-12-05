@@ -44,7 +44,7 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
           <div class="tile">
             <span class="label">Children</span>
             <span class="value">{{ r.totals.children }}</span>
-            <span class="note">+{{ r.totals.newChildrenLast7 }} this week · +{{ r.totals.newChildrenLast30 }} in 30 days</span>
+            <span class="note">+{{ r.totals.newChildrenLast7 }} this week · +{{ r.totals.newChildrenLast30 }} in 30 days<ng-container *ngIf="r.totals.childrenRemoved"> · {{ r.totals.childrenRemoved }} removed</ng-container></span>
           </div>
           <div class="tile">
             <span class="label">Active children, 7 days</span>
@@ -162,20 +162,20 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
                     <td>{{ (f.lastSignInAt | date: 'd MMM y') ?? '—' }}</td>
                     <td colspan="8" class="hint">No child added yet</td>
                   </tr>
-                  <tr *ngFor="let c of f.children; let first = first" [class.family-start]="first">
+                  <tr *ngFor="let c of f.children; let first = first" [class.family-start]="first" [class.removed]="!!c.removedAt">
                     <td>
                       <ng-container *ngIf="first"><strong>{{ f.parentName }}</strong><br /><span class="hint">{{ f.email }}</span></ng-container>
                     </td>
                     <td><ng-container *ngIf="first">{{ f.signedUpAt | date: 'd MMM y' }}</ng-container></td>
                     <td><ng-container *ngIf="first">{{ (f.lastSignInAt | date: 'd MMM y') ?? '—' }}</ng-container></td>
-                    <td>{{ c.name }}</td>
+                    <td>{{ c.name }}<ng-container *ngIf="c.removedAt"><br /><span class="pill" data-state="removed" [attr.title]="'Removed by the parent on ' + (c.removedAt | date: 'd MMM y') + '. Record and history kept.'">Removed {{ c.removedAt | date: 'd MMM' }}</span></ng-container></td>
                     <td>{{ gradeText(c.grade) }}</td>
                     <td>{{ (c.joinedAt | date: 'd MMM y') ?? '—' }}</td>
                     <td class="num">{{ c.hoursLast7 }}</td>
                     <td class="num">{{ c.hours }}</td>
                     <td class="num">{{ c.sheets }}</td>
                     <td>{{ c.lastActive ? (c.lastActive | date: 'd MMM y') : 'Never' }}</td>
-                    <td><span class="pill" [attr.data-state]="c.trial">{{ trialLabel(c.trial) }}</span></td>
+                    <td><span class="pill" [attr.data-state]="c.removedAt ? 'inactive' : c.trial">{{ c.removedAt ? 'Inactive' : trialLabel(c.trial) }}</span></td>
                   </tr>
                 </ng-container>
               </tbody>
@@ -226,6 +226,9 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
       .pill[data-state='warning'] { background: #fef3c7; color: #78350f; }
       .pill[data-state='ended'], .pill[data-state='closed'] { background: #fee2e2; color: #7f1d1d; }
       .pill[data-state='unlimited'] { background: #dcfce7; color: #14532d; }
+      .pill[data-state='removed'] { background: #e2e8f0; color: #475569; margin-top: 2px; }
+      .pill[data-state='inactive'] { background: #f1f5f9; color: #64748b; }
+      tr.removed td:not(:first-child) { color: #94a3b8; }
 
       .reviews { display: grid; gap: 12px; }
       .review-top { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
