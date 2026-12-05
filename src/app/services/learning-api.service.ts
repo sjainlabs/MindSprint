@@ -465,6 +465,12 @@ export class LearningApiService {
   }
 
 
+  /** Takes a child off the account: their code stops working; their work is kept */
+  async removeStudent(studentId: string): Promise<void> {
+    const headers = await this.getAuthHeaders();
+    await firstValueFrom(this.http.delete<void>(`${this.apiBase}/students/${encodeURIComponent(studentId)}`, { headers }));
+  }
+
   async generateAccessCode(studentId: string): Promise<GenerateAccessCodeResponse> {
     const headers = await this.getAuthHeaders();
     return await firstValueFrom(

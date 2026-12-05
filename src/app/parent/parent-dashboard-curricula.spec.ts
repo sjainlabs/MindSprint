@@ -44,3 +44,38 @@ describe('ParentDashboardPageComponent: one-time India / US question', () => {
     expect(component.savingCurricula()).toBe('');
   });
 });
+
+describe('ParentDashboardPageComponent: removing a child', () => {
+  it('asks first, then takes only that child off the page and shows the next one', async () => {
+    const api = {
+      getParentStudents: vi.fn().mockResolvedValue([
+        { id: 'a', name: 'Mia Shah', grade: '3', masterySummary: '', upcomingTests: [], curricula: ['us'], skillCheck: 'done' },
+        { id: 'b', name: 'Raj', grade: '5', masterySummary: '', upcomingTests: [], curricula: ['india'], skillCheck: 'done' },
+      ]),
+      removeStudent: vi.fn().mockResolvedValue(undefined),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: LearningApiService, useValue: api },
+        { provide: AuthService, useValue: { setActiveStudentId: vi.fn(), logout: vi.fn() } },
+      ],
+    });
+    const component = TestBed.runInInjectionContext(() => new ParentDashboardPageComponent());
+    await component.loadStudents();
+    component.select('a');
+    expect(component.firstName('Mia Shah')).toBe('Mia');
+
+    component.removing.set(component.students()[0]);
+    component.closeRemove();
+    expect(component.removing()).toBeNull();
+    expect(api.removeStudent).not.toHaveBeenCalled();
+
+    await component.removeChild(component.students()[0]);
+    expect(api.removeStudent).toHaveBeenCalledWith('a');
+    expect(component.students().map((s) => s.id)).toEqual(['b']);
+    expect(component.selectedId()).toBe('b');
+  });
+});

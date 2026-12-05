@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { childGradeLabel, skillCheckFirst } from '../shared/utils/school-grade';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
@@ -20,6 +20,19 @@ import { SpeechSupportPanelComponent } from '../shared/components/speech-support
 import type { SpeechSupport } from '../shared/speech-support.service';
 import { curriculaText, normaliseCurricula, type Curriculum } from '../shared/curricula';
 import { recheckDue } from '../shared/skill-recheck';
+import { LearningPlanService } from '../services/learning-plan.service';
+import { daysIdle, lastPractised, summariseChild, type ChildSummary } from './child-summary';
+
+/** A note on a child's card that needs the parent */
+interface CardAlert {
+  kind: 'suggestion' | 'idle' | 'test';
+  text: string;
+  link?: string;
+}
+
+const TAB_KEY = 'mindsprint.parentTab';
+/** Days without practice before the card says so */
+const IDLE_DAYS = 4;
 
 interface DashboardStudent {
   id: string;
@@ -52,76 +65,59 @@ interface DashboardStudent {
   ],
   template: `
     <main class="page">
-      <header class="card row">
-        <div>
-          <h1>Parent Dashboard</h1>
-          <p>Manage your students and generate access codes.</p>
+      <header class="top">
+        <div class="hello">
+          <h1>Your children today</h1>
         </div>
-        <div class="header-actions">
-          @if (students().length > 0) {
-            <button class="ghost" (click)="showReview.set(true)" title="Rate MindSprint-Math and tell us what to improve">⭐ Rate us</button>
-          }
-          <button class="ghost" (click)="logout()">Logout</button>
+        <div class="top-actions">
+          <button type="button" class="add" (click)="showAddStudent.set(true)">＋ Add child</button>
+          <details class="menu" #topMenu>
+            <summary aria-label="More">⋯</summary>
+            <div class="menu-list" role="menu">
+              @if (students().length > 0) {
+                <button role="menuitem" (click)="topMenu.open = false; showReview.set(true)">⭐ Rate us</button>
+              }
+              <button role="menuitem" (click)="topMenu.open = false; logout()">🚪 Log out</button>
+            </div>
+          </details>
         </div>
       </header>
 
-      <!-- The first thing to do with a new child: find their level -->
-      <section class="skill-banner" *ngIf="needSkillCheck().length" aria-labelledby="skill-banner-title">
-        <span class="sb-icon" aria-hidden="true"><span class="bulb">💡</span><span class="sparkle s1">✨</span><span class="sparkle s2">⭐</span></span>
-        <div class="sb-text">
-          <h2 id="skill-banner-title" *ngIf="needSkillCheck().length === 1">What's <span translate="no">{{ needSkillCheck()[0].name }}</span>'s skill band?</h2>
-          <h2 id="skill-banner-title" *ngIf="needSkillCheck().length > 1">What's each child's skill band?</h2>
-          <p>About 20 questions, no timer, on this device or theirs. It finds where your child really is in each area of maths, so daily practice is never too easy or too hard.</p>
-          <div class="sb-actions">
-            <button type="button" class="sb-go" *ngFor="let student of needSkillCheck()" (click)="startSkillCheck(student)">
-              Start as <span translate="no">{{ student.name }}</span> ▶
-            </button>
-          </div>
-        </div>
+      <section class="card" *ngIf="loading()">Loading your children…</section>
+      <section class="card empty" *ngIf="!loading() && students().length === 0">
+        <p><strong>Add your first child</strong> to get their login code and find their skill band.</p>
+        <button type="button" class="open" (click)="showAddStudent.set(true)">＋ Add child</button>
       </section>
 
-      <section class="card">
-        <button class="primary" (click)="showAddStudent.set(true)">Add Student</button>
-      </section>
+      <!-- 2 or more children: one child at a time, on any screen -->
+      <nav class="tabs" *ngIf="students().length > 1" aria-label="Your children">
+        <button
+          type="button"
+          *ngFor="let student of students()"
+          [class.active]="student.id === selectedId()"
+          [attr.aria-pressed]="student.id === selectedId()"
+          (click)="select(student.id)"
+        >
+          <span translate="no">{{ firstName(student.name) }}</span>
+          <span class="dot" *ngIf="attention(student).length" aria-label="needs you"></span>
+        </button>
+      </nav>
 
-      <section class="card" *ngIf="loading()">Loading students...</section>
-      <section class="card" *ngIf="!loading() && students().length === 0">No students yet.</section>
-
-      <section class="card child" *ngFor="let student of students()" [attr.aria-label]="student.name">
+      <section
+        class="card child"
+        *ngFor="let student of students()"
+        [class.not-selected]="students().length > 1 && student.id !== selectedId()"
+        [attr.aria-label]="student.name"
+      >
         <div class="child-head">
           <div class="who">
-            <h2 translate="no">{{ student.name }}</h2>
-            <p class="meta">{{ gradeText(student.grade) }}<ng-container *ngIf="student.curricula.length"> · {{ curriculaText(student.curricula) }} maths</ng-container> · {{ student.masterySummary }}</p>
-            <!-- Asked once, for children added before the choice existed; gone after an answer -->
-            <div class="ask-curricula" *ngIf="!student.curricula.length" role="group" [attr.aria-label]="'School maths for ' + student.name">
-              <p><strong>Which school maths does <span translate="no">{{ student.name }}</span> follow?</strong> We'll show the right topics and money (₹ or $).</p>
-              <div class="ask-choices">
-                <button type="button" [disabled]="savingCurricula() === student.id" (click)="chooseCurricula(student, ['india'])">🇮🇳 India</button>
-                <button type="button" [disabled]="savingCurricula() === student.id" (click)="chooseCurricula(student, ['us'])">🇺🇸 US</button>
-                <button type="button" [disabled]="savingCurricula() === student.id" (click)="chooseCurricula(student, ['india', 'us'])">Both</button>
-              </div>
-            </div>
-            <!-- The skill band: a star to be proud of, or the invitation to find it -->
-            <div class="band" *ngIf="student.skillCheck">
-              <ng-container *ngIf="student.skillBand as band; else noBand">
-                <span class="band-star" aria-hidden="true">⭐</span>
-                <span class="band-text">Skill band <strong>{{ gradeName(band.grade) }}</strong>
-                  <span class="band-note">{{ bandNote(band) }}</span>
-                  <span class="band-due" *ngIf="recheckDue(band.checkedAt)">🔔 4 weeks since the last check: an optional re-check shows the progress</span>
-                </span>
-                <button type="button" class="band-btn" [class.due]="recheckDue(band.checkedAt)" (click)="startSkillCheck(student, true)">💡 {{ recheckDue(band.checkedAt) ? 'Re-check now' : 'Check again' }}</button>
-              </ng-container>
-              <ng-template #noBand>
-                <span class="band-star" aria-hidden="true">💡</span>
-                <span class="band-text">Skill band <strong>not found yet</strong></span>
-                <button type="button" class="band-btn" (click)="startSkillCheck(student)">Find it ▶</button>
-              </ng-template>
-            </div>
-            <p class="meta" *ngIf="student.upcomingTests.length">📅 Upcoming tests: {{ student.upcomingTests.join(', ') }}</p>
-            <app-trial-banner [studentId]="student.id" [compact]="true" />
+            <h2><span translate="no">{{ student.name }}</span>
+              <span class="streak" *ngIf="(summaries()[student.id]?.streak ?? 0) > 1" [attr.aria-label]="summaries()[student.id]!.streak + ' days in a row'">🔥 {{ summaries()[student.id]!.streak }}</span>
+            </h2>
+            <p class="meta">{{ gradeText(student.grade) }}<ng-container *ngIf="student.curricula.length"> · {{ curriculaText(student.curricula) }} maths</ng-container></p>
           </div>
           <div class="head-actions">
-            <button class="open" (click)="openStudentView(student)">Open as {{ student.name }} ▶️</button>
+            <button class="open" (click)="openStudentView(student)">▶ Practise as <span translate="no">{{ firstName(student.name) }}</span></button>
             <details class="menu" #menu>
               <summary [attr.aria-label]="'More for ' + student.name">⋯</summary>
               <div class="menu-list" role="menu">
@@ -129,39 +125,76 @@ interface DashboardStudent {
                 <button role="menuitem" (click)="menu.open = false; generateAccessCode(student)">🔑 New login code</button>
                 <button role="menuitem" (click)="menu.open = false; teachersFor.set(student)">👩‍🏫 Teachers</button>
                 <button role="menuitem" (click)="menu.open = false; sharingStudent.set(student)">👪 Share reports</button>
+                <button role="menuitem" class="danger" (click)="menu.open = false; removing.set(student)">🗑️ Remove child</button>
               </div>
             </details>
           </div>
         </div>
 
-        <div class="group">
-          <h3 class="group-title">📊 Reports</h3>
-          <div class="links">
-            <a class="link" routerLink="/student/dashboard" [queryParams]="{ studentId: student.id, view: 'parent' }">📋 Learning plan</a>
-            <a class="link" routerLink="/reports" [queryParams]="{ studentId: student.id }">📈 Overview</a>
-            <a class="link" routerLink="/reports" [queryParams]="{ studentId: student.id, tab: 'history' }">🗂️ Worksheet &amp; test history</a>
-            <a class="link" routerLink="/reports/activity" [queryParams]="{ studentId: student.id }">⏱️ Active time</a>
-            <a class="link" routerLink="/daily/progress" [queryParams]="{ studentId: student.id }">🗺️ Daily challenge report</a>
-          </div>
-          <p class="hint">Spotted a typo in an answer? Open the history and use ✏️ Fix typos on that worksheet.</p>
-        </div>
-
-        <div class="group">
-          <h3 class="group-title">🎮 Games</h3>
-          <div class="links">
-            <a class="link" routerLink="/math-games/abacus/parent" [queryParams]="{ studentId: student.id }">🧮 Abacus levels</a>
+        <!-- What needs the parent, first -->
+        <div class="ask-curricula" *ngIf="!student.curricula.length" role="group" [attr.aria-label]="'School maths for ' + student.name">
+          <p><strong>Which school maths does <span translate="no">{{ firstName(student.name) }}</span> follow?</strong> We'll show the right topics and money (₹ or $).</p>
+          <div class="ask-choices">
+            <button type="button" [disabled]="savingCurricula() === student.id" (click)="chooseCurricula(student, ['india'])">🇮🇳 India</button>
+            <button type="button" [disabled]="savingCurricula() === student.id" (click)="chooseCurricula(student, ['us'])">🇺🇸 US</button>
+            <button type="button" [disabled]="savingCurricula() === student.id" (click)="chooseCurricula(student, ['india', 'us'])">Both</button>
           </div>
         </div>
 
-        <div class="group">
-          <h3 class="group-title">⭐ Rewards</h3>
-          <div class="links">
-            <a class="link" routerLink="/rewards/parent" [queryParams]="{ studentId: student.id }">🎁 Reward shop</a>
+        <div class="todo" *ngIf="wantsSkillCheck(student)">
+          <span class="todo-icon" aria-hidden="true">💡</span>
+          <div class="todo-text">
+            <strong>Find <span translate="no">{{ firstName(student.name) }}</span>'s skill band</strong>
+            <span>About 20 questions, no timer. Practice then starts at the right level in each area.</span>
           </div>
+          <button type="button" class="todo-go" (click)="startSkillCheck(student)">Start ▶</button>
         </div>
+
+        <ul class="alerts" *ngIf="alerts(student).length">
+          <li *ngFor="let alert of alerts(student)" [class]="alert.kind">
+            <a *ngIf="alert.link; else plain" [routerLink]="alert.link" [queryParams]="{ studentId: student.id, view: 'parent' }">{{ alert.text }} →</a>
+            <ng-template #plain>{{ alert.text }}</ng-template>
+          </li>
+        </ul>
+
+        <!-- The week at a glance -->
+        <!-- Only once they have practised: before that the card's to-do says what to do -->
+        <div class="glance" *ngIf="summaries()[student.id] as s">
+          <ng-container *ngIf="s.lastDay">
+            <div class="stat"><span class="label">Last practised</span><strong>{{ lastPractised(s.lastDay) }}</strong></div>
+            <div class="stat"><span class="label">This week</span><strong>{{ s.minutes }} min · {{ s.sheets }} {{ s.sheets === 1 ? 'sheet' : 'sheets' }}</strong></div>
+            <div class="stat"><span class="label">Right this week</span><strong>{{ s.accuracy === null ? '–' : s.accuracy + '%' }}</strong></div>
+          </ng-container>
+        </div>
+
+        <div class="band" *ngIf="student.skillBand as band">
+          <span class="band-star" aria-hidden="true">⭐</span>
+          <span class="band-text">Skill band <strong>{{ gradeName(band.grade) }}</strong>
+            <span class="band-note">{{ bandNote(band) }}</span>
+            <span class="band-due" *ngIf="recheckDue(band.checkedAt)">🔔 4 weeks since the last check: an optional re-check shows the progress</span>
+          </span>
+          <button type="button" class="band-btn" [class.due]="recheckDue(band.checkedAt)" (click)="startSkillCheck(student, true)">{{ recheckDue(band.checkedAt) ? 'Re-check now' : 'Check again' }}</button>
+        </div>
+
+        <app-trial-banner [studentId]="student.id" [compact]="true" />
+
+        <details class="more">
+          <summary>📊 Reports, games &amp; rewards</summary>
+          <div class="more-body">
+            <div class="links">
+              <a class="link" routerLink="/student/dashboard" [queryParams]="{ studentId: student.id, view: 'parent' }">📋 Learning plan</a>
+              <a class="link" routerLink="/reports" [queryParams]="{ studentId: student.id }">📈 Overview</a>
+              <a class="link" routerLink="/reports" [queryParams]="{ studentId: student.id, tab: 'history' }">🗂️ Worksheet &amp; test history</a>
+              <a class="link" routerLink="/reports/activity" [queryParams]="{ studentId: student.id }">⏱️ Active time</a>
+              <a class="link" routerLink="/daily/progress" [queryParams]="{ studentId: student.id }">🗺️ Daily challenge</a>
+              <a class="link" routerLink="/math-games/abacus/parent" [queryParams]="{ studentId: student.id }">🧮 Abacus levels</a>
+              <a class="link" routerLink="/rewards/parent" [queryParams]="{ studentId: student.id }">🎁 Reward shop</a>
+            </div>
+          </div>
+        </details>
 
         <!-- Folded away: most children never need it -->
-        <app-speech-support-panel class="group" [studentId]="student.id" [childName]="student.name" [initial]="student.speech" />
+        <app-speech-support-panel class="more-panel" [studentId]="student.id" [childName]="student.name" [initial]="student.speech" />
       </section>
 
       <app-add-student-modal
@@ -210,6 +243,22 @@ interface DashboardStudent {
       }
 
 
+      @if (removing(); as child) {
+        <div class="backdrop" (click)="removing.set(null)">
+          <section class="confirm" role="alertdialog" aria-modal="true" aria-labelledby="remove-title" aria-describedby="remove-text" (click)="$event.stopPropagation()">
+            <h2 id="remove-title">Remove <span translate="no">{{ child.name }}</span>?</h2>
+            <p id="remove-text">
+              <span translate="no">{{ firstName(child.name) }}</span> leaves your dashboard and their login code stops working on every device.
+              Their worksheets and reports are kept, not deleted: to bring them back, use <a routerLink="/contact">Contact us</a>.
+            </p>
+            <div class="confirm-actions">
+              <button type="button" class="ghost-btn" (click)="removing.set(null)" [disabled]="removingBusy()" autofocus>Keep</button>
+              <button type="button" class="danger-btn" (click)="removeChild(child)" [disabled]="removingBusy()">{{ removingBusy() ? 'Removing…' : 'Remove' }}</button>
+            </div>
+          </section>
+        </div>
+      }
+
       <section class="card error" *ngIf="errorMessage()">{{ errorMessage() }}</section>
     </main>
   `,
@@ -217,69 +266,108 @@ interface DashboardStudent {
     `
       .page { max-width: 880px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; }
       .card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
-      .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
       button { border: 0; border-radius: 12px; padding: 10px 12px; font: inherit; font-weight: 700; background: #e2e8f0; cursor: pointer; min-height: 44px; }
-      button:focus-visible, .link:focus-visible, summary:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
-      .primary { background: #2563eb; color: #fff; width: 100%; }
-      .ghost { background: #f1f5f9; }
-      .header-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+      button:focus-visible, .link:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
+      h1, h2, h3, p { margin: 0; }
+      .error { color: #b91c1c; }
 
-      /* One child: who they are, then reports, practice and rewards */
-      .child { display: grid; gap: 14px; }
-      .child-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-      .who { min-width: 0; }
+      /* Header: a greeting, Add child, and the rest tucked in a menu */
+      .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 2px; }
+      .top h1 { font-size: clamp(1.15rem, 3.6vw, 1.5rem); color: #1e1b4b; line-height: 1.25; }
+      .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+      .add { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; white-space: nowrap; }
+      .add:hover { background: #e0e7ff; }
+      .empty { display: grid; gap: 12px; justify-items: start; }
+
+      /* Child tabs: phones only; wider screens show every child */
+      .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+      .child.not-selected { display: none; }
+      .tabs button { position: relative; flex: none; background: #fff; border: 2px solid #e2e8f0; border-radius: 999px; padding: 8px 16px; color: #334155; }
+      .tabs button.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+      .dot { position: absolute; top: 4px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; border: 2px solid #fff; }
+      @media (max-width: 699px) { .top h1 { font-size: 1.1rem; } }
+
+      /* One child */
+      .child { display: grid; gap: 12px; }
+      .child-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+      .who { min-width: 0; display: grid; gap: 2px; }
+      .who h2 { font-size: 1.25rem; color: #0f172a; }
       .meta { font-size: 0.9rem; color: #475569; overflow-wrap: anywhere; }
-      .ask-curricula { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; display: grid; gap: 8px; }
-      .ask-curricula p { margin: 0; font-size: 0.9rem; color: #1e293b; }
-      .skill-banner { display: flex; gap: 14px; align-items: flex-start; border-radius: 18px; padding: 16px 18px; color: #fff; background: linear-gradient(120deg, #3b82f6, #6d28d9); box-shadow: 0 8px 24px rgba(79, 70, 229, 0.25); }
-      .sb-icon { position: relative; font-size: 2.6rem; line-height: 1; flex: none; width: 3rem; }
-      .sb-icon .bulb { display: inline-block; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85)); animation: bulb-glow 2.4s ease-in-out infinite; }
-      .sb-icon .sparkle { position: absolute; font-size: 1rem; animation: sparkle 2.4s ease-in-out infinite; }
-      .sb-icon .s1 { top: -6px; right: -6px; }
-      .sb-icon .s2 { bottom: -2px; left: -8px; font-size: 0.85rem; animation-delay: 1.2s; }
-      @keyframes bulb-glow { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6)); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 16px rgba(250, 204, 21, 1)); } }
-      @keyframes sparkle { 0%, 100% { opacity: 0.2; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
-      .band { margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-radius: 14px; background: linear-gradient(120deg, #fffbeb, #f5f3ff); border: 2px solid #fde68a; }
-      .band-star { font-size: 1.7rem; line-height: 1; filter: drop-shadow(0 2px 4px rgba(234, 179, 8, 0.45)); }
-      .band-text { display: grid; gap: 1px; flex: 1; min-width: 140px; color: #1e293b; font-size: 0.95rem; }
-      .band-text strong { color: #6d28d9; }
-      .band-note { color: #475569; font-weight: 600; font-size: 0.85rem; }
-      .band-btn { border: 0; border-radius: 999px; background: #ede9fe; color: #6d28d9; font-weight: 800; padding: 7px 14px; cursor: pointer; }
-      .band-btn:hover { background: #ddd6fe; }
-      .band-btn.due { background: #6d28d9; color: #fff; }
-      .band-due { color: #6d28d9; font-weight: 700; font-size: 0.82rem; }
-      .band-btn:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
-      @media (prefers-reduced-motion: reduce) { .sb-icon .bulb, .sb-icon .sparkle { animation: none; } }
-      .sb-text { display: grid; gap: 6px; min-width: 0; }
-      .skill-banner h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: #fff; }
-      .skill-banner p { margin: 0; color: #e0e7ff; font-weight: 600; }
-      .sb-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-      .sb-go { border: 0; background: #facc15; color: #1e1b4b; font-weight: 800; border-radius: 12px; padding: 10px 16px; cursor: pointer; font-size: 0.95rem; }
-      .sb-go:hover { background: #fde047; }
-      .sb-go:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-      @media (max-width: 480px) { .skill-banner { padding: 14px; gap: 10px; } .sb-icon { font-size: 1.9rem; } }
-      .ask-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-      .ask-choices button { border: 1px solid #93c5fd; background: #fff; color: #1d4ed8; border-radius: 999px; padding: 8px 14px; min-height: 40px; font: inherit; font-weight: 700; cursor: pointer; }
-      .ask-choices button:hover { background: #dbeafe; }
-      .ask-choices button:disabled { opacity: 0.6; cursor: wait; }
-      .ask-choices button:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
       .head-actions { display: flex; align-items: center; gap: 8px; }
       .open { background: #2563eb; color: #fff; }
+      .open:hover { background: #1d4ed8; }
+      @media (max-width: 480px) { .head-actions { width: 100%; } .head-actions .open { flex: 1; } }
+
       .menu { position: relative; }
       .menu summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #f1f5f9; font-size: 1.3rem; font-weight: 800; color: #334155; }
       .menu summary::-webkit-details-marker { display: none; }
-      .menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; display: grid; gap: 2px; min-width: 210px; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18); }
+      .menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; display: grid; gap: 2px; min-width: 200px; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18); }
       .menu-list button { background: none; text-align: left; }
       .menu-list button:hover { background: #f1f5f9; }
-      .group { display: grid; gap: 8px; border-top: 1px solid #e2e8f0; padding-top: 12px; }
-      .group-title { margin: 0; font-size: 0.9rem; font-weight: 800; color: #475569; }
+      .menu-list .danger { color: #b91c1c; }
+      .backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.45); display: grid; place-items: center; padding: 16px; }
+      .confirm { background: #fff; border-radius: 18px; padding: 20px; max-width: 420px; width: 100%; display: grid; gap: 12px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3); }
+      .confirm h2 { font-size: 1.2rem; color: #0f172a; }
+      .confirm p { color: #334155; line-height: 1.5; font-size: 0.95rem; }
+      .confirm a { color: #1d4ed8; font-weight: 700; }
+      .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+      .ghost-btn { background: #f1f5f9; color: #334155; }
+      .danger-btn { background: #dc2626; color: #fff; }
+      .danger-btn:hover { background: #b91c1c; }
+      .confirm button:disabled { opacity: 0.6; cursor: wait; }
+
+      .ask-curricula { padding: 10px 12px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; display: grid; gap: 8px; }
+      .ask-curricula p { font-size: 0.9rem; color: #1e293b; }
+      .ask-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+      .ask-choices button { border: 1px solid #93c5fd; background: #fff; color: #1d4ed8; border-radius: 999px; padding: 8px 14px; min-height: 40px; }
+      .ask-choices button:hover { background: #dbeafe; }
+      .ask-choices button:disabled { opacity: 0.6; cursor: wait; }
+
+      /* The skill check still to do: the one bold thing on the card */
+      .todo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; color: #fff; background: linear-gradient(120deg, #3b82f6, #6d28d9); }
+      .todo-icon { font-size: 1.8rem; line-height: 1; }
+      .todo-text { flex: 1 1 200px; display: grid; gap: 2px; }
+      .todo-text span { color: #e0e7ff; font-size: 0.88rem; }
+      .todo-go { background: #facc15; color: #1e1b4b; }
+      .todo-go:hover { background: #fde047; }
+
+      .alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+      .alerts li { padding: 8px 12px; border-radius: 12px; font-size: 0.92rem; font-weight: 700; }
+      .alerts a { color: inherit; text-decoration: none; }
+      .alerts a:hover { text-decoration: underline; }
+      .alerts .suggestion { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+      .alerts .idle { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+      .alerts .test { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+      /* The week in numbers */
+      .glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
+      .glance:empty { display: none; }
+      .stat { display: grid; gap: 2px; padding: 8px 10px; min-width: 0; }
+      .stat + .stat { border-left: 1px solid #e2e8f0; }
+      .stat .label { font-size: 0.72rem; color: #64748b; font-weight: 700; line-height: 1.2; }
+      .stat strong { font-size: 0.95rem; color: #0f172a; line-height: 1.3; }
+      .streak { font-size: 0.85rem; font-weight: 800; color: #c2410c; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 999px; padding: 1px 8px; vertical-align: middle; margin-left: 4px; }
+
+      .band { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-radius: 14px; background: linear-gradient(120deg, #fffbeb, #f5f3ff); border: 1px solid #fde68a; }
+      .band-star { font-size: 1.5rem; line-height: 1; }
+      .band-text { display: grid; gap: 1px; flex: 1; min-width: 140px; color: #1e293b; font-size: 0.95rem; }
+      .band-text strong { color: #6d28d9; }
+      .band-note { color: #475569; font-weight: 600; font-size: 0.85rem; }
+      .band-btn { border-radius: 999px; background: #ede9fe; color: #6d28d9; font-weight: 800; padding: 7px 14px; min-height: 36px; }
+      .band-btn:hover { background: #ddd6fe; }
+      .band-btn.due { background: #6d28d9; color: #fff; }
+      .band-due { color: #6d28d9; font-weight: 700; font-size: 0.82rem; }
+
+      /* Folded sections */
+      .more, .more-panel { display: block; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+      .more summary { list-style: none; cursor: pointer; font-size: 0.92rem; font-weight: 800; color: #475569; min-height: 32px; display: flex; align-items: center; }
+      .more summary::-webkit-details-marker { display: none; }
+      .more summary::after { content: ' ▸'; color: #6366f1; margin-left: 4px; }
+      .more[open] summary::after { content: ' ▾'; }
+      .more-body { padding-top: 8px; }
       .links { display: flex; flex-wrap: wrap; gap: 8px; }
       .link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 12px; padding: 0 14px; font-weight: 700; background: #eef2ff; color: #3730a3; text-decoration: none; }
       .link:hover { background: #e0e7ff; }
-      .hint { font-size: 0.85rem; color: #64748b; }
-      h1, h2, h3, p { margin: 0; }
-      section p { margin-top: 6px; color: #334155; }
-      .error { color: #b91c1c; }
     `,
   ],
 })
@@ -314,6 +402,86 @@ export class ParentDashboardPageComponent implements OnInit {
   readonly showReview = signal(false);
   readonly studentCount = computed(() => this.students().length);
   readonly curriculaText = curriculaText;
+  readonly lastPractised = (day: string | null) => lastPractised(day);
+  private readonly plans = inject(LearningPlanService);
+
+  /** Each child's week at a glance, by id; missing until it loads (or when reports are closed) */
+  readonly summaries = signal<Record<string, ChildSummary>>({});
+  /** The child shown on phones when there are several */
+  readonly selectedId = signal<string>(readTab());
+
+  /** The child the "Remove?" question is about */
+  readonly removing = signal<DashboardStudent | null>(null);
+  readonly removingBusy = signal(false);
+
+  @HostListener('document:keydown.escape')
+  closeRemove(): void {
+    if (!this.removingBusy()) this.removing.set(null);
+  }
+
+  async removeChild(child: DashboardStudent): Promise<void> {
+    this.removingBusy.set(true);
+    this.errorMessage.set('');
+    try {
+      await this.api.removeStudent(child.id);
+      const rest = this.students().filter((student) => student.id !== child.id);
+      this.students.set(rest);
+      if (this.selectedId() === child.id && rest.length) this.select(rest[0].id);
+      this.removing.set(null);
+    } catch {
+      this.removing.set(null);
+      this.errorMessage.set(`Couldn't remove ${child.name}. Check your connection and try again.`);
+    } finally {
+      this.removingBusy.set(false);
+    }
+  }
+
+  select(studentId: string): void {
+    this.selectedId.set(studentId);
+    try {
+      localStorage.setItem(TAB_KEY, studentId);
+    } catch {
+      // Not remembered; still selected
+    }
+  }
+
+  firstName(name: string): string {
+    return (name ?? '').trim().split(/\s+/)[0] || name;
+  }
+
+  /** Things on a child's card that need the parent, most important first */
+  alerts(student: DashboardStudent): CardAlert[] {
+    const summary = this.summaries()[student.id];
+    const list: CardAlert[] = [];
+    if (summary?.suggestionWaiting) list.push({ kind: 'suggestion', text: '🧠 A new AI suggestion is waiting for your review', link: '/student/dashboard' });
+    const idle = daysIdle(summary?.lastDay ?? null);
+    if (idle !== null && idle >= IDLE_DAYS) list.push({ kind: 'idle', text: `😴 No practice for ${idle} days` });
+    if (student.upcomingTests.length) list.push({ kind: 'test', text: `📅 Coming up: ${student.upcomingTests.join(', ')}` });
+    return list;
+  }
+
+  /** For the dot on a child's tab */
+  attention(student: DashboardStudent): unknown[] {
+    return [...(this.wantsSkillCheck(student) || !student.curricula.length ? [true] : []), ...this.alerts(student)];
+  }
+
+  /** Activity and suggestions for every child, side by side; a child whose reports are closed just shows none */
+  private async loadSummaries(students: DashboardStudent[]): Promise<void> {
+    await Promise.all(
+      students.map(async (student) => {
+        try {
+          const [activity, proposals] = await Promise.all([
+            this.api.getActivity(student.id),
+            this.plans.proposals(student.id).catch(() => []),
+          ]);
+          const summary = summariseChild(activity?.items ?? [], proposals ?? []);
+          this.summaries.update((all) => ({ ...all, [student.id]: summary }));
+        } catch {
+          // No summary for this child; the rest of the card still works
+        }
+      }),
+    );
+  }
 
   ngOnInit(): void {
     void this.loadStudents();
@@ -324,8 +492,12 @@ export class ParentDashboardPageComponent implements OnInit {
     this.errorMessage.set('');
 
     try {
-      const students = await this.api.getParentStudents();
-      this.students.set(students.map((student) => this.toViewModel(student)));
+      const students = (await this.api.getParentStudents()).map((student) => this.toViewModel(student));
+      // A child who still needs their skill check comes first; otherwise the order they were added
+      const ordered = [...students.filter((student) => this.wantsSkillCheck(student)), ...students.filter((student) => !this.wantsSkillCheck(student))];
+      this.students.set(ordered);
+      if (!ordered.some((student) => student.id === this.selectedId()) && ordered.length) this.selectedId.set(ordered[0].id);
+      void this.loadSummaries(ordered);
     } catch (error) {
       this.errorMessage.set(error instanceof Error ? error.message : 'Unable to load students.');
     } finally {
@@ -345,6 +517,7 @@ export class ParentDashboardPageComponent implements OnInit {
       const created = await this.api.createStudent(payload);
       const createdStudent = this.mapCreatedStudent(created, payload);
       this.students.set([createdStudent, ...this.students()]);
+      this.select(createdStudent.id);
       this.showAddStudent.set(false);
       this.codeFor.set(createdStudent);
       this.activeAccessCode.set(created.accessCode);
@@ -474,5 +647,13 @@ export class ParentDashboardPageComponent implements OnInit {
       curricula: normaliseCurricula(student.curricula ?? payload.curricula),
       skillCheck: 'not-started',
     };
+  }
+}
+
+function readTab(): string {
+  try {
+    return localStorage.getItem(TAB_KEY) ?? '';
+  } catch {
+    return '';
   }
 }
