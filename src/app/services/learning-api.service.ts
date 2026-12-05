@@ -31,6 +31,8 @@ export interface ParentStudentSummary {
   skillCheck?: 'not-started' | 'done' | 'skipped';
   /** Where the last finished skill check placed the child */
   skillBand?: { grade: number; schoolGrade: number; checkedAt: string };
+  /** Speaking help for a child with speech difficulties; all off by default */
+  speech?: { mic: boolean; takeMyTime: boolean; slowVoice: boolean };
 }
 
 export interface ParentStudentsResponse {

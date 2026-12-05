@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, NgZone, OnDestroy, Output, computed, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, NgZone, OnDestroy, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { spokenToAnswer } from '../utils/spoken-answer';
 import { SpeechSupportService } from '../speech-support.service';
+import { YoungLearnerService } from '../young-learner/young-learner.service';
 
 /* The Web Speech API isn't in the TypeScript DOM types yet */
 interface SpeechAlternative { transcript: string }
@@ -139,8 +140,9 @@ const ERRORS: Record<string, string> = {
     `,
   ],
 })
-export class MicButtonComponent implements OnDestroy {
+export class MicButtonComponent implements OnInit, OnDestroy {
   private readonly zone = inject(NgZone);
+  private readonly young = inject(YoungLearnerService);
   protected readonly support = inject(SpeechSupportService);
 
   @Input() disabled = false;
@@ -167,6 +169,11 @@ export class MicButtonComponent implements OnDestroy {
   private committed = false;
   private pauseTimer: ReturnType<typeof setTimeout> | undefined;
   private maxTimer: ReturnType<typeof setTimeout> | undefined;
+
+  ngOnInit(): void {
+    // Brings this child's speaking help (asked once per child, shared with the read-aloud)
+    void this.young.load();
+  }
 
   toggle(): void {
     if (this.listening()) {

@@ -59,7 +59,9 @@ export class ParentLoginPageComponent {
     try {
       const user = await this.authService.loginParentWithGoogle();
       if (user) {
-        await this.router.navigate([this.viewer ? '/shared' : this.teacher ? '/teacher' : '/parent/dashboard']);
+        const home = this.viewer ? '/shared' : this.teacher ? '/teacher' : '/parent/dashboard';
+        this.authService.rememberAdultHome(home);
+        await this.router.navigate([home]);
       }
     } catch {
       this.errorMessage.set('Unable to sign in with Google. Please try again.');

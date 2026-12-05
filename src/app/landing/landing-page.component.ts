@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WHATSAPP_COMMUNITY_URL, isWhatsAppInvite } from '../shared/community';
+import { AuthService } from '../services/auth.service';
 
 interface SignInChoice {
   icon: string;
@@ -32,6 +33,22 @@ interface Reason {
   imports: [CommonModule, RouterLink],
   template: `
     <main class="page">
+      <!-- Someone who has signed in on this device before goes straight back in -->
+      @if (adultSignedIn() || child) {
+        <section class="welcome" aria-label="Welcome back">
+          <span class="wave" aria-hidden="true">👋</span>
+          <p>Welcome back!</p>
+          <div class="welcome-actions">
+            @if (child) {
+              <a routerLink="/student/dashboard" class="btn primary">{{ child.name ? 'Continue as ' + child.name : 'Continue practising' }} ▶</a>
+            }
+            @if (adultSignedIn()) {
+              <a [routerLink]="adultHome" class="btn" [class.primary]="!child" [class.ghost]="!!child">{{ adultLabel }} ▶</a>
+            }
+          </div>
+        </section>
+      }
+
       <!-- 1. Promise + sign-in, both on the first screen -->
       <section class="hero">
         <div class="pitch">
@@ -45,6 +62,7 @@ interface Reason {
             <a routerLink="/auth/parent-login" class="btn primary">Get started as a parent</a>
             <a routerLink="/how-it-works" class="btn ghost">See how it works</a>
           </div>
+          <a routerLink="/study-guides" class="explore">Just looking? Try a study guide, no sign-up needed →</a>
           <ul class="facts" aria-label="At a glance">
             <li>📚 370+ topics, India (CBSE) &amp; US, K–12</li>
             <li>🧭 10-minute skill check</li>
@@ -156,6 +174,14 @@ interface Reason {
       .sub { font-size: 1.08rem; line-height: 1.6; color: #334155; max-width: 60ch; }
       .sub em { font-style: normal; font-weight: 800; color: #4f46e5; }
       .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+      .explore { color: #4338ca; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
+      .explore:hover { text-decoration: underline; }
+
+      /* Welcome back: only on a device that has signed in before */
+      .welcome { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 2px solid #c7d2fe; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }
+      .welcome p { font-weight: 800; color: #1e1b4b; font-size: 1.05rem; flex: 1 1 auto; }
+      .wave { font-size: 1.5rem; }
+      .welcome-actions { display: flex; flex-wrap: wrap; gap: 8px; }
       .facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
       .facts li { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 1px solid #e0e7ff; font-size: 0.85rem; font-weight: 600; color: #334155; }
 
@@ -192,6 +218,8 @@ interface Reason {
         .pitch { gap: 10px; padding: 0; }
         .sub { font-size: 0.98rem; line-height: 1.5; }
         .ctas .btn.primary { flex: 1; }
+        .welcome-actions, .welcome-actions .btn { flex: 1 1 100%; }
+        .welcome .btn.ghost { display: inline-flex; }
         .steps-band { padding: 16px; }
         .steps-band ol { gap: 10px; }
         .num { width: 28px; height: 28px; font-size: 0.9rem; }
@@ -255,6 +283,20 @@ interface Reason {
   ],
 })
 export class LandingPageComponent {
+  private readonly auth = inject(AuthService);
+  /** A child signed in with their code on this device */
+  readonly child = this.auth.signedInChild();
+  /** A parent, teacher or family member still signed in with Google here (known a moment after load) */
+  readonly adultSignedIn = signal(this.auth.isParentLoggedIn());
+  readonly adultHome = this.auth.adultHome();
+  readonly adultLabel =
+    this.adultHome === '/teacher' ? 'Continue to your students' : this.adultHome === '/shared' ? 'Continue to shared progress' : 'Continue to parent dashboard';
+
+  constructor() {
+    const stop = this.auth.onAuthStateChanged((user) => this.adultSignedIn.set(!!user));
+    inject(DestroyRef).onDestroy(stop);
+  }
+
   readonly year = new Date().getFullYear();
   readonly communityUrl = isWhatsAppInvite(WHATSAPP_COMMUNITY_URL) ? WHATSAPP_COMMUNITY_URL.trim() : '';
   readonly choices: SignInChoice[] = [

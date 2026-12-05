@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
+import { SpeechSupportService } from '../speech-support.service';
 
 /** Kindergarten can't read yet; Grades 1–2 are still learning to */
 export type YoungStage = 'pre-reader' | 'early-reader';
@@ -23,7 +24,8 @@ export const stageForGrade = (grade: number | null | undefined): YoungStage | nu
 export class YoungLearnerService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
-  private readonly grades = new Map<string, Promise<{ grade: number | null; label: string | null }>>();
+  private readonly speech = inject(SpeechSupportService);
+  private readonly grades = new Map<string, Promise<{ grade: number | null; label: string | null; speech?: unknown }>>();
 
   readonly grade = signal<number | null>(null);
   /** The grade as the parent wrote it: LKG, UKG, K, 4… */
@@ -44,8 +46,9 @@ export class YoungLearnerService {
     }
     let pending = this.grades.get(studentId);
     if (!pending) {
-      pending = firstValueFrom(this.http.get<{ grade: number | null; label?: string | null }>(`${environment.apiUrl}/students/${encodeURIComponent(studentId)}/grade`))
-        .then((response) => ({ grade: typeof response.grade === 'number' ? response.grade : null, label: response.label ?? null }))
+      // The child's speaking help comes with it
+      pending = firstValueFrom(this.http.get<{ grade: number | null; label?: string | null; speech?: unknown }>(`${environment.apiUrl}/students/${encodeURIComponent(studentId)}/grade`))
+        .then((response) => ({ grade: typeof response.grade === 'number' ? response.grade : null, label: response.label ?? null, speech: response.speech }))
         .catch(() => {
           this.grades.delete(studentId);
           return { grade: null, label: null };
@@ -56,6 +59,7 @@ export class YoungLearnerService {
     if (this.auth.getStoredStudentId() === studentId) {
       this.grade.set(found.grade);
       this.label.set(found.label);
+      if (found.speech !== undefined) this.speech.apply(studentId, found.speech);
     }
   }
 

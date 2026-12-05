@@ -67,6 +67,10 @@ interface StudentCodeLookup {
 export class AuthService {
   private readonly studentStorageKey = 'studentId';
   private readonly studentSessionStorageKey = 'studentSession';
+  /** The signed-in child's first name, for "Continue as …" on the home page of this device */
+  private readonly studentNameStorageKey = 'mindsprint.studentFirstName';
+  /** Where an adult on this device went after signing in: parent dashboard, teacher page or shared reports */
+  private readonly adultHomeStorageKey = 'mindsprint.adultHome';
   private readonly parentProfilesStorageKey = 'parentProfiles';
   private readonly studentProfilesStorageKey = 'studentProfiles';
   // private readonly parentRedirectPendingStorageKey = 'parent-google-redirect-pending';
@@ -283,12 +287,36 @@ export class AuthService {
     });
     this.setStudentId(student.id);
     if (response.sessionToken && this.hasStorage()) window.localStorage.setItem(this.studentSessionStorageKey, response.sessionToken);
+    const firstName = (student.name ?? '').trim().split(/\s+/)[0];
+    if (this.hasStorage()) {
+      if (firstName) window.localStorage.setItem(this.studentNameStorageKey, firstName);
+      else window.localStorage.removeItem(this.studentNameStorageKey);
+    }
     return student;
   }
 
   logoutStudent(): void {
     this.clearStudentId();
-    if (this.hasStorage()) window.localStorage.removeItem(this.studentSessionStorageKey);
+    if (this.hasStorage()) {
+      window.localStorage.removeItem(this.studentSessionStorageKey);
+      window.localStorage.removeItem(this.studentNameStorageKey);
+    }
+  }
+
+  /** A child signed in with their code on this device: their first name (or '' if not known) */
+  signedInChild(): { name: string } | null {
+    if (!this.hasStorage() || !this.getStudentSession() || !this.getStoredStudentId()) return null;
+    return { name: window.localStorage.getItem(this.studentNameStorageKey) ?? '' };
+  }
+
+  /** Remembered after an adult signs in, so the home page can offer to take them straight back */
+  rememberAdultHome(path: '/parent/dashboard' | '/teacher' | '/shared'): void {
+    if (this.hasStorage()) window.localStorage.setItem(this.adultHomeStorageKey, path);
+  }
+
+  adultHome(): '/parent/dashboard' | '/teacher' | '/shared' {
+    const saved = this.hasStorage() ? window.localStorage.getItem(this.adultHomeStorageKey) : null;
+    return saved === '/teacher' || saved === '/shared' ? saved : '/parent/dashboard';
   }
 
   /** The child's session from their access-code login, or null (a parent viewing, or logged out) */
