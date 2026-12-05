@@ -19,6 +19,7 @@ import { OnboardingFlowService } from '../services/onboarding-flow.service';
             *ngFor="let topic of availableTopics()"
             (click)="toggleTopic(topic.name)"
             [class.selected]="selectedTopics().includes(topic.name)"
+            [attr.title]="$any(topic).description || null"
           >
             {{ topic.name }}
           </button>

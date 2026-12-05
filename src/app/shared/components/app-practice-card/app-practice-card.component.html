@@ -6,7 +6,15 @@
       <span class="topic-icon emoji" aria-hidden="true" [style.background]="(topic?.color || '#4F46E5') + '1a'">{{ topic?.icon }}</span>
     </ng-template>
     <div class="title-group">
-      <h4>{{ topic?.name }}</h4>
+      <!-- What the topic is about, on hover, focus or tap -->
+      <h4
+        [class.tip]="!!topic?.description"
+        [class.name-tip]="!!topic?.description"
+        [attr.data-tip]="topic?.description || null"
+        [attr.tabindex]="topic?.description ? 0 : null"
+        [attr.aria-label]="topic?.description ? topic.name + '. ' + topic.description : null"
+        (click)="topic?.description && $event.stopPropagation()"
+      >{{ topic?.name }}<span class="info" *ngIf="topic?.description" aria-hidden="true"> ⓘ</span></h4>
       <!-- Grade Badge -->
       <span class="grade-badge" [attr.data-grade]="topic?.cbseGrade">
   {{ topic?.cbseGrade === 0 ? 'K' : 'G' + topic?.cbseGrade }}
@@ -15,7 +23,7 @@
 
       <span class="kg-year" *ngIf="kgYear">{{ kgYear }}</span>
       <span class="level">{{ topic?.practiceLevel || 'Beginner' }}</span>
-      <span class="band" *ngIf="topic?.band">Band {{ topic.band }}</span>
+      <span class="band tip name-tip" *ngIf="topic?.band" [attr.data-tip]="bandTip" [attr.aria-label]="bandTip" tabindex="0" (click)="$event.stopPropagation()">Band {{ topic.band }}</span>
       <span class="challenge" *ngIf="topic?.challenge" [title]="challengeHint[topic.challenge]">
         {{ challengeLabel[topic.challenge] }} · optional
       </span>

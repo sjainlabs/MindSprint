@@ -45,6 +45,29 @@ describe('AppPracticeCardComponent: sheets, accuracy and test tiles', () => {
     expect(retry.nativeElement.querySelector('.stat.test').getAttribute('data-tip')).toContain('Last test: 65%');
   });
 
+  it('says what the topic is about when the name is hovered, focused or tapped', () => {
+    TestBed.configureTestingModule({ imports: [AppPracticeCardComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(AppPracticeCardComponent);
+    const toggle = vi.fn();
+    fixture.componentInstance.toggle.subscribe(toggle);
+    fixture.componentInstance.topic = { id: 'weight-capacity', name: 'Weight and Capacity', cbseGrade: 3, band: 'C', description: 'Weight tells how heavy something is.' };
+    fixture.detectChanges();
+    const name = fixture.nativeElement.querySelector('h4') as HTMLElement;
+    expect(name.getAttribute('data-tip')).toBe('Weight tells how heavy something is.');
+    expect(name.getAttribute('tabindex')).toBe('0');
+    expect(name.getAttribute('aria-label')).toBe('Weight and Capacity. Weight tells how heavy something is.');
+    name.click();
+    expect(toggle).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('.band').getAttribute('data-tip')).toContain('Difficulty step C');
+
+    // No description: a plain name that still selects the card
+    fixture.componentInstance.topic = { id: 'x', name: 'Plain', cbseGrade: 3 };
+    fixture.detectChanges();
+    expect(name.hasAttribute('data-tip')).toBe(false);
+    name.click();
+    expect(toggle).toHaveBeenCalled();
+  });
+
   it('has icon buttons with tooltips for the study guide and printing', () => {
     TestBed.configureTestingModule({ imports: [AppPracticeCardComponent], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(AppPracticeCardComponent);

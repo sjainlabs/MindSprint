@@ -21,6 +21,11 @@ export class AppPracticeCardComponent {
   };
 
   @Input() topic: any;
+
+  /** The band letter means nothing on its own */
+  get bandTip(): string {
+    return `Difficulty step ${this.topic?.band}. Steps go from the easiest (6A, 5A … 2A, A, B) up to the hardest; the G badge is the school grade.`;
+  }
   @Input() selected = false;
   /** Sheets done, accuracy and Topic Test progress; the row is hidden when not set */
   @Input() testStatus: TopicTestStatus | null = null;

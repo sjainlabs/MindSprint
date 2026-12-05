@@ -145,7 +145,7 @@
               [disabled]="!isSelected(t.id) && atTopicLimit()"
               (change)="toggle(t)"
             />
-            <span class="topic-name">{{ t.name }}</span>
+            <span class="topic-name" [attr.title]="t.description || null">{{ t.name }}</span>
             <span class="topic-tags">
               <span class="tag">G{{ gradeLabel(t.cbseGrade) }}</span>
               <span class="tag">{{ t.practiceLevel }}</span>
