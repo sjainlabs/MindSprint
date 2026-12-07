@@ -78,6 +78,7 @@ interface DashboardStudent {
           @if (students().length > 0) {
             <button type="button" class="rate" (click)="openReview()">⭐ {{ hasRated() ? 'Your rating' : 'Rate us' }}</button>
           }
+          <a class="report" routerLink="/feedback" [queryParams]="{ from: '/parent/dashboard' }" aria-label="Report a problem or idea" title="Report a problem or idea">🐞 Report</a>
           <button type="button" class="logout" (click)="logout()">Log out</button>
         </div>
       </header>
@@ -293,8 +294,10 @@ interface DashboardStudent {
       .rate { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; white-space: nowrap; }
       .rate:hover { background: #fde68a; }
       .logout { background: #fff; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
+      .report { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 10px; background: #fff; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+      .report:hover { background: #f1f5f9; }
       .logout:hover { background: #f1f5f9; }
-      @media (max-width: 420px) { .top-actions button { padding: 8px 10px; font-size: 0.9rem; } }
+      @media (max-width: 420px) { .top-actions button, .top-actions .report { padding: 8px 10px; font-size: 0.9rem; } }
       .tabs .add-tab { flex: none; background: #fff; border: 2px dashed #c7d2fe; border-radius: 999px; padding: 8px 14px; color: #4338ca; }
       .tabs .add-tab:hover { background: #eef2ff; }
 

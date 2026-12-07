@@ -50,6 +50,7 @@ export const routes: Routes = [
       { path: '**', redirectTo: 'plan' },
     ],
   },
+  { path: 'feedback', canActivate: [parentAuthGuard], loadComponent: () => import('./feedback/feedback-page.component').then((m) => m.FeedbackPageComponent) },
   { path: 'parent/dashboard', canActivate: [parentAuthGuard], loadComponent: () => import('./parent/parent-dashboard-page.component').then((m) => m.ParentDashboardPageComponent) },
   // Reports a parent shared with this Google account (grandparents, school teachers, tutors)
   { path: 'shared', canActivate: [viewerAuthGuard], loadComponent: () => import('./shared-reports/shared-reports-page.component').then((m) => m.SharedReportsPageComponent) },

@@ -54,6 +54,19 @@ export class App {
     });
   }
 
+  /**
+   * "Report a problem" in the header: for a signed-in parent, and not while a child is answering
+   * questions (no distractions, and children do not send us free text)
+   */
+  protected showReport(): boolean {
+    return this.auth.isParentLoggedIn() && !this.englishOnly() && !this.currentUrl().startsWith('/feedback');
+  }
+
+  /** Where the report was opened from, so the page can say it and offer the way back */
+  protected reportFrom(): string {
+    return this.currentUrl().slice(0, 200);
+  }
+
   protected showNav(): boolean {
     // The analyst shell has its own header and Exit; Back/Home would lead out of the read-only view.
     return !/^\/analyst(\/|$|\?)/.test(this.currentUrl());

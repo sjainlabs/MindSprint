@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminFamilyRow, AdminPeriod, AdminReport, AdminReportService, AdminTrialState } from '../services/admin-report.service';
 import { AdminReview, ReviewService, ReviewSummary } from '../services/review.service';
 import { AdminColumnChartComponent, ColumnPoint } from './admin-column-chart.component';
+import { AdminFeedbackComponent } from './admin-feedback.component';
 
 const TRIAL_LABEL: Record<AdminTrialState, string> = {
   active: 'Trial',
@@ -20,7 +21,7 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
 @Component({
   selector: 'app-admin-report-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminColumnChartComponent],
+  imports: [CommonModule, FormsModule, AdminColumnChartComponent, AdminFeedbackComponent],
   template: `
     <main class="page">
       <header class="card row">
@@ -88,6 +89,8 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
           <app-admin-column-chart heading="Practice hours per day" subtitle="Timed worksheets, tests and Daily Challenge, last 30 days"
             unit="hours" periodName="Day" [points]="daily(r.daily, 'hours')" [labelEvery]="5" />
         </section>
+
+        <app-admin-feedback />
 
         <section class="card reviews" aria-labelledby="reviews-title">
           <h2 id="reviews-title">Reviews <span class="hint">({{ reviewSummary()?.count ?? 0 }})</span></h2>
