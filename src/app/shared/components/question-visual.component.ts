@@ -9,9 +9,10 @@ export type QuestionVisual =
   | { kind: 'triangle'; labels: [string, string, string]; alt: string }
   | { kind: 'straightLine'; degrees: number; labels: [string, string]; alt: string }
   | { kind: 'rectangle'; length: string; width: string; alt: string }
-  | { kind: 'pictograph'; title: string; icon: string; per: number; rows: Array<{ label: string; count: number }>; alt: string };
+  | { kind: 'pictograph'; title: string; icon: string; per: number; rows: Array<{ label: string; count: number }>; alt: string }
+  | { kind: 'money'; items: Array<{ value: number; count: number }>; unit: 'main' | 'cents'; currency?: 'india' | 'us'; alt: string };
 
-const KINDS = new Set(['clock', 'barGraph', 'numberLine', 'angle', 'triangle', 'straightLine', 'rectangle', 'pictograph']);
+const KINDS = new Set(['clock', 'barGraph', 'numberLine', 'angle', 'triangle', 'straightLine', 'rectangle', 'pictograph', 'money']);
 
 /** The visuals on a question, from its metadata (one or several), or [] */
 export const visualsOf = (value: unknown): QuestionVisual[] => {
@@ -129,6 +130,13 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
                 <p class="picto-key">Each {{ v.icon }} stands for {{ v.per }}</p>
               </div>
             }
+            @case ('money') {
+              <div class="money" role="img" [attr.aria-label]="v.alt">
+                @for (m of moneyPieces(v); track $index) {
+                  <span [class]="'piece ' + m.shape + ' ' + m.tone" [style.--size.px]="m.size" aria-hidden="true">{{ m.text }}</span>
+                }
+              </div>
+            }
           }
         </figure>
       }
@@ -176,6 +184,13 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
       .picto-label { font-weight: 700; color: #1e1b4b; font-size: 0.9rem; }
       .picto-icons { font-size: 1.25rem; letter-spacing: 2px; }
       .picto-key { margin: 4px 0 0; font-size: 0.85rem; font-weight: 700; color: #475569; }
+      .money { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; padding: 6px; }
+      .piece { display: inline-grid; place-items: center; font: 800 14px Arial, sans-serif; color: #1e1b4b; }
+      .note { width: 92px; height: 46px; border-radius: 6px; border: 2px solid rgba(30, 27, 75, 0.35); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.45); }
+      .coin { width: var(--size); height: var(--size); border-radius: 50%; border: 3px solid rgba(30, 27, 75, 0.3); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.5); font-size: 12px; }
+      .note.inr-10 { background: #d6a77a; } .note.inr-20 { background: #d9e58c; } .note.inr-50 { background: #9fd8e3; } .note.inr-100 { background: #c9b7e8; }
+      .note.usd { background: #b9d8b0; }
+      .coin.silver { background: #e2e8f0; } .coin.gold { background: #f2d16b; } .coin.copper { background: #e0a070; }
       @media print { .bar { fill: #9ca3af; } .bar.alt-bar { fill: #d1d5db; } .hand.minute { stroke: #000; } .point, .point-label { fill: #000; } }
     `,
   ],
@@ -210,6 +225,29 @@ export class QuestionVisualComponent {
     return `M ${x1} ${y1} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 0 ${x2} ${y2}`;
   };
   repeat = (icon: string, count: number) => Array(count).fill(icon).join(' ');
+
+  /**
+   * Each note and coin to draw, as it looks: in India ₹1 and ₹5 are coins and ₹10 up are notes, each its
+   * colour; US dollars are green bills and cents are coins sized like the real ones.
+   */
+  moneyPieces = (v: Extract<QuestionVisual, { kind: 'money' }>) => {
+    const pieces: Array<{ shape: 'note' | 'coin'; tone: string; size: number; text: string }> = [];
+    for (const item of v.items) {
+      for (let i = 0; i < item.count; i += 1) {
+        if (v.unit === 'cents') {
+          const size = { 1: 40, 5: 44, 10: 36, 25: 50 }[item.value] ?? 42;
+          pieces.push({ shape: 'coin', tone: item.value === 1 ? 'copper' : 'silver', size, text: `${item.value}¢` });
+        } else if (v.currency === 'us') {
+          pieces.push({ shape: 'note', tone: 'usd', size: 0, text: `$${item.value}` });
+        } else if (item.value < 10) {
+          pieces.push({ shape: 'coin', tone: item.value === 5 ? 'gold' : 'silver', size: item.value === 5 ? 48 : 42, text: `₹${item.value}` });
+        } else {
+          pieces.push({ shape: 'note', tone: `inr-${Math.min(item.value, 100)}`, size: 0, text: `₹${item.value}` });
+        }
+      }
+    }
+    return pieces;
+  };
   /** Where an angle's corner goes: further right the wider the angle, so its arm never leaves the picture */
   angleX = (degrees: number) => 20 + Math.max(0, -110 * this.cos(degrees));
 
