@@ -75,6 +75,8 @@ export interface AnswerResponse {
   correct: boolean;
   slow: boolean;
   expectedAnswer: string;
+  /** How to work it out, for a wrong answer (only when the steps reach the answer) */
+  steps?: string[];
   submittedAnswer: string;
   timeTakenSeconds: number;
   targetSeconds: number;

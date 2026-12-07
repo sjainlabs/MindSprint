@@ -131,6 +131,16 @@
             @if (f.submittedAnswer) {
               <p class="muted">You wrote {{ f.submittedAnswer }}. You'll get another go at this kind of question soon.</p>
             }
+            @if (f.steps?.length) {
+              <div class="daily-steps">
+                <strong>How to work it out</strong>
+                <ol>
+                  @for (step of f.steps; track $index) {
+                    <li><app-math-text [text]="step"></app-math-text></li>
+                  }
+                </ol>
+              </div>
+            }
           }
         </section>
 
