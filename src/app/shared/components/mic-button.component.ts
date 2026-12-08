@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, NgZone, OnDestroy, OnInit, Output, comp
 import { spokenToAnswer } from '../utils/spoken-answer';
 import { SpeechSupportService } from '../speech-support.service';
 import { YoungLearnerService } from '../young-learner/young-learner.service';
+import { knownWithoutSpeechService, rememberNoSpeechService, rememberedNoSpeechService } from '../utils/speech-recognition-availability';
 
 /* The Web Speech API isn't in the TypeScript DOM types yet */
 interface SpeechAlternative { transcript: string }
@@ -58,6 +59,9 @@ const ERRORS: Record<string, string> = {
   network: 'Speech needs an internet connection.',
 };
 
+/** Shown once when the browser has speech recognition but no service behind it (Chromium on a Raspberry Pi) */
+const NO_SERVICE = "Speaking answers doesn't work in this browser, so please type your answer.";
+
 /**
  * Tap to say an answer instead of typing it. What was heard goes into the answer box (turned into
  * digits: "three quarters" → 3/4), so the student can check or fix it before moving on; nothing is
@@ -67,7 +71,7 @@ const ERRORS: Record<string, string> = {
   selector: 'app-mic-button',
   standalone: true,
   template: `
-    @if (supported && support.settings().mic) {
+    @if (supported() && support.settings().mic) {
       <div class="mic">
         <span class="mic-anchor">
           <button
@@ -97,6 +101,8 @@ const ERRORS: Record<string, string> = {
           <button type="button" class="mic-time" (click)="takeMyTime()">🐢 Give me more time to speak</button>
         }
       </div>
+    } @else if (noServiceMessage()) {
+      <span class="mic-status" role="status">{{ noServiceMessage() }}</span>
     }
   `,
   styles: [
@@ -153,7 +159,14 @@ export class MicButtonComponent implements OnInit, OnDestroy {
   readonly tip = 'Say your answer out loud instead of typing it';
   readonly tipId = `mic-tip-${nextTipId++}`;
 
-  readonly supported = recognitionCtor() !== null;
+  /**
+   * Hidden in browsers without speech recognition (Firefox), and in those that have the API but no
+   * speech service (Chromium on a Raspberry Pi, Brave, Opera, Vivaldi on desktop), so a child never
+   * taps a mic that cannot work
+   */
+  readonly supported = signal(recognitionCtor() !== null && !knownWithoutSpeechService(typeof navigator === 'undefined' ? undefined : navigator as never) && !rememberedNoSpeechService());
+  /** Said once, when the mic turns out not to work in this browser */
+  readonly noServiceMessage = signal('');
   readonly listening = signal(false);
   readonly error = signal('');
   /** What the student said, as words, so they can see why the box changed */
@@ -193,6 +206,13 @@ export class MicButtonComponent implements OnInit, OnDestroy {
     recognition.onresult = (event) => this.zone.run(() => this.onResult(event));
     recognition.onerror = (event) => this.zone.run(() => {
       if (event.error === 'aborted') return;
+      // Online but "network": the browser has no speech service. Say so once and stop offering the mic.
+      if (event.error === 'network' && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+        rememberNoSpeechService();
+        this.noServiceMessage.set(NO_SERVICE);
+        this.supported.set(false);
+        return;
+      }
       this.error.set(ERRORS[event.error] ?? "Couldn't hear that. Try again, or type your answer.");
       if (event.error === 'no-speech') this.offerTime.set(true);
     });
