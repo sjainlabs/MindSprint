@@ -88,6 +88,7 @@ export class StudyGuidePageComponent implements OnInit {
       { id: 'examples', label: 'Watch me solve it', emoji: '👀', show: g.workedExamples.length > 0 },
       { id: 'try', label: 'Try it yourself', emoji: '✏️', show: g.sampleQuestions.length > 0 },
       { id: 'mistakes', label: 'Watch out!', emoji: '⚠️', show: g.commonMistakes.length > 0 },
+      { id: 'later', label: 'Later classes', emoji: '🚀', show: !!g.laterClasses },
       { id: 'parents', label: 'For parents', emoji: '👪', show: true },
     ];
     return all.filter((s) => s.show);

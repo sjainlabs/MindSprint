@@ -27,8 +27,21 @@ export interface StudyGuide {
   sampleQuestions: Array<{ question: string; answer: string; hint: string }>;
   commonMistakes: string[];
   practiceTogether: string[];
+  /** Harder methods children meet in later classes, shown in a closed section after the guide */
+  laterClasses?: StudyGuideLater;
   /** "Practise with Math Brain" links (tables, squares, abacus…). */
   mathBrain?: MathBrainLink[];
+}
+
+export interface StudyGuideLater {
+  title: string;
+  summary: string;
+  keyIdeas?: string[];
+  tricks?: Array<{ name: string; how: string; example: string }>;
+  workedExamples?: Array<{ question: string; steps: string[]; answer: string }>;
+  sampleQuestions?: Array<{ question: string; answer: string; hint: string }>;
+  commonMistakes?: string[];
+  practiceTogether?: string[];
 }
 
 export interface TopicStudyGuideResponse {

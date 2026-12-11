@@ -16,8 +16,6 @@ import { TopicTestPageComponent } from './tests/topic-test-page.component';
 import { TestsHubPageComponent } from './tests/tests-hub-page.component';
 import { CustomTestBuilderPageComponent } from './tests/custom-test-builder-page.component';
 import { CustomTestTakePageComponent } from './tests/custom-test-take-page.component';
-import { StudyGuidePageComponent } from './study-guides/study-guide-page.component';
-import { StudyGuideIndexPageComponent } from './study-guides/study-guide-index-page.component';
 import { parentAuthGuard } from './guards/parent-auth.guard';
 import { teacherAuthGuard } from './guards/teacher-auth.guard';
 import { adminAuthGuard } from './guards/admin-auth.guard';
@@ -149,8 +147,8 @@ export const routes: Routes = [
     ],
   },
   // Study guides are for children and parents reading together, so no student login is required.
-  { path: 'study-guides', component: StudyGuideIndexPageComponent },
-  { path: 'study-guides/topic/:topicId', component: StudyGuidePageComponent },
+  { path: 'study-guides', loadComponent: () => import('./study-guides/study-guide-index-page.component').then((m) => m.StudyGuideIndexPageComponent) },
+  { path: 'study-guides/topic/:topicId', loadComponent: () => import('./study-guides/study-guide-page.component').then((m) => m.StudyGuidePageComponent) },
   { path: 'progression/overview', canActivate: [studentAuthGuard], component: TopicProgressPageComponent },
 
 

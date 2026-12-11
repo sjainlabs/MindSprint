@@ -446,3 +446,17 @@
     align-items: start;
   }
 }
+
+/* Later classes: harder methods, in a closed section */
+.later-card details > summary { cursor: pointer; list-style: none; }
+.later-card > details > summary::-webkit-details-marker { display: none; }
+.later-card > details > summary h2 { display: inline; }
+.later-card > details > summary::after { content: ' ▸'; color: #64748b; }
+.later-card > details[open] > summary::after { content: ' ▾'; }
+.later-card h3 { margin: 16px 0 6px; font-size: 1rem; }
+.later-summary { color: #475569; }
+.later-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
+.later-item p { margin: 4px 0; }
+.later-example { color: #475569; font-size: 0.92rem; }
+.later-answer { display: inline-block; margin-left: 8px; color: #475569; font-size: 0.92rem; }
+.later-hint { color: #64748b; }

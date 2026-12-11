@@ -297,6 +297,59 @@
       </section>
     }
 
+    <!-- 7b. Later classes: harder methods, closed so a younger child reads only their class's part -->
+    @if (g.laterClasses; as later) {
+      <section class="card later-card" id="guide-later" data-section="later" aria-labelledby="h-later">
+        <details>
+          <summary><h2 id="h-later" tabindex="-1">🚀 {{ later.title }}</h2></summary>
+          <p class="later-summary"><app-math-text [text]="later.summary"></app-math-text></p>
+          @if (later.keyIdeas?.length) {
+            <h3>Key ideas</h3>
+            <ul>@for (idea of later.keyIdeas; track $index) { <li><app-math-text [text]="idea"></app-math-text></li> }</ul>
+          }
+          @if (later.tricks?.length) {
+            <h3>Methods</h3>
+            @for (t of later.tricks; track $index) {
+              <div class="later-item">
+                <strong>{{ t.name }}</strong>
+                <p><app-math-text [text]="t.how"></app-math-text></p>
+                <p class="later-example"><app-math-text [text]="t.example"></app-math-text></p>
+              </div>
+            }
+          }
+          @if (later.workedExamples?.length) {
+            <h3>Worked examples</h3>
+            @for (ex of later.workedExamples; track $index) {
+              <details class="later-item">
+                <summary><app-math-text [text]="ex.question"></app-math-text></summary>
+                <ol>@for (step of ex.steps; track $index) { <li><app-math-text [text]="step"></app-math-text></li> }</ol>
+                <p><strong>Answer:</strong> <app-math-text [text]="ex.answer"></app-math-text></p>
+              </details>
+            }
+          }
+          @if (later.sampleQuestions?.length) {
+            <h3>Try these</h3>
+            <ul>
+              @for (q of later.sampleQuestions; track $index) {
+                <li>
+                  <app-math-text [text]="q.question"></app-math-text>
+                  <details class="later-answer"><summary>Show answer</summary><app-math-text [text]="q.answer"></app-math-text> · <span class="later-hint"><app-math-text [text]="q.hint"></app-math-text></span></details>
+                </li>
+              }
+            </ul>
+          }
+          @if (later.commonMistakes?.length) {
+            <h3>Watch out</h3>
+            <ul>@for (m of later.commonMistakes; track $index) { <li><app-math-text [text]="m"></app-math-text></li> }</ul>
+          }
+          @if (later.practiceTogether?.length) {
+            <h3>Practise together</h3>
+            <ul>@for (a of later.practiceTogether; track $index) { <li><app-math-text [text]="a"></app-math-text></li> }</ul>
+          }
+        </details>
+      </section>
+    }
+
     <!-- 8. For parents -->
     <section class="card parents-card" id="guide-parents" data-section="parents" aria-labelledby="h-parents">
       <h2 id="h-parents" tabindex="-1" class="parents-heading">
