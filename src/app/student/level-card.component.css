@@ -105,3 +105,18 @@ button.rung { width: 100%; border: 0; font: inherit; text-align: left; cursor: p
   .rung { grid-template-columns: 4.6rem 1fr auto; gap: 4px 8px; padding: 10px; }
   .rung-pct { white-space: nowrap; font-size: 0.8rem; }
 }
+
+/* Bands: easiest first, the working band outlined */
+.band-line { margin: 4px 0 8px; color: #1e293b; }
+.bands { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.band { display: grid; gap: 4px; padding: 8px 10px; border-radius: 12px; background: #f8fafc; }
+.band.here { background: #f5f3ff; outline: 2px solid #c4b5fd; }
+.band-name { font-weight: 900; color: #1e293b; }
+.band.secure .band-name span { color: #15803d; }
+.band-meter { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.band-meter span { display: block; height: 100%; background: #86efac; border-radius: 999px; }
+.band.secure .band-meter span { background: #15803d; }
+.band-pct { font-weight: 700; font-size: 0.82rem; color: #475569; }
+.band-classes { font-size: 0.72rem; color: #64748b; }
+.band-weak { margin: 8px 0 0; font-size: 0.9rem; color: #7c2d12; }
+.band-note { margin: 6px 0 0; font-size: 0.78rem; color: #64748b; }

@@ -2,7 +2,16 @@
   <section class="card">
     <h1>🗺️ Daily challenge report</h1>
     <p class="muted">How far the Daily Challenge has got, grade by grade. Each grade unlocks as topics below it are mastered.</p>
-    <p class="hint">This follows Daily Challenge answers only, so it can show a different grade from the learning plan, which is built from all practice and the grade set for your child.</p>
+    <p class="hint">Built from Daily Challenge answers and the placement check. <strong>✓ Placed</strong> means the placement check showed your child knew the topic; the Daily Challenge confirms it with a short spot-check later, sooner if a practice sheet or test on it goes badly.</p>
+    <details class="how-to">
+      <summary>How to use this report</summary>
+      <ul>
+        <li><strong>This report shows how far through the syllabus</strong> your child has got: which topics are checked, which need work, and which class comes next.</li>
+        <li><strong>The learning plan shows how well they know each topic</strong>, from practice sheets, tests and the Daily Challenge together. Use it to choose what to practise.</li>
+        <li><strong>A good routine:</strong> the Daily Challenge for 10–15 minutes each day, then 20–30 minutes on what the learning plan suggests. You don't need to work through the Practice tab class by class; the Daily Challenge already goes through every topic in order.</li>
+        <li><strong>A review test every 3 weeks</strong> checks that it stuck.</li>
+      </ul>
+    </details>
   </section>
 
   @if (loading()) {
@@ -55,7 +64,7 @@
               @if (g.topics.length) {
                 <ul class="tiles">
                   @for (t of g.topics; track t.topicId) {
-                    <li class="tile" [attr.data-status]="t.status">
+                    <li class="tile" [attr.data-status]="t.status" [class.placed]="t.placed">
                       <span class="tile-name">{{ t.topicName }}</span>
                       <span class="tile-status">{{ tileStatus(t) }}</span>
                       @if (topicDetail(t)) {
@@ -66,11 +75,12 @@
                 </ul>
               }
             } @else {
-              <div class="bar" role="img" [attr.aria-label]="doneCount(g) + ' of ' + g.totalTopics + ' topics mastered'">
+              <div class="bar" role="img" [attr.aria-label]="doneCount(g) + ' of ' + g.totalTopics + ' topics mastered or placed'">
                 <span [style.width.%]="donePercent(g)"></span>
               </div>
               <p class="hint counts">
-                {{ doneCount(g) }} / {{ g.totalTopics }} mastered
+                {{ confirmedCount(g) }} / {{ g.totalTopics }} mastered
+                @if (g.placed) { · {{ g.placed }} placed }
                 @if (g.needsWork) { · {{ g.needsWork }} need work }
                 @if (g.learning) { · {{ g.learning }} learning }
                 @if (g.notStarted) { · {{ g.notStarted }} not started }
@@ -79,7 +89,7 @@
               @if (open()[g.grade]) {
                 <ul class="tiles">
                   @for (t of g.topics; track t.topicId) {
-                    <li class="tile" [attr.data-status]="t.status" [class.current]="isCurrent(t)">
+                    <li class="tile" [attr.data-status]="t.status" [class.placed]="t.placed" [class.current]="isCurrent(t)">
                       <span class="tile-name">{{ t.topicName }}</span>
                       <span class="tile-status">{{ tileStatus(t) }}</span>
                       @if (topicDetail(t)) {

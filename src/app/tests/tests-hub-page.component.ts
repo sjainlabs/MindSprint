@@ -10,7 +10,7 @@ import { GradePickerComponent } from '../components/grade-picker/grade-picker.co
 import { ParentTestService, ParentTestSummary, authorLabel } from '../services/parent-test.service';
 
 type HistoryKind = 'adhoc-test' | 'topic-test';
-type HistoryFilter = 'all' | HistoryKind;
+type HistoryFilter = 'all' | 'review' | HistoryKind;
 
 interface TestHistoryEntry {
   id: string;
@@ -20,6 +20,8 @@ interface TestHistoryEntry {
   /** Tests a parent or teacher wrote have a title instead of topics. */
   title: string | null;
   fromParent: boolean;
+  /** The scheduled review test's number, or null for any other test */
+  reviewCycle: number | null;
   /** The teacher's name, for a test a teacher wrote */
   fromTeacher: string | null;
   score: number | null;
@@ -86,12 +88,16 @@ export class TestsHubPageComponent implements OnInit {
 
   readonly filteredHistory = computed(() => {
     const f = this.filter();
-    return f === 'all' ? this.history() : this.history().filter((h) => h.kind === f);
+    if (f === 'all') return this.history();
+    if (f === 'review') return this.history().filter((h) => h.reviewCycle !== null);
+    // "Custom" is the tests the child built, not the scheduled review tests built the same way
+    return this.history().filter((h) => h.kind === f && (f !== 'adhoc-test' || h.reviewCycle === null));
   });
 
   readonly counts = computed(() => ({
     all: this.history().length,
-    adhoc: this.history().filter((h) => h.kind === 'adhoc-test').length,
+    review: this.history().filter((h) => h.reviewCycle !== null).length,
+    adhoc: this.history().filter((h) => h.kind === 'adhoc-test' && h.reviewCycle === null).length,
     topic: this.history().filter((h) => h.kind === 'topic-test').length,
   }));
 
@@ -170,6 +176,7 @@ export class TestsHubPageComponent implements OnInit {
           topics: Array.isArray(w.topics) ? w.topics : w.topicName ? [w.topicName] : [],
           title: w.title ?? null,
           fromParent: w.fromParent === true,
+          reviewCycle: typeof w.reviewCycle === 'number' ? w.reviewCycle : null,
           fromTeacher: typeof w.fromTeacher === 'string' ? w.fromTeacher : null,
           score: w.score ?? null,
           total: w.total ?? null,

@@ -57,3 +57,8 @@
 
 /* The global reset makes headings normal weight. */
 .progress-map h1, .progress-map h2 { font-weight: 800; }
+
+.tile.placed { border-style: dashed; opacity: 0.9; }
+.how-to { margin-top: 6px; }
+.how-to summary { cursor: pointer; font-weight: 600; }
+.how-to ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }

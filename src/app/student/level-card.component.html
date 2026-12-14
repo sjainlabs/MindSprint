@@ -58,6 +58,37 @@
         <li><span class="swatch" [class]="s.cls"></span>{{ s.label }}</li>
       }
     </ul>
+
+    @if (bands().length) {
+      <h3>Bands</h3>
+      <p class="band-line">
+        @if (l.secureThroughBand) { Secure through <strong>Band {{ l.secureThroughBand }}</strong>. } @else { No band is secure yet. }
+        @if (workingBandSummary(); as w) {
+          Working in <strong>Band {{ w.band }}</strong>: {{ w.mastered + w.strong }} of {{ w.totalTopics }} strong ({{ bandClasses(w) }}).
+        }
+      </p>
+      <ol class="bands" aria-label="Bands, easiest first">
+        @for (b of bandWindow(); track b.band) {
+          <li class="band" [class.secure]="b.secure" [class.here]="b.band === l.workingBand" [attr.aria-label]="bandLabel(b)" [title]="bandLabel(b)">
+            <span class="band-name">{{ b.band }}@if (b.secure) { <span aria-hidden="true"> ✓</span> }</span>
+            <span class="band-meter" aria-hidden="true"><span [style.width.%]="b.securePercent"></span></span>
+            <span class="band-pct">{{ b.securePercent }}%</span>
+            <span class="band-classes">{{ bandClasses(b) }}</span>
+          </li>
+        }
+      </ol>
+      @if (bands().length > bandWindow().length || showAllBands()) {
+        <button type="button" class="chip" (click)="showAllBands.set(!showAllBands())">{{ showAllBands() ? 'Show nearby bands' : 'Show all ' + bands().length + ' bands' }}</button>
+      }
+      @if (workingBandSummary()?.weakTopics?.length) {
+        <p class="band-weak">Weakest in Band {{ l.workingBand }}:
+          @for (t of workingBandSummary()!.weakTopics; track t.topicId; let last = $last) {
+            {{ t.topicName }}@if (t.score !== null) { ({{ t.score }}%)}{{ last ? '' : ', ' }}
+          }
+        </p>
+      }
+      <p class="band-note">A band groups topics by difficulty, and one band spans several classes. Secure means 80% of its topics are strong or mastered; topics from classes below the working grade count as known until practice shows otherwise.</p>
+    }
   }
 
   @if (l.gaps.length) {

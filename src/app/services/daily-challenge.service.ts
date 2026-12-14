@@ -103,6 +103,8 @@ export interface ProgressTopic {
   topicId: string;
   topicName: string;
   status: DailyTopicStatus;
+  /** Marked known by the placement check, not yet confirmed by Daily Challenge answers */
+  placed?: boolean;
   needsWorkReason: NeedsWorkReason | null;
   attempts: number;
   recentAccuracy: number | null;
@@ -118,7 +120,10 @@ export interface ProgressGrade {
   state: GradeState;
   totalTopics: number;
   excelled: number;
+  /** Mastered or excelled, placed ones included */
   mastered: number;
+  /** Of the mastered, how many only the placement check has marked */
+  placed?: number;
   needsWork: number;
   learning: number;
   notStarted: number;

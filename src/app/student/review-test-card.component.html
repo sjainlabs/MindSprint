@@ -19,7 +19,7 @@
         <li>
           <span class="dot" [class]="t.status" aria-hidden="true"></span>
           <span class="name">{{ t.topicName }}</span>
-          <span class="muted small">{{ statusLabels[t.status] }}@if (t.score !== null) { · {{ t.score }}% }</span>
+          <span class="muted small">{{ statusLabels[t.status] }}@if (t.score !== null) { · {{ t.score }}% }@if (t.carriedOver) { · ↩️ again from the last test }</span>
         </li>
       }
     </ul>

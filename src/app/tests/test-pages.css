@@ -182,6 +182,13 @@ h3 {
   letter-spacing: 0.04em;
 }
 
+.tag.review {
+  background: #dcfce7;
+  color: #166534;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .tag.topic-test {
   background: #fde68a;
   color: #78350f;

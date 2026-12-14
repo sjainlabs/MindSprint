@@ -44,10 +44,30 @@ export interface GradeSummary {
   secure: boolean;
 }
 
+/** How the kid stands in one band; a band's topics come from several classes */
+export interface BandSummary {
+  band: string;
+  grades: number[];
+  totalTopics: number;
+  mastered: number;
+  strong: number;
+  learning: number;
+  needsWork: number;
+  notStarted: number;
+  /** Not started but from a class below the working grade: taken as known */
+  assumed: number;
+  securePercent: number;
+  secure: boolean;
+  weakTopics: Array<{ topicId: string; topicName: string; grade: number; score: number | null }>;
+}
+
 export interface LevelEstimate {
   profileGrade: number;
   workingGrade: number;
   workingBand: string | null;
+  /** Every band up to this one is secure; null when none is (older servers leave it out) */
+  secureThroughBand?: string | null;
+  bands?: BandSummary[];
   grades: GradeSummary[];
   gaps: TopicStanding[];
   summary: string;
@@ -142,6 +162,8 @@ export interface ReviewTopic {
   grade: number | null;
   status: PlanStatus;
   score: number | null;
+  /** Below 70% in the last review test, so tested again */
+  carriedOver?: boolean;
 }
 
 export interface ReviewSchedule {

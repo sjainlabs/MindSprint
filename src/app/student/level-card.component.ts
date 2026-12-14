@@ -1,7 +1,7 @@
 import { Component, OnChanges, computed, input, output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { GradeSummary, LevelEstimate, gradeLabel } from '../services/learning-plan.service';
+import { BandSummary, GradeSummary, LevelEstimate, gradeLabel } from '../services/learning-plan.service';
 
 const GAP_CHIPS = 3;
 const SECURE_TARGET = 80;
@@ -48,6 +48,19 @@ export class LevelCardComponent implements OnChanges {
   readonly gaps = computed(() => (this.showAllGaps() ? this.level().gaps : this.level().gaps.slice(0, GAP_CHIPS)));
   readonly hiddenGaps = computed(() => Math.max(0, this.level().gaps.length - GAP_CHIPS));
 
+  readonly showAllBands = signal(false);
+  readonly bands = computed(() => this.level().bands ?? []);
+  /** The bands that matter now: one before the secure run ends, through two past the working band */
+  readonly bandWindow = computed(() => {
+    const bands = this.bands();
+    if (this.showAllBands()) return bands;
+    const index = (band: string | null | undefined) => bands.findIndex((b) => b.band === band);
+    const secure = index(this.level().secureThroughBand);
+    const working = Math.max(index(this.level().workingBand), secure + 1);
+    return bands.slice(Math.max(0, Math.min(secure, working) - 1), Math.min(bands.length, working + 3));
+  });
+  readonly workingBandSummary = computed(() => this.bands().find((b) => b.band === this.level().workingBand) ?? null);
+
   ngOnChanges(): void {
     this.checkLevelUp();
   }
@@ -59,6 +72,19 @@ export class LevelCardComponent implements OnChanges {
   barLabel(g: GradeSummary): string {
     const parts = SEGMENTS.map((s) => `${g[s.key as keyof GradeSummary]} ${s.label}`);
     return `Grade ${gradeLabel(g.grade)}: ${parts.join(', ')}. ${g.securePercent}% strong.`;
+  }
+
+  /** "Classes 3–6", or "Class 2" for one */
+  bandClasses(b: BandSummary): string {
+    const first = gradeLabel(b.grades[0]);
+    const last = gradeLabel(b.grades[b.grades.length - 1]);
+    return b.grades.length === 1 ? (first === 'K' ? 'Kindergarten' : `Class ${first}`) : `Classes ${first}–${last}`;
+  }
+
+  bandLabel(b: BandSummary): string {
+    const strong = b.mastered + b.strong;
+    const assumed = b.assumed ? `, ${b.assumed} from earlier classes taken as known` : '';
+    return `Band ${b.band} (${this.bandClasses(b)}): ${strong} of ${b.totalTopics} topics strong or mastered${assumed}. ${b.securePercent}% secure.`;
   }
 
   topicsQuery(grade?: number): Record<string, string | number> {

@@ -81,8 +81,14 @@ export class DailyProgressPageComponent implements OnInit {
     this.open.update((o) => ({ ...o, [grade]: !o[grade] }));
   }
 
+  /** Mastered or excelled (the server's count already includes excelled) */
   doneCount(g: ProgressGrade): number {
-    return g.mastered + g.excelled;
+    return g.mastered;
+  }
+
+  /** Mastered through Daily Challenge answers, not only the placement check */
+  confirmedCount(g: ProgressGrade): number {
+    return g.mastered - (g.placed ?? 0);
   }
 
   donePercent(g: ProgressGrade): number {
@@ -103,6 +109,11 @@ export class DailyProgressPageComponent implements OnInit {
 
   /** "Needs work: speed" / "Needs work: accuracy", so parents know what to help with. */
   tileStatus(t: ProgressTopic): string {
+    if (t.placed) {
+      if (t.reviewDue) return '✓ Placed · check due now';
+      const due = t.nextReviewAt ? new Date(t.nextReviewAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
+      return `✓ Placed${due ? ` · check on ${due}` : ''}`;
+    }
     const info = STATUS_INFO[t.status];
     const reason = t.status === 'needs-work' && t.needsWorkReason ? `: ${t.needsWorkReason}` : '';
     return `${info.icon} ${info.label}${reason}`;

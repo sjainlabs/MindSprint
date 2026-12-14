@@ -92,6 +92,7 @@
 
     <div class="chip-list" *ngIf="history().length > 0">
       <button class="chip" [class.active]="filter() === 'all'" (click)="filter.set('all')">All ({{ counts().all }})</button>
+      <button class="chip" [class.active]="filter() === 'review'" (click)="filter.set('review')">Review ({{ counts().review }})</button>
       <button class="chip" [class.active]="filter() === 'adhoc-test'" (click)="filter.set('adhoc-test')">Custom ({{ counts().adhoc }})</button>
       <button class="chip" [class.active]="filter() === 'topic-test'" (click)="filter.set('topic-test')">Topic Tests ({{ counts().topic }})</button>
     </div>
@@ -118,7 +119,8 @@
           <button class="history-row" (click)="toggle(h.id)" [attr.aria-expanded]="!!expanded()[h.id]">
             <div class="history-main">
               <div class="history-tags">
-                <span class="tag custom" *ngIf="h.kind === 'adhoc-test' && !h.fromParent && !h.fromTeacher">Custom Test</span>
+                <span class="tag review" *ngIf="h.reviewCycle !== null">📅 Review Test {{ h.reviewCycle }}</span>
+                <span class="tag custom" *ngIf="h.kind === 'adhoc-test' && h.reviewCycle === null && !h.fromParent && !h.fromTeacher">Custom Test</span>
                 <span class="tag from-parent" *ngIf="h.fromParent">✍️ From parent</span>
                 <span class="tag from-parent" *ngIf="h.fromTeacher">👩‍🏫 From {{ h.fromTeacher }}</span>
                 <span class="tag topic-test" *ngIf="h.kind === 'topic-test'">Topic Test</span>
