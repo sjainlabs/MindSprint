@@ -19,6 +19,9 @@ const SESSION_REQUIRED = 'STUDENT_SESSION_REQUIRED';
  * Children logged in before sessions existed have none: the first refused call sends them back to the
  * access-code page to log in once more.
  */
+const authReady = (): Promise<void> =>
+  typeof auth.authStateReady === 'function' ? auth.authStateReady().catch(() => undefined) : Promise.resolve();
+
 export const studentAccessInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(environment.apiUrl) || req.url.startsWith(`${environment.apiUrl}/analyst`)) {
     return next(req);
@@ -27,9 +30,14 @@ export const studentAccessInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
   const session = authService.getStudentSession();
-  const user = auth.currentUser;
 
-  const token$ = from(user && !req.headers.has('Authorization') ? user.getIdToken().catch(() => null) : Promise.resolve(null));
+  // On a fresh page load Firebase restores the parent's sign-in a moment after the first calls go out.
+  // Wait for that first check, or the calls leave with no token and a parent viewing their child in
+  // Kid mode gets sent to the access-code page. Once known, authStateReady resolves at once.
+  const token$ = from(authReady().then(() => {
+    const user = auth.currentUser;
+    return user && !req.headers.has('Authorization') ? user.getIdToken().catch(() => null) : null;
+  }));
   return token$.pipe(
     switchMap((token) => {
       const headers: Record<string, string> = {};

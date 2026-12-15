@@ -7,14 +7,22 @@ import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 import { studentAccessInterceptor } from './student-access.interceptor';
 
-vi.mock('../firebase/firebase.config', () => ({ auth: { currentUser: null } }));
+import { auth } from '../firebase/firebase.config';
+
+// The real Firebase auth, stubbed: no user until a test restores one in authStateReady
+let restoredUser: null | { getIdToken: () => Promise<string> } = null;
 
 describe('studentAccessInterceptor', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   let router: Router;
   let logout: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     logout = vi.fn();
+    restoredUser = null;
+    vi.spyOn(auth, 'currentUser', 'get').mockImplementation(() => restoredUser as never);
+    vi.spyOn(auth, 'authStateReady').mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -47,6 +55,21 @@ describe('studentAccessInterceptor', () => {
   it('leaves a guest analyst on the report', async () => {
     await refuse('/analyst/plan');
     expect(logout).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it("waits for Firebase to restore a parent's sign-in, so their token goes with the first calls", async () => {
+    // Page load: no user yet; Firebase restores the parent a moment later
+    vi.spyOn(auth, 'authStateReady').mockImplementation(() => new Promise((resolve) => setTimeout(() => {
+      restoredUser = { getIdToken: () => Promise.resolve('parent-token') };
+      resolve();
+    }, 5)));
+    const request = firstValueFrom(TestBed.inject(HttpClient).get(`${environment.apiUrl}/rewards/s1`));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const sent = TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/rewards/s1`);
+    expect(sent.request.headers.get('Authorization')).toBe('Bearer parent-token');
+    sent.flush({});
+    await request;
     expect(router.navigate).not.toHaveBeenCalled();
   });
 });
