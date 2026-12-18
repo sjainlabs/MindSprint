@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import type { MathBrainLink } from './math-brain.service';
 import { AuthService } from './auth.service';
 import { PracticeTopicCatalogService } from './practice-topic-catalog.service';
+import type { QuestionVisual } from '../shared/components/question-visual.component';
 
 /* ---------------- Types (mirror /api/study-guides) ---------------- */
 
@@ -22,9 +23,9 @@ export interface StudyGuide {
   forParents: string;
   keyIdeas: string[];
   tricks: Array<{ name: string; how: string; example: string }>;
-  workedExamples: Array<{ question: string; steps: string[]; answer: string }>;
+  workedExamples: Array<{ question: string; steps: string[]; answer: string; visual?: QuestionVisual | QuestionVisual[] }>;
   // expr / verify also come back but are for backend tests only.
-  sampleQuestions: Array<{ question: string; answer: string; hint: string }>;
+  sampleQuestions: Array<{ question: string; answer: string; hint: string; visual?: QuestionVisual | QuestionVisual[] }>;
   commonMistakes: string[];
   practiceTogether: string[];
   /** Harder methods children meet in later classes, shown in a closed section after the guide */
@@ -38,8 +39,8 @@ export interface StudyGuideLater {
   summary: string;
   keyIdeas?: string[];
   tricks?: Array<{ name: string; how: string; example: string }>;
-  workedExamples?: Array<{ question: string; steps: string[]; answer: string }>;
-  sampleQuestions?: Array<{ question: string; answer: string; hint: string }>;
+  workedExamples?: Array<{ question: string; steps: string[]; answer: string; visual?: QuestionVisual | QuestionVisual[] }>;
+  sampleQuestions?: Array<{ question: string; answer: string; hint: string; visual?: QuestionVisual | QuestionVisual[] }>;
   commonMistakes?: string[];
   practiceTogether?: string[];
 }

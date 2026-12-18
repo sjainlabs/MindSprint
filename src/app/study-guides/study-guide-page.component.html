@@ -143,6 +143,7 @@
             <article class="card example" [attr.aria-labelledby]="'ex-q-' + i">
               <p class="example-num">Example {{ i + 1 }}</p>
               <h3 class="example-q" [id]="'ex-q-' + i"><app-math-text [text]="ex.question"></app-math-text></h3>
+              @if (ex.visual) { <app-question-visual [visual]="ex.visual" /> }
 
               <ol class="steps" [id]="'ex-steps-' + i" aria-live="polite">
                 @for (step of ex.steps.slice(0, visibleSteps(i, ex.steps.length)); track $index; let s = $index) {
@@ -204,6 +205,7 @@
 
         <p class="try-count">Question {{ tryIndex() + 1 }} of {{ questions().length }}</p>
         <p class="try-question" id="try-q"><app-math-text [text]="q.question"></app-math-text></p>
+        @if (q.visual) { <app-question-visual [visual]="q.visual" /> }
 
         <label class="sr-only" for="try-input">Your answer</label>
         <input
@@ -322,6 +324,7 @@
             @for (ex of later.workedExamples; track $index) {
               <details class="later-item">
                 <summary><app-math-text [text]="ex.question"></app-math-text></summary>
+                @if (ex.visual) { <app-question-visual [visual]="ex.visual" /> }
                 <ol>@for (step of ex.steps; track $index) { <li><app-math-text [text]="step"></app-math-text></li> }</ol>
                 <p><strong>Answer:</strong> <app-math-text [text]="ex.answer"></app-math-text></p>
               </details>

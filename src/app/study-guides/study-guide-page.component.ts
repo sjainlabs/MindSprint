@@ -23,6 +23,7 @@ import { TopicTestService, lockMessage } from '../services/topic-test.service';
 import { MathBrainTarget, mathBrainTarget } from '../services/math-brain.service';
 import { checkAnswer, canAutoCheck } from '../shared/utils/answer-check';
 import { MathTextComponent } from '../components/math-text/math-text.component';
+import { QuestionVisualComponent } from '../shared/components/question-visual.component';
 import { ReadAloudComponent, ReadAloudService } from '../components/read-aloud/read-aloud.component';
 
 export interface GuideSection {
@@ -36,7 +37,7 @@ type TryOutcome = 'correct' | 'got-it' | 'not-yet';
 @Component({
   selector: 'app-study-guide-page',
   standalone: true,
-  imports: [CommonModule, MathTextComponent, ReadAloudComponent],
+  imports: [CommonModule, MathTextComponent, ReadAloudComponent, QuestionVisualComponent],
   templateUrl: './study-guide-page.component.html',
   styleUrls: ['./study-guide-page.component.css', './study-guide-sections.css'],
 })

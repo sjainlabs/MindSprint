@@ -10,9 +10,19 @@ export type QuestionVisual =
   | { kind: 'straightLine'; degrees: number; labels: [string, string]; alt: string }
   | { kind: 'rectangle'; length: string; width: string; alt: string }
   | { kind: 'pictograph'; title: string; icon: string; per: number; rows: Array<{ label: string; count: number }>; alt: string }
-  | { kind: 'money'; items: Array<{ value: number; count: number }>; unit: 'main' | 'cents'; currency?: 'india' | 'us'; alt: string };
+  | { kind: 'money'; items: Array<{ value: number; count: number }>; unit: 'main' | 'cents'; currency?: 'india' | 'us'; alt: string }
+  /** A flat shape; `sides` labels each side clockwise from the top side (or the top corner); `corners` dots them */
+  | { kind: 'shape'; name: ShapeName; corners?: boolean; sides?: string[]; caption?: string; alt: string }
+  /** A solid with its hidden edges dashed */
+  | { kind: 'solid'; name: 'cube' | 'cuboid' | 'cylinder' | 'cone' | 'sphere'; caption?: string; alt: string }
+  /** rows × columns unit squares, for area by counting */
+  | { kind: 'grid'; rows: number; columns: number; caption?: string; alt: string };
 
-const KINDS = new Set(['clock', 'barGraph', 'numberLine', 'angle', 'triangle', 'straightLine', 'rectangle', 'pictograph', 'money']);
+export type ShapeName = 'triangle' | 'right-triangle' | 'square' | 'rectangle' | 'rhombus' | 'pentagon' | 'hexagon' | 'octagon' | 'circle' | 'semicircle';
+
+const KINDS = new Set(['clock', 'barGraph', 'numberLine', 'angle', 'triangle', 'straightLine', 'rectangle', 'pictograph', 'money', 'shape', 'solid', 'grid']);
+const REGULAR: Partial<Record<ShapeName, number>> = { triangle: 3, square: 4, pentagon: 5, hexagon: 6, octagon: 8 };
+type Point = { x: number; y: number };
 
 /** The visuals on a question, from its metadata (one or several), or [] */
 export const visualsOf = (value: unknown): QuestionVisual[] => {
@@ -121,6 +131,69 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
                 <text x="262" y="82" class="side-label start">{{ v.width }}</text>
               </svg>
             }
+            @case ('shape') {
+              <svg viewBox="-34 -24 308 248" role="img" [attr.aria-label]="v.alt" class="shape">
+                @if (v.name === 'circle') {
+                  <circle cx="120" cy="100" r="85" class="tri" />
+                } @else if (v.name === 'semicircle') {
+                  <path d="M 30 150 A 90 90 0 0 1 210 150 Z" class="tri" />
+                } @else {
+                  <polygon [attr.points]="pointsAttr(shapePoints(v.name))" class="tri" />
+                  @if (v.name === 'right-triangle') {
+                    <path d="M 40 152 L 58 152 L 58 170" class="right-mark" />
+                  }
+                }
+                @if (v.corners) {
+                  @for (p of cornerPoints(v.name); track $index) { <circle [attr.cx]="p.x" [attr.cy]="p.y" r="6" class="corner" /> }
+                }
+                @for (l of sideLabels(v); track $index) { <text [attr.x]="l.x" [attr.y]="l.y" class="side-label">{{ l.text }}</text> }
+              </svg>
+              @if (v.caption) { <figcaption>{{ v.caption }}</figcaption> }
+            }
+            @case ('solid') {
+              <svg viewBox="0 0 240 200" role="img" [attr.aria-label]="v.alt" class="shape">
+                @switch (v.name) {
+                  @case ('cube') {
+                    <polygon points="40,70 90,20 200,20 150,70" class="face top" />
+                    <polygon points="150,70 200,20 200,130 150,180" class="face side" />
+                    <rect x="40" y="70" width="110" height="110" class="face" />
+                    <path d="M 90 20 L 90 130 L 200 130 M 90 130 L 40 180" class="back-edge" />
+                  }
+                  @case ('cuboid') {
+                    <polygon points="20,85 65,45 215,45 170,85" class="face top" />
+                    <polygon points="170,85 215,45 215,135 170,175" class="face side" />
+                    <rect x="20" y="85" width="150" height="90" class="face" />
+                    <path d="M 65 45 L 65 135 L 215 135 M 65 135 L 20 175" class="back-edge" />
+                  }
+                  @case ('cylinder') {
+                    <path d="M 50 45 L 50 160 A 70 18 0 0 0 190 160 L 190 45" class="face" />
+                    <path d="M 50 160 A 70 18 0 0 1 190 160" class="back-edge" />
+                    <ellipse cx="120" cy="45" rx="70" ry="18" class="face top" />
+                  }
+                  @case ('cone') {
+                    <path d="M 120 20 L 45 165 A 75 20 0 0 0 195 165 Z" class="face" />
+                    <path d="M 45 165 A 75 20 0 0 1 195 165" class="back-edge" />
+                  }
+                  @case ('sphere') {
+                    <circle cx="120" cy="100" r="80" class="face" />
+                    <path d="M 40 100 A 80 22 0 0 0 200 100" class="edge" />
+                    <path d="M 40 100 A 80 22 0 0 1 200 100" class="back-edge" />
+                  }
+                }
+              </svg>
+              @if (v.caption) { <figcaption>{{ v.caption }}</figcaption> }
+            }
+            @case ('grid') {
+              <svg [attr.viewBox]="'0 0 ' + (v.columns * cell(v) + 8) + ' ' + (v.rows * cell(v) + 8)" role="img" [attr.aria-label]="v.alt" class="shape grid">
+                @for (r of range(v.rows); track r) {
+                  @for (c of range(v.columns); track c) {
+                    <rect [attr.x]="4 + c * cell(v)" [attr.y]="4 + r * cell(v)" [attr.width]="cell(v)" [attr.height]="cell(v)" class="cell" [class.alt-cell]="(r + c) % 2 === 1" />
+                  }
+                }
+                <rect x="4" y="4" [attr.width]="v.columns * cell(v)" [attr.height]="v.rows * cell(v)" class="grid-edge" />
+              </svg>
+              @if (v.caption) { <figcaption>{{ v.caption }}</figcaption> }
+            }
             @case ('pictograph') {
               <figcaption>{{ v.title }}</figcaption>
               <div class="picto" role="img" [attr.aria-label]="v.alt">
@@ -179,6 +252,16 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
       .tri, .rect { fill: #eef2ff; stroke: #1e1b4b; stroke-width: 3; stroke-linejoin: round; }
       .angle-label, .side-label { font: 800 15px Arial, sans-serif; fill: #1e1b4b; text-anchor: middle; dominant-baseline: central; }
       .side-label.start { text-anchor: start; }
+      .corner { fill: #e11d48; }
+      .face { fill: #eef2ff; stroke: #1e1b4b; stroke-width: 3; stroke-linejoin: round; }
+      .face.top { fill: #e0e7ff; }
+      .face.side { fill: #c7d2fe; }
+      .edge { fill: none; stroke: #1e1b4b; stroke-width: 2.5; }
+      .back-edge { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 5; }
+      .grid { max-width: 280px; }
+      .cell { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.5; }
+      .cell.alt-cell { fill: #e0e7ff; }
+      .grid-edge { fill: none; stroke: #1e1b4b; stroke-width: 3; }
       .picto { width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; display: grid; gap: 4px; background: #fff; }
       .picto-row { display: grid; grid-template-columns: minmax(72px, auto) 1fr; gap: 10px; align-items: center; padding: 3px 0; border-bottom: 1px solid #f1f5f9; }
       .picto-label { font-weight: 700; color: #1e1b4b; font-size: 0.9rem; }
@@ -225,6 +308,39 @@ export class QuestionVisualComponent {
     return `M ${x1} ${y1} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 0 ${x2} ${y2}`;
   };
   repeat = (icon: string, count: number) => Array(count).fill(icon).join(' ');
+  range = (count: number) => Array.from({ length: Math.max(0, Math.min(20, count)) }, (_unused, i) => i);
+  /** Unit squares as big as fit, at most 40 px */
+  cell = (v: Extract<QuestionVisual, { kind: 'grid' }>) => Math.min(40, 272 / Math.max(1, v.columns), 200 / Math.max(1, v.rows));
+
+  /**
+   * A flat shape's corners, clockwise from the top side's left end (or from the top corner), so
+   * `sides[0]` is the top side and the rest follow clockwise. Centred on (120, 100).
+   */
+  shapePoints = (name: ShapeName): Point[] => {
+    if (name === 'rectangle') return [{ x: 10, y: 45 }, { x: 230, y: 45 }, { x: 230, y: 155 }, { x: 10, y: 155 }];
+    if (name === 'rhombus') return [{ x: 40, y: 48 }, { x: 160, y: 48 }, { x: 220, y: 152 }, { x: 100, y: 152 }];
+    if (name === 'right-triangle') return [{ x: 40, y: 20 }, { x: 210, y: 170 }, { x: 40, y: 170 }];
+    const n = REGULAR[name] ?? 4;
+    const start = -90 - (n % 2 === 0 ? 180 / n : 0);
+    return Array.from({ length: n }, (_unused, k) => ({ x: 120 + 88 * this.cos(start + (360 * k) / n), y: 100 + 88 * this.sin(start + (360 * k) / n) }));
+  };
+  cornerPoints = (name: ShapeName): Point[] =>
+    name === 'circle' ? [] : name === 'semicircle' ? [{ x: 30, y: 150 }, { x: 210, y: 150 }] : this.shapePoints(name);
+  pointsAttr = (points: Point[]) => points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  /** Each label just outside the middle of its side */
+  sideLabels = (v: Extract<QuestionVisual, { kind: 'shape' }>) => {
+    if (!v.sides?.length || v.name === 'circle' || v.name === 'semicircle') return [];
+    const points = this.shapePoints(v.name);
+    const centre = { x: points.reduce((t, p) => t + p.x, 0) / points.length, y: points.reduce((t, p) => t + p.y, 0) / points.length };
+    return points.flatMap((p, i) => {
+      const text = v.sides![i];
+      if (!text) return [];
+      const q = points[(i + 1) % points.length];
+      const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+      const away = Math.hypot(mid.x - centre.x, mid.y - centre.y) || 1;
+      return [{ text, x: mid.x + ((mid.x - centre.x) / away) * 24, y: mid.y + ((mid.y - centre.y) / away) * 18 }];
+    });
+  };
 
   /**
    * Each note and coin to draw, as it looks: in India ₹1 and ₹5 are coins and ₹10 up are notes, each its
