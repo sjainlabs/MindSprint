@@ -28,6 +28,13 @@ export const normaliseCurricula = (value: unknown): Curriculum[] => {
 export const fitsCurricula = (topic: { curriculum?: string | null }, curricula: readonly Curriculum[]): boolean =>
   curricula.length === 0 || !topic.curriculum || curricula.includes(topic.curriculum as Curriculum);
 
+/**
+ * The class a child meets a topic in (mirrors the backend's gradeFor): a child who follows only the US
+ * curriculum gets the topic's Common Core grade where it has one; everyone else keeps the CBSE class.
+ */
+export const gradeFor = (topic: { cbseGrade: number; usGrade?: number }, curricula: readonly Curriculum[]): number =>
+  curricula.length === 1 && curricula[0] === 'us' && typeof topic.usGrade === 'number' ? topic.usGrade : topic.cbseGrade;
+
 /** A starting choice for a new child, from the browser's time zone; the parent can change it */
 export const guessCurricula = (): Curriculum[] => {
   let zone = '';

@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { fitsCurricula, normaliseCurricula, type Curriculum } from '../shared/curricula';
+import { fitsCurricula, gradeFor, normaliseCurricula, type Curriculum } from '../shared/curricula';
 import {EnhancedTopic, PracticeConfigService} from './practice-config.service';
 import {
   PracticeTopicDefinition,
@@ -30,6 +30,7 @@ export class PracticeTopicCatalogService {
             id: meta.id,
             name: meta.name,
             cbseGrade: meta.cbseGrade,
+            usGrade: meta.usGrade,
             practiceLevel: meta.practiceLevel,
             skills: Array.isArray(meta.skills)
               ? meta.skills.map(s => ({
@@ -81,6 +82,7 @@ export class PracticeTopicCatalogService {
           id: meta.id,
           name: meta.name,
           cbseGrade: meta.cbseGrade,
+          usGrade: meta.usGrade,
           practiceLevel: meta.practiceLevel,
 
           // ⭐ FIXED: skills now match EnhancedTopic
@@ -163,7 +165,10 @@ export class PracticeTopicCatalogService {
   async catalogFor(studentId: string): Promise<EnhancedTopic[]> {
     await this.loadMergedCatalogAsync();
     const curricula = await this.curriculaFor(studentId);
-    return this.getCatalog().filter((topic) => fitsCurricula(topic, curricula));
+    // A US-only child sees each topic in the grade the plan puts it in (its Common Core grade, where set)
+    return this.getCatalog()
+      .filter((topic) => fitsCurricula(topic, curricula))
+      .map((topic) => (gradeFor(topic, curricula) === topic.cbseGrade ? topic : { ...topic, cbseGrade: gradeFor(topic, curricula) }));
   }
 
   /** ⭐ Find topic by modular skill ID */

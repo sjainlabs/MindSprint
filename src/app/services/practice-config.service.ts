@@ -22,6 +22,8 @@ export interface EnhancedTopic {
   id: string;
   name: string;
   cbseGrade: number;
+  /** The US Common Core grade, only where it clearly differs from the CBSE class */
+  usGrade?: number;
 
   practiceLevel: string;
   progress?: number; // optional progress value
