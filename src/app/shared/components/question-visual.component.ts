@@ -11,10 +11,13 @@ export type QuestionVisual =
   | { kind: 'rectangle'; length: string; width: string; alt: string }
   | { kind: 'pictograph'; title: string; icon: string; per: number; rows: Array<{ label: string; count: number }>; alt: string }
   | { kind: 'money'; items: Array<{ value: number; count: number }>; unit: 'main' | 'cents'; currency?: 'india' | 'us'; alt: string }
-  /** A flat shape; `sides` labels each side clockwise from the top side (or the top corner); `corners` dots them */
-  | { kind: 'shape'; name: ShapeName; corners?: boolean; sides?: string[]; caption?: string; alt: string }
+  /**
+   * A flat shape; `sides` labels each side clockwise from the top side (or the top corner); `corners` dots them;
+   * `symmetry` draws its lines of symmetry dashed; a circle can show a labelled `radius` or `diameter`
+   */
+  | { kind: 'shape'; name: ShapeName; corners?: boolean; sides?: string[]; symmetry?: boolean; radius?: string; diameter?: string; caption?: string; alt: string }
   /** A solid with its hidden edges dashed */
-  | { kind: 'solid'; name: 'cube' | 'cuboid' | 'cylinder' | 'cone' | 'sphere'; caption?: string; alt: string }
+  | { kind: 'solid'; name: 'cube' | 'cuboid' | 'cylinder' | 'cone' | 'sphere' | 'triangular-prism' | 'square-pyramid'; caption?: string; alt: string }
   /** rows × columns unit squares, for area by counting */
   | { kind: 'grid'; rows: number; columns: number; caption?: string; alt: string };
 
@@ -143,6 +146,14 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
                     <path d="M 40 152 L 58 152 L 58 170" class="right-mark" />
                   }
                 }
+                @if (v.symmetry) {
+                  @for (l of symmetryLines(v.name); track $index) { <line [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" class="sym-line" /> }
+                }
+                @if (v.name === 'circle' && (v.radius || v.diameter)) {
+                  <line [attr.x1]="v.diameter ? 35 : 120" y1="100" x2="205" y2="100" class="measure-line" />
+                  <circle cx="120" cy="100" r="4.5" class="centre" />
+                  <text [attr.x]="v.diameter ? 120 : 162" y="84" class="side-label">{{ v.diameter ?? v.radius }}</text>
+                }
                 @if (v.corners) {
                   @for (p of cornerPoints(v.name); track $index) { <circle [attr.cx]="p.x" [attr.cy]="p.y" r="6" class="corner" /> }
                 }
@@ -173,6 +184,16 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
                   @case ('cone') {
                     <path d="M 120 20 L 45 165 A 75 20 0 0 0 195 165 Z" class="face" />
                     <path d="M 45 165 A 75 20 0 0 1 195 165" class="back-edge" />
+                  }
+                  @case ('triangular-prism') {
+                    <polygon points="100,70 160,30 220,130 160,170" class="face side" />
+                    <polygon points="40,170 100,70 160,170" class="face" />
+                    <path d="M 40 170 L 100 130 L 160 30 M 100 130 L 220 130" class="back-edge" />
+                  }
+                  @case ('square-pyramid') {
+                    <polygon points="150,160 200,120 120,25" class="face side" />
+                    <polygon points="40,160 150,160 120,25" class="face" />
+                    <path d="M 40 160 L 90 120 L 200 120 M 90 120 L 120 25" class="back-edge" />
                   }
                   @case ('sphere') {
                     <circle cx="120" cy="100" r="80" class="face" />
@@ -253,6 +274,9 @@ export const visualsOf = (value: unknown): QuestionVisual[] => {
       .angle-label, .side-label { font: 800 15px Arial, sans-serif; fill: #1e1b4b; text-anchor: middle; dominant-baseline: central; }
       .side-label.start { text-anchor: start; }
       .corner { fill: #e11d48; }
+      .sym-line { stroke: #e11d48; stroke-width: 2.5; stroke-dasharray: 8 6; }
+      .measure-line { stroke: #4f46e5; stroke-width: 3; }
+      .centre { fill: #1e1b4b; }
       .face { fill: #eef2ff; stroke: #1e1b4b; stroke-width: 3; stroke-linejoin: round; }
       .face.top { fill: #e0e7ff; }
       .face.side { fill: #c7d2fe; }
@@ -327,6 +351,17 @@ export class QuestionVisualComponent {
   cornerPoints = (name: ShapeName): Point[] =>
     name === 'circle' ? [] : name === 'semicircle' ? [{ x: 30, y: 150 }, { x: 210, y: 150 }] : this.shapePoints(name);
   pointsAttr = (points: Point[]) => points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  /** Lines of symmetry across the drawing area: a regular shape has as many as it has sides */
+  symmetryLines = (name: ShapeName): Array<{ x1: number; y1: number; x2: number; y2: number }> => {
+    const across = (x: number, y: number, deg: number, r = 112) => ({ x1: x - r * this.cos(deg), y1: y - r * this.sin(deg), x2: x + r * this.cos(deg), y2: y + r * this.sin(deg) });
+    if (name === 'rectangle') return [across(120, 100, 0, 128), across(120, 100, 90, 72)];
+    if (name === 'rhombus') return [{ x1: 40, y1: 48, x2: 220, y2: 152 }, { x1: 160, y1: 48, x2: 100, y2: 152 }];
+    if (name === 'circle') return [0, 45, 90, 135].map((deg) => across(120, 100, deg, 100));
+    const n = REGULAR[name];
+    if (!n) return [];
+    const start = -90 - (n % 2 === 0 ? 180 / n : 0);
+    return Array.from({ length: n }, (_unused, k) => across(120, 100, start + (180 * k) / n));
+  };
   /** Each label just outside the middle of its side */
   sideLabels = (v: Extract<QuestionVisual, { kind: 'shape' }>) => {
     if (!v.sides?.length || v.name === 'circle' || v.name === 'semicircle') return [];
