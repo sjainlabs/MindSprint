@@ -32,6 +32,8 @@ export interface StudyGuide {
   laterClasses?: StudyGuideLater;
   /** "Practise with Math Brain" links (tables, squares, abacus…). */
   mathBrain?: MathBrainLink[];
+  /** Short videos that explain the same idea */
+  videos?: Array<{ title: string; channel: string; url: string; note: string }>;
 }
 
 export interface StudyGuideLater {

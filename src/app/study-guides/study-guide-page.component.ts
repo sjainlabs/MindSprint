@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { GuideVideosComponent } from './guide-videos.component';
 import {
   Component,
   DestroyRef,
@@ -37,7 +38,7 @@ type TryOutcome = 'correct' | 'got-it' | 'not-yet';
 @Component({
   selector: 'app-study-guide-page',
   standalone: true,
-  imports: [CommonModule, MathTextComponent, ReadAloudComponent, QuestionVisualComponent],
+  imports: [CommonModule, MathTextComponent, ReadAloudComponent, QuestionVisualComponent, GuideVideosComponent],
   templateUrl: './study-guide-page.component.html',
   styleUrls: ['./study-guide-page.component.css', './study-guide-sections.css'],
 })
@@ -84,6 +85,7 @@ export class StudyGuidePageComponent implements OnInit {
     if (!g) return [];
     const all: Array<GuideSection & { show: boolean }> = [
       { id: 'what', label: 'What is it?', emoji: '💡', show: !!g.forKids },
+      { id: 'videos', label: 'Watch a video', emoji: '🎬', show: (g.videos?.length ?? 0) > 0 },
       { id: 'ideas', label: 'Key ideas', emoji: '✅', show: g.keyIdeas.length > 0 },
       { id: 'tricks', label: 'Tricks', emoji: '🪄', show: g.tricks.length > 0 },
       { id: 'examples', label: 'Watch me solve it', emoji: '👀', show: g.workedExamples.length > 0 },

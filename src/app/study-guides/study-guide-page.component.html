@@ -88,6 +88,16 @@
       </section>
     }
 
+    <!-- Videos that explain the same idea -->
+    @if (g.videos?.length) {
+      <section class="card" id="guide-videos" data-section="videos" aria-labelledby="h-videos">
+        <div class="section-head">
+          <h2 id="h-videos" tabindex="-1">🎬 Watch a video</h2>
+        </div>
+        <app-guide-videos [videos]="g.videos!" />
+      </section>
+    }
+
     <!-- 3. Key ideas -->
     @if (g.keyIdeas.length) {
       <section class="card" id="guide-ideas" data-section="ideas" aria-labelledby="h-ideas">
