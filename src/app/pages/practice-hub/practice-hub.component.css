@@ -435,3 +435,20 @@
 .paper-link:hover { background: #e0e7ff; }
 .waiting-count { padding: 2px 8px; border-radius: 999px; background: #4f46e5; color: #fff; font-size: 0.8rem; }
 .paper-link:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
+
+/* A heading over each group of cards: Addition, Fractions… (or a grade, when grades are mixed) */
+.topic-group-title {
+  margin: 18px 0 8px;
+  font-size: 1.05rem;
+  color: #3730a3;
+}
+
+.topic-group-title:first-of-type {
+  margin-top: 6px;
+}
+
+.group-count {
+  font-weight: 500;
+  color: #64748b;
+  font-size: 0.9rem;
+}

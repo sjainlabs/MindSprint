@@ -68,6 +68,21 @@ describe('AppPracticeCardComponent: sheets, accuracy and test tiles', () => {
     expect(toggle).toHaveBeenCalled();
   });
 
+  it('shows an example question under the title', () => {
+    TestBed.configureTestingModule({ imports: [AppPracticeCardComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(AppPracticeCardComponent);
+    fixture.componentInstance.topic = {
+      id: 'addition-3-digit', name: '3-Digit Addition', cbseGrade: 2,
+      example: { prompt: 'What is 366 + 339?', answer: '705' },
+    };
+    fixture.detectChanges();
+    const example = fixture.nativeElement.querySelector('.card-example') as HTMLElement;
+    expect(example.textContent).toContain('e.g.');
+    expect(example.textContent).toContain('What is 366 + 339?');
+    // The answer is not given away
+    expect(example.textContent).not.toContain('705');
+  });
+
   it('has icon buttons with tooltips for the study guide and printing', () => {
     TestBed.configureTestingModule({ imports: [AppPracticeCardComponent], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(AppPracticeCardComponent);

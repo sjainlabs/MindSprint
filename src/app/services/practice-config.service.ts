@@ -35,6 +35,19 @@ export interface EnhancedTopic {
   challenge?: 'olympiad' | 'sat-act' | 'advanced';
   /** Set only on topics one country's syllabus teaches; shared maths has none */
   curriculum?: 'india' | 'us';
+  /** The kind of maths, for grouping a grade's topics: Addition, Fractions… */
+  category?: string | null;
+  /** Place in the teaching order (grade by grade, as the plan teaches); none for topics outside the plan */
+  order?: number | null;
+  /** One example question, shown under the topic's name */
+  example?: TopicExample | null;
+}
+
+/** An example question for a topic; `visual` is the picture a question needs (a clock, a shape) */
+export interface TopicExample {
+  prompt: string;
+  answer: string;
+  visual?: unknown;
 }
 
 export interface EnhancedSyllabusResponse {

@@ -136,25 +136,33 @@
         <span *ngIf="atTopicLimit()"> · You've picked the maximum of {{ maxTopics }}. Remove one to add another.</span>
       </p>
 
-      <ul class="topic-list">
-        <li *ngFor="let t of filteredTopics()">
-          <label class="topic-row" [class.selected]="isSelected(t.id)" [class.disabled]="!isSelected(t.id) && atTopicLimit()">
-            <input
-              type="checkbox"
-              [checked]="isSelected(t.id)"
-              [disabled]="!isSelected(t.id) && atTopicLimit()"
-              (change)="toggle(t)"
-            />
-            <span class="topic-name" [attr.title]="t.description || null">{{ t.name }}</span>
-            <span class="topic-tags">
-              <span class="tag">G{{ gradeLabel(t.cbseGrade) }}</span>
-              <span class="tag">{{ t.practiceLevel }}</span>
-              <span class="tag" *ngIf="t.band">Band {{ t.band }}</span>
-              <span class="tag above-grade" *ngIf="isAboveGrade(t)">Grade {{ t.cbseGrade }} topic</span>
-            </span>
-          </label>
-        </li>
-      </ul>
+      <div class="topic-scroll">
+      <ng-container *ngFor="let g of topicGroups(); trackBy: trackGroup">
+        <h3 class="topic-group">Grade {{ gradeLabel(g.grade) }} · {{ g.category }}</h3>
+        <ul class="topic-list">
+          <li *ngFor="let t of g.topics">
+            <label class="topic-row" [class.selected]="isSelected(t.id)" [class.disabled]="!isSelected(t.id) && atTopicLimit()">
+              <input
+                type="checkbox"
+                [checked]="isSelected(t.id)"
+                [disabled]="!isSelected(t.id) && atTopicLimit()"
+                (change)="toggle(t)"
+              />
+              <span class="topic-text">
+                <span class="topic-name">{{ t.name }}</span>
+                <app-topic-summary [description]="t.description" [example]="t.example" />
+              </span>
+              <span class="topic-tags">
+                <span class="tag">G{{ gradeLabel(t.cbseGrade) }}</span>
+                <span class="tag">{{ t.practiceLevel }}</span>
+                <span class="tag" *ngIf="t.band">Band {{ t.band }}</span>
+                <span class="tag above-grade" *ngIf="isAboveGrade(t)">Grade {{ t.cbseGrade }} topic</span>
+              </span>
+            </label>
+          </li>
+        </ul>
+      </ng-container>
+      </div>
 
       <p class="hint" *ngIf="filteredTopics().length === 0">No topics match. Try another search or filter.</p>
     </section>

@@ -2,6 +2,8 @@ import { Component, OnInit, computed, inject, input, output, signal } from '@ang
 import { EnhancedTopic } from '../services/practice-config.service';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
 import { LearningPlanService, MAX_FOCUS_TOPICS, PlanFocus } from '../services/learning-plan.service';
+import { byTeachingOrder } from '../shared/topics/topic-order';
+import { TopicSummaryComponent } from '../shared/topics/topic-summary.component';
 
 const MAX_RESULTS = 30;
 
@@ -12,6 +14,7 @@ const MAX_RESULTS = 30;
 @Component({
   selector: 'app-focus-editor',
   standalone: true,
+  imports: [TopicSummaryComponent],
   template: `
     <div class="backdrop" (click)="closed.emit()">
       <section class="modal" role="dialog" aria-modal="true" aria-labelledby="focus-title" (click)="$event.stopPropagation()">
@@ -40,15 +43,18 @@ const MAX_RESULTS = 30;
           <p class="muted">No topics yet. Search below to add some.</p>
         }
 
-        <input type="search" class="search" placeholder="Search topics, e.g. multiplication" aria-label="Search topics"
+        <input type="search" class="search" placeholder="Search topics, e.g. fractions or division" aria-label="Search topics"
                [value]="search()" (input)="search.set($any($event.target).value)" />
         @if (search().trim()) {
           <ul class="results">
             @for (t of results(); track t.id) {
               <li>
                 <button type="button" [disabled]="isPicked(t.id) || picked().length >= max" (click)="add(t)">
-                  <span>{{ t.name }}</span>
-                  <span class="grade">G{{ gradeLabel(t.cbseGrade) }}{{ isPicked(t.id) ? ' · added' : '' }}</span>
+                  <span class="result-text">
+                    <span>{{ t.name }}</span>
+                    <app-topic-summary [example]="t.example" />
+                  </span>
+                  <span class="grade">G{{ gradeLabel(t.cbseGrade) }}{{ t.category ? ' · ' + t.category : '' }}{{ isPicked(t.id) ? ' · added' : '' }}</span>
                 </button>
               </li>
             } @empty {
@@ -88,7 +94,9 @@ const MAX_RESULTS = 30;
       .order button { width: 36px; height: 36px; min-height: 36px; padding: 0; background: #fff; }
       .order .remove { color: #b91c1c; }
       .results { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 240px; overflow-y: auto; }
-      .results button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; background: #f8fafc; font-weight: 600; }
+      .results button { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; text-align: left; background: #f8fafc; font-weight: 600; }
+      .result-text { display: grid; gap: 2px; min-width: 0; }
+      .result-text app-topic-summary { font-weight: 400; }
       .results button:hover:not(:disabled) { background: #eef2ff; }
       .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
       .actions button { flex: 1 1 auto; }
@@ -124,8 +132,8 @@ export class FocusEditorComponent implements OnInit {
     const words = this.search().trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     return this.topics()
-      .filter((t) => words.every((w) => `${t.name} ${t.id}`.toLowerCase().includes(w)))
-      .sort((a, b) => a.cbseGrade - b.cbseGrade || a.name.localeCompare(b.name))
+      .filter((t) => words.every((w) => `${t.name} ${t.id} ${t.category ?? ''} ${t.description ?? ''}`.toLowerCase().includes(w)))
+      .sort((a, b) => byTeachingOrder({ grade: a.cbseGrade, order: a.order, name: a.name }, { grade: b.cbseGrade, order: b.order, name: b.name }))
       .slice(0, MAX_RESULTS);
   });
 

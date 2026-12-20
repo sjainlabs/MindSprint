@@ -1,4 +1,6 @@
 import { CommonModule } from '@angular/common';
+import { byTeachingOrder, groupByCategory } from '../shared/topics/topic-order';
+import { TopicSummaryComponent } from '../shared/topics/topic-summary.component';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -24,7 +26,7 @@ const LEVEL_ORDER = ['PreBeginner', 'Beginner', 'Elementary', 'Intermediate', 'A
 @Component({
   selector: 'app-custom-test-builder-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TopicSummaryComponent],
   templateUrl: './custom-test-builder-page.component.html',
   styleUrls: ['./test-pages.css', './custom-test-builder-page.component.css'],
 })
@@ -87,8 +89,19 @@ export class CustomTestBuilderPageComponent implements OnInit {
     return this.topics()
       .filter((t) => grade === null || t.cbseGrade === grade)
       .filter((t) => level === null || t.practiceLevel === level)
-      .filter((t) => !q || t.name.toLowerCase().includes(q) || t.id.toLowerCase().includes(q))
-      .sort((a, b) => a.cbseGrade - b.cbseGrade || a.name.localeCompare(b.name));
+      .filter((t) => !q || `${t.name} ${t.id} ${t.category ?? ''} ${t.description ?? ''}`.toLowerCase().includes(q))
+      .sort((a, b) => byTeachingOrder({ grade: a.cbseGrade, order: a.order, name: a.name }, { grade: b.cbseGrade, order: b.order, name: b.name }));
+  });
+
+  readonly trackGroup = (_index: number, group: { key: string }) => group.key;
+
+  /** The filtered topics by grade and then by kind of maths, each in teaching order */
+  readonly topicGroups = computed(() => {
+    const byGrade = new Map<number, EnhancedTopic[]>();
+    for (const t of this.filteredTopics()) byGrade.set(t.cbseGrade, [...(byGrade.get(t.cbseGrade) ?? []), t]);
+    return [...byGrade.entries()].flatMap(([grade, topics]) =>
+      groupByCategory(topics, (t) => t.category).map((group) => ({ key: `${grade}|${group.category}`, grade, ...group })),
+    );
   });
 
   readonly selectedTopics = computed(() =>

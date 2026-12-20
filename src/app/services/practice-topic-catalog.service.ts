@@ -50,7 +50,10 @@ export class PracticeTopicCatalogService {
             // ⭐ REQUIRED FIELDS from PracticeTopicDefinition
             track: 'math',
             groupKey: meta.groupKey ?? 'default',
-            groupLabel: meta.groupLabel ?? 'General',
+            groupLabel: meta.category ?? meta.groupLabel ?? 'General',
+            category: meta.category ?? null,
+            order: meta.order ?? null,
+            example: meta.example ?? null,
             generatorKey: meta.generatorKey ?? meta.id,
             icon: meta.icon ?? topicLook(meta).icon,
             color: meta.color ?? topicLook(meta).color,
@@ -106,7 +109,10 @@ export class PracticeTopicCatalogService {
           // ⭐ REQUIRED FIELDS from PracticeTopicDefinition
           track: 'math',
           groupKey: meta.groupKey ?? 'default',
-          groupLabel: meta.groupLabel ?? 'General',
+          groupLabel: meta.category ?? meta.groupLabel ?? 'General',
+            category: meta.category ?? null,
+            order: meta.order ?? null,
+            example: meta.example ?? null,
           generatorKey: meta.generatorKey ?? meta.id,
           icon: meta.icon ?? topicLook(meta).icon,
           color: meta.color ?? topicLook(meta).color,

@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { TopicSummaryComponent } from '../../topics/topic-summary.component';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { kindergartenYear } from '../../utils/school-grade';
@@ -7,7 +8,7 @@ import { lockMessage, type TopicTestStatus } from '../../../services/topic-test.
 @Component({
   selector: 'app-practice-card',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TopicSummaryComponent],
   templateUrl: './app-practice-card.component.html',
   styleUrls: ['./app-practice-card.component.css'],
 })

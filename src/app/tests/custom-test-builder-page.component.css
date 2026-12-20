@@ -131,8 +131,27 @@
   padding: 0;
   display: grid;
   gap: 6px;
-  max-height: 520px;
+}
+
+/* One scroll area for every group, so the page doesn't nest scroll boxes */
+.topic-scroll {
+  max-height: 560px;
   overflow-y: auto;
+  display: grid;
+  gap: 6px;
+}
+
+.topic-group {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  color: #3730a3;
+}
+
+.topic-text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
 .topic-row {

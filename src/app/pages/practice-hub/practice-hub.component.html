@@ -139,8 +139,10 @@
         {{ isSearching() ? 'No topics match your search. Try a shorter word.' : (browseBy() === 'band' ? 'No topics in this band.' : (showKgYearFilter() && kgYearFilter() !== 'all' ? 'No ' + kgYearFilter() + ' topics yet.' : 'No topics available for this grade.')) }}
       </p>
 
-      <div class="topic-grid friendly-grid" *ngIf="filteredTopics().length > 0">
-        <div class="topic-wrapper" *ngFor="let topic of filteredTopics()">
+      <ng-container *ngFor="let group of topicGroups(); trackBy: trackGroup">
+      <h4 class="topic-group-title">{{ group.title }} <span class="group-count">· {{ group.topics.length }}</span></h4>
+      <div class="topic-grid friendly-grid">
+        <div class="topic-wrapper" *ngFor="let topic of group.topics">
           <app-practice-card
             [topic]="topic"
             [selected]="isTopicSelected(topic.id)"
@@ -157,6 +159,7 @@
           ></app-practice-card>
         </div>
       </div>
+      </ng-container>
 
 
     </section>

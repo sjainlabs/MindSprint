@@ -30,6 +30,9 @@
     </div>
   </div>
 
+  <!-- What a question in this topic looks like -->
+  <app-topic-summary *ngIf="topic?.example" class="card-example" [example]="topic.example" />
+
   <!-- Not started: one short line instead of three empty tiles -->
   <div
     *ngIf="testStatus && isNew; else statsRow"

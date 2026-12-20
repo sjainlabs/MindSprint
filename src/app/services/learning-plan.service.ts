@@ -1,3 +1,4 @@
+import type { TopicExample } from './practice-config.service';
 import { Injectable, inject } from '@angular/core';
 import type { PlacementSummary } from './placement.service';
 import { HttpClient } from '@angular/common/http';
@@ -18,6 +19,12 @@ export interface TopicStanding {
   band: string;
   practiceLevel: string;
   strand: string;
+  /** The kind of maths, for grouping a grade's topics: Addition, Fractions… */
+  category: string;
+  /** What the topic is about, in one line */
+  description: string;
+  /** One example question, shown under the topic's name */
+  example: TopicExample | null;
   status: PlanStatus;
   /** 0–100, null before any practice. */
   score: number | null;

@@ -1,4 +1,5 @@
 import {Component, inject, OnInit, signal, computed, Input} from '@angular/core';
+import { byTeachingOrder, groupByCategory } from '../../shared/topics/topic-order';
 import { MIXED_PRACTICE_LEVEL, worksheetLevel } from '../../shared/utils/practice-level';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -137,8 +138,27 @@ export class PracticeHubComponent implements OnInit {
       if (grade === 0 && this.kgYears() && year !== 'all') result = result.filter(t => kindergartenYear(t) === year);
     }
 
-    // Optional challenge topics after the grade's core topics
-    return [...result.filter(t => !t.challenge), ...result.filter(t => t.challenge)];
+    // In the order the plan teaches them; optional challenge topics after the grade's core topics
+    const ordered = [...result].sort((a, b) =>
+      byTeachingOrder({ grade: a.cbseGrade, order: a.order, name: a.name }, { grade: b.cbseGrade, order: b.order, name: b.name }));
+    return [...ordered.filter(t => !t.challenge), ...ordered.filter(t => t.challenge)];
+  });
+
+  /**
+   * The cards under clean headings: by kind of maths (Addition, Fractions…) inside a grade, or by
+   * grade when browsing a band or searching across grades, which mixes grades
+   */
+  readonly trackGroup = (_index: number, group: { key: string }) => group.key;
+
+  topicGroups = computed(() => {
+    const topics = this.filteredTopics();
+    if (this.isSearching() || this.browseBy() === 'band') {
+      const byGrade = new Map<number, EnhancedTopic[]>();
+      for (const t of topics) byGrade.set(t.cbseGrade, [...(byGrade.get(t.cbseGrade) ?? []), t]);
+      return [...byGrade.entries()].sort((a, b) => a[0] - b[0])
+        .map(([grade, list]) => ({ key: `grade-${grade}`, title: `Grade ${this.gradeLabel(grade)}`, topics: list }));
+    }
+    return groupByCategory(topics, (t) => t.category).map((group) => ({ key: group.category, title: group.category, topics: group.topics }));
   });
 
 
