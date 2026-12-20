@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { auth } from '../firebase/firebase.config';
 import { AdhocTest } from './adhoc-test.service';
 import { TestApiError, toTestApiError } from './test-api-error';
 
@@ -96,7 +95,7 @@ export class ParentTestService {
   }
 }
 
+/** The sign-in token is added by studentAccessInterceptor, which waits for Firebase and refreshes it after a 401 */
 async function authHeaders(): Promise<Record<string, string>> {
-  const token = await auth.currentUser?.getIdToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return {};
 }

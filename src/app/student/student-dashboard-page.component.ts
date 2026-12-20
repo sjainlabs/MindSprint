@@ -77,7 +77,11 @@ export class StudentDashboardPageComponent implements OnInit {
   readonly studentId = signal('');
   readonly parentMode = signal(false);
   /** A parent who is logged in can switch views; the kid never sees the switch. */
-  readonly parentLoggedIn = this.auth.isParentLoggedIn();
+  /** Read once Firebase has restored any saved sign-in: right after a page refresh it is not known yet */
+  readonly parentLoggedInNow = signal(this.auth.isParentLoggedIn());
+  get parentLoggedIn(): boolean {
+    return this.parentLoggedInNow();
+  }
   /** Starting sheets and tests only makes sense for the child signed in on this device. */
   /** A teacher opened the plan from their page: the grown-up view, without the parent's pace and grade controls */
   readonly teacherView = this.route.snapshot.queryParamMap.get('view') === 'teacher';
@@ -107,8 +111,10 @@ export class StudentDashboardPageComponent implements OnInit {
     const next = p?.nextWorksheet;
     return next ? p.recommendations.find((r) => r.topicId === next.topicId)?.grade ?? null : null;
   });
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     void this.young.load();
+    await this.auth.authReady();
+    this.parentLoggedInNow.set(this.auth.isParentLoggedIn());
     const query = this.route.snapshot.queryParamMap;
     const fromQuery = query.get('studentId');
     this.studentId.set(fromQuery ?? this.auth.getStoredStudentId() ?? '');
@@ -125,11 +131,21 @@ export class StudentDashboardPageComponent implements OnInit {
     // Sheets, tests and the daily challenge all come back here, which reloads the plan; this also
     // catches work finished in another tab.
     document.addEventListener('visibilitychange', this.onVisible);
-    this.destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', this.onVisible));
+    window.addEventListener('online', this.onOnline);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', this.onVisible);
+      window.removeEventListener('online', this.onOnline);
+    });
   }
 
+  // Back on the tab: refresh a loaded plan quietly, and try a failed load again
   private readonly onVisible = () => {
-    if (!document.hidden && this.phase() === 'ready') this.load(true);
+    if (document.hidden) return;
+    if (this.phase() === 'ready') void this.load(true);
+    else if (this.phase() === 'error') void this.load();
+  };
+  private readonly onOnline = () => {
+    if (this.phase() === 'error') void this.load();
   };
 
   async load(quiet = false): Promise<void> {

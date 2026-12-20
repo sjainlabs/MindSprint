@@ -4,7 +4,6 @@ import {
   User,
   onAuthStateChanged as firebaseOnAuthStateChanged,
   signInWithPopup,
-  signInWithRedirect,
   getRedirectResult,
   signOut,
 } from 'firebase/auth';
@@ -26,7 +25,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { auth, db, googleProvider } from '../firebase/firebase.config';
-import {environment} from '../../environments/environment.prod';
+import { environment } from '../../environments/environment';
 import {firstValueFrom} from 'rxjs';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 
@@ -63,6 +62,9 @@ interface StudentCodeLookup {
   sessionToken?: string;
 }
 
+/** A sign-in problem with a message meant for the parent */
+export class SignInMessageError extends Error {}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly studentStorageKey = 'studentId';
@@ -86,37 +88,40 @@ export class AuthService {
   // GOOGLE LOGIN (REDIRECT)
   // -------------------------------------------------------
 
-  async startGoogleRedirectLogin(): Promise<void> {
-    console.log('[Auth] Starting Google redirect login...');
-    // await authPersistenceReady;
-    // this.setParentRedirectPending();
-    await signInWithRedirect(auth, googleProvider);
-  }
-
+  /**
+   * Google sign-in in a popup. There is no redirect fallback: the app is on github.io and signs in
+   * through firebaseapp.com, and Safari and Chrome now block the storage a redirect sign-in needs, so it
+   * came back signed out with no error. A blocked popup asks the parent to allow pop-ups instead.
+   * Returns null when the parent closed the popup themselves.
+   */
   async loginParentWithGoogle(): Promise<User | null> {
-    // await authPersistenceReady;
-
     try {
-      console.log('[Auth] Trying Google popup sign-in...');
       const result = await signInWithPopup(auth, googleProvider);
-      if (!result.user) {
-        return null;
-      }
-
-      // await this.ensureParentProfile(result.user);
+      if (!result.user) return null;
       this.cachedUser = result.user;
-      // this.clearParentRedirectPending();
       return result.user;
     } catch (error) {
-      if (!this.isPopupBlockedError(error)) {
-        throw error;
+      const code = (error as Partial<AuthError> | null)?.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return null;
+      if (this.isPopupBlockedError(error)) {
+        throw new SignInMessageError('Your browser blocked the Google sign-in window. Allow pop-ups for this site, then press Sign in again.');
       }
-
-      console.warn('[Auth] Popup blocked. Falling back to redirect sign-in.');
-      // this.setParentRedirectPending();
-      await signInWithRedirect(auth, googleProvider);
-      return null;
+      if (code === 'auth/network-request-failed') {
+        throw new SignInMessageError('Could not reach Google. Check your connection and try again.');
+      }
+      throw error;
     }
+  }
+
+  /** Waits until Firebase has restored any saved sign-in (on a page load it arrives a moment later) */
+  async authReady(): Promise<void> {
+    if (typeof auth.authStateReady === 'function') await auth.authStateReady().catch(() => undefined);
+  }
+
+  /** Whether a parent or teacher is signed in, once Firebase has restored the saved sign-in */
+  async parentSignedIn(): Promise<boolean> {
+    await this.authReady();
+    return !!auth.currentUser;
   }
 
   async handleRedirectLogin(): Promise<User | null> {
@@ -140,6 +145,8 @@ export class AuthService {
     // } finally {
     //   this.sessionRestorePromise = null;
     // }
+    // Firebase restores a saved sign-in a moment after the page loads
+    await this.authReady();
     // Try redirect result first
     try {
       const result = await getRedirectResult(auth);
@@ -265,13 +272,8 @@ export class AuthService {
       if (error instanceof HttpErrorResponse && error.status === 429) {
         throw new Error('Too many wrong codes. Please wait a few minutes and try again.');
       }
-      console.warn('[Auth] Falling back to local student login lookup:', error);
-      const local = this.getLocalStudents().find((entry) => entry.loginCode === loginCode) ?? null;
-      if (!local) {
-        throw new Error('Could not check the code. Please check your connection and try again.');
-      }
-      this.setStudentId(local.id);
-      return local;
+      // No offline fallback: a login without a session from the server is refused by every later call
+      throw new Error('Could not check the code. Please check your connection and try again.');
     }
 
     if (!response.valid || !response.studentId) {
@@ -861,11 +863,9 @@ export class AuthService {
     return code === 'auth/popup-blocked' || code === 'auth/web-storage-unsupported';
   }
 
-  private async getAuthHeaders() {
-    const token = await auth.currentUser?.getIdToken();
-    return {
-      Authorization: `Bearer ${token}`,
-    };
+  /** The sign-in token is added by studentAccessInterceptor, which waits for Firebase and refreshes it after a 401 */
+  private async getAuthHeaders(): Promise<Record<string, string>> {
+    return {};
   }
 
 

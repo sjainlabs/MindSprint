@@ -3,49 +3,50 @@ import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { AuthService } from '../services/auth.service';
 import { parentAuthGuard } from './parent-auth.guard';
+import { studentAuthGuard } from './student-auth.guard';
 
-describe('parentAuthGuard', () => {
+describe('parentAuthGuard and studentAuthGuard', () => {
   const authServiceMock = {
-    handleRedirectLogin: async () => null,
     isParentLoggedIn: () => false,
+    isStudentLoggedIn: () => false,
+    parentSignedIn: async () => false,
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        {
-          provide: AuthService,
-          useValue: authServiceMock,
-        },
-      ],
+      providers: [provideRouter([]), { provide: AuthService, useValue: authServiceMock }],
     });
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
+  afterEach(() => vi.restoreAllMocks());
 
-  it('allows navigation when parent is logged in', async () => {
-    const handleRedirectLoginSpy = vi
-      .spyOn(authServiceMock, 'handleRedirectLogin')
-      .mockResolvedValue({ uid: 'parent-user' } as never);
+  const studentRoute = (query: Record<string, string>) => ({ queryParamMap: { has: (key: string) => key in query } }) as never;
+
+  it('lets a signed-in parent straight through', async () => {
     vi.spyOn(authServiceMock, 'isParentLoggedIn').mockReturnValue(true);
-
-    const result = await TestBed.runInInjectionContext(() => parentAuthGuard({} as never, {} as never));
-
-    expect(result).toBe(true);
-    expect(handleRedirectLoginSpy).toHaveBeenCalled();
+    const restore = vi.spyOn(authServiceMock, 'parentSignedIn');
+    expect(await TestBed.runInInjectionContext(() => parentAuthGuard({} as never, {} as never))).toBe(true);
+    expect(restore).not.toHaveBeenCalled();
   });
 
-  it('redirects to parent login when parent is logged out', async () => {
+  it('waits for Firebase to restore the sign-in after a page refresh', async () => {
+    vi.spyOn(authServiceMock, 'parentSignedIn').mockResolvedValue(true);
+    expect(await TestBed.runInInjectionContext(() => parentAuthGuard({} as never, {} as never))).toBe(true);
+  });
+
+  it('sends a signed-out visitor to the parent login', async () => {
     const router = TestBed.inject(Router);
-    const handleRedirectLoginSpy = vi.spyOn(authServiceMock, 'handleRedirectLogin').mockResolvedValue(null);
-    vi.spyOn(authServiceMock, 'isParentLoggedIn').mockReturnValue(false);
+    expect(await TestBed.runInInjectionContext(() => parentAuthGuard({} as never, {} as never))).toEqual(router.createUrlTree(['/auth/parent-login']));
+  });
 
-    const result = await TestBed.runInInjectionContext(() => parentAuthGuard({} as never, {} as never));
+  it("lets a parent who refreshed a child's page stay on it once their sign-in is restored", async () => {
+    vi.spyOn(authServiceMock, 'parentSignedIn').mockResolvedValue(true);
+    expect(await TestBed.runInInjectionContext(() => studentAuthGuard(studentRoute({ studentId: 's1' }), {} as never))).toBe(true);
+  });
 
-    expect(result).toEqual(router.createUrlTree(['/login/parent']));
-    expect(handleRedirectLoginSpy).toHaveBeenCalled();
+  it('sends a visitor with no child session and no parent sign-in to the code page', async () => {
+    const router = TestBed.inject(Router);
+    expect(await TestBed.runInInjectionContext(() => studentAuthGuard(studentRoute({ studentId: 's1' }), {} as never)))
+      .toEqual(router.createUrlTree(['/auth/access-code']));
   });
 });

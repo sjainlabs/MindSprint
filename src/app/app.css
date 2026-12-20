@@ -233,3 +233,19 @@
 @media (prefers-reduced-motion: reduce) {
   .icon-btn::after { transition: none; transform: none; }
 }
+
+/* Shown while a request is retried because the server is waking from sleep */
+.wake-note {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 1000;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}

@@ -3,7 +3,6 @@ import type { Curriculum } from '../shared/curricula';
 import { HttpClient } from '@angular/common/http';
 import {firstValueFrom, map, Observable} from 'rxjs';
 import { environment } from '../../environments/environment';
-import { auth } from '../firebase/firebase.config';
 import type { TopicTestStatus } from './topic-test.service';
 import { isHiddenTopic, withoutHiddenTopics } from '../constants/hidden-topics';
 
@@ -431,15 +430,25 @@ export class LearningApiService {
     }
   }
 
+  /**
+   * The signed-in parent's children. A failed load throws: shown as "no children", it told parents
+   * their children were gone and offered to add them again.
+   */
   async getParentStudents(): Promise<ParentStudentSummary[]> {
     try {
-      const headers = await this.getAuthHeaders();
-      const response = await firstValueFrom(
-        this.http.get<ParentStudentsResponse>(`${this.apiBase}/students/parent`, { headers }),
-      );
+      const response = await firstValueFrom(this.http.get<ParentStudentsResponse>(`${this.apiBase}/students/parent`));
       return response.students ?? [];
-    } catch {
-      return [];
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      throw new Error(
+        status === 401
+          ? 'Your sign-in has expired. Please log out and sign in again.'
+          : status === 429
+            ? 'Too many requests just now. Wait a minute, then try again.'
+            : status === 0
+              ? "We couldn't reach the server. Check your connection and try again."
+              : "We couldn't load your children just now. Please try again.",
+      );
     }
   }
 
@@ -601,11 +610,9 @@ export class LearningApiService {
     return this.http.post(`${this.apiBase}/ai/worksheet`, payload);
   }
 
-  private async getAuthHeaders() {
-    const token = await auth.currentUser?.getIdToken();
-    return {
-      Authorization: `Bearer ${token}`,
-    };
+  /** The sign-in token is added by studentAccessInterceptor, which waits for Firebase and refreshes it after a 401 */
+  private async getAuthHeaders(): Promise<Record<string, string>> {
+    return {};
   }
 
   async submitPracticeWorksheetV1(payload: {

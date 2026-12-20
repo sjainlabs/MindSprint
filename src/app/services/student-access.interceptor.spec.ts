@@ -5,12 +5,13 @@ import { Router, provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
-import { studentAccessInterceptor } from './student-access.interceptor';
+import { HttpErrorResponse } from '@angular/common/http';
+import { canRetryForWake, studentAccessInterceptor } from './student-access.interceptor';
 
 import { auth } from '../firebase/firebase.config';
 
 // The real Firebase auth, stubbed: no user until a test restores one in authStateReady
-let restoredUser: null | { getIdToken: () => Promise<string> } = null;
+let restoredUser: null | { getIdToken: (force?: boolean) => Promise<string> } = null;
 
 describe('studentAccessInterceptor', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -71,5 +72,47 @@ describe('studentAccessInterceptor', () => {
     sent.flush({});
     await request;
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it("gets a fresh token and sends once more when a parent's token has lapsed", async () => {
+    const getIdToken = vi.fn((force?: boolean) => Promise.resolve(force ? 'fresh-token' : 'stale-token'));
+    restoredUser = { getIdToken };
+    const http = TestBed.inject(HttpTestingController);
+    const request = firstValueFrom(TestBed.inject(HttpClient).get(`${environment.apiUrl}/learning-plan/s1`));
+    await new Promise((resolve) => setTimeout(resolve));
+    const first = http.expectOne(`${environment.apiUrl}/learning-plan/s1`);
+    expect(first.request.headers.get('Authorization')).toBe('Bearer stale-token');
+    first.flush({ error: { code: 'STUDENT_SESSION_REQUIRED', message: 'x' } }, { status: 401, statusText: 'Unauthorized' });
+    await new Promise((resolve) => setTimeout(resolve));
+    const second = http.expectOne(`${environment.apiUrl}/learning-plan/s1`);
+    expect(second.request.headers.get('Authorization')).toBe('Bearer fresh-token');
+    second.flush({ ok: true });
+    expect(await request).toEqual({ ok: true });
+    expect(getIdToken).toHaveBeenCalledWith(true);
+    // A signed-in parent is never sent to the child's code page
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('replaces a header a service set with no real token', async () => {
+    const request = firstValueFrom(TestBed.inject(HttpClient).get(`${environment.apiUrl}/students/parent`, { headers: { Authorization: 'Bearer undefined' } }));
+    await new Promise((resolve) => setTimeout(resolve));
+    const sent = TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/students/parent`);
+    expect(sent.request.headers.has('Authorization')).toBe(false);
+    sent.flush({ students: [] });
+    await request;
+  });
+
+  it('retries a sleeping server only when sending again is safe', () => {
+    const error = (status: number, code?: string) => new HttpErrorResponse({ status, error: code ? { error: { code } } : null });
+    expect(canRetryForWake(error(0), 'GET', true)).toBe(true);
+    expect(canRetryForWake(error(502), 'GET', true)).toBe(true);
+    expect(canRetryForWake(error(503), 'PUT', true)).toBe(true);
+    // A POST may have reached the server: only when it said it stopped first
+    expect(canRetryForWake(error(0), 'POST', true)).toBe(false);
+    expect(canRetryForWake(error(503, 'TRY_AGAIN'), 'POST', true)).toBe(true);
+    // Real answers and offline are not retried
+    expect(canRetryForWake(error(404), 'GET', true)).toBe(false);
+    expect(canRetryForWake(error(500), 'GET', true)).toBe(false);
+    expect(canRetryForWake(error(0), 'GET', false)).toBe(false);
   });
 });

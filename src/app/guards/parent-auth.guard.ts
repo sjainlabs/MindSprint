@@ -6,18 +6,9 @@ export const parentAuthGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  try {
-    if (authService.isParentLoggedIn()) {
-      return true;
-    }
-
-    const user = await authService.handleRedirectLogin();
-    if (user || authService.isParentLoggedIn()) {
-      return true;
-    }
-  } catch {
-    // noop
-  }
+  // On a page refresh Firebase restores the saved sign-in a moment after the app starts: wait for it,
+  // or a signed-in parent is sent to the login page
+  if (authService.isParentLoggedIn() || (await authService.parentSignedIn().catch(() => false))) return true;
 
   return router.createUrlTree(['/auth/parent-login']);
 };

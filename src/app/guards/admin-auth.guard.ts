@@ -13,14 +13,7 @@ export const adminAuthGuard: CanActivateFn = async () => {
   const admin = inject(AdminReportService);
   const router = inject(Router);
 
-  let signedIn = authService.isParentLoggedIn();
-  if (!signedIn) {
-    try {
-      signedIn = Boolean(await authService.handleRedirectLogin()) || authService.isParentLoggedIn();
-    } catch {
-      signedIn = false;
-    }
-  }
+  const signedIn = authService.isParentLoggedIn() || (await authService.parentSignedIn().catch(() => false));
   if (!signedIn) return router.createUrlTree(['/auth/parent-login']);
   return (await admin.isAdmin()) ? true : router.createUrlTree(['/']);
 };

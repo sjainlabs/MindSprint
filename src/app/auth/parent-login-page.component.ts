@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { AuthService, SignInMessageError } from '../services/auth.service';
 
 @Component({
   selector: 'app-parent-login-page',
@@ -63,8 +63,8 @@ export class ParentLoginPageComponent {
         this.authService.rememberAdultHome(home);
         await this.router.navigate([home]);
       }
-    } catch {
-      this.errorMessage.set('Unable to sign in with Google. Please try again.');
+    } catch (error) {
+      this.errorMessage.set(error instanceof SignInMessageError ? error.message : 'Unable to sign in with Google. Please try again.');
     } finally {
       this.loading.set(false);
     }

@@ -1,9 +1,10 @@
 import { CommonModule, Location } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { LanguageService } from './services/language.service';
 import { RewardsCelebrationsComponent } from './rewards/rewards-celebrations.component';
+import { ServerWakeService } from './services/server-wake.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,7 @@ export class App {
   protected readonly title = signal('mindsprint-app');
   protected readonly currentUrl = signal('/');
   protected readonly language = inject(LanguageService);
+  protected readonly wake = inject(ServerWakeService);
   /** Says what a tap does, in the language the reader can read now */
   protected languageTip(): string {
     return this.language.current === 'hi' ? 'Switch to English' : 'हिन्दी में देखें · View in Hindi (Google Translate)';
@@ -35,12 +37,18 @@ export class App {
     });
 
     console.log('[App] App component initialized');
+    let hadUser = false;
     this.auth.onAuthStateChanged((user) => {
       console.log('[App] onAuthStateChanged callback - user:', user?.email ?? 'no user');
       if (!user) {
-        console.log('[App] No user, skipping auto-navigation');
+        // Signed out here or in another tab (Firebase tells every tab): leave the adult pages
+        if (hadUser && /^\/(parent|teacher|shared|admin|feedback)(\/|$|\?)/.test(this.router.url)) {
+          void this.router.navigate(['/auth/parent-login']);
+        }
+        hadUser = false;
         return;
       }
+      hadUser = true;
 
       const current = this.router.url;
       console.log('[App] Current URL:', current);
@@ -52,6 +60,16 @@ export class App {
         this.router.navigate(['/parent/dashboard']);
       }
     });
+  }
+
+  /** A child logged out in another tab: this tab can no longer load their work, so go home */
+  @HostListener('window:storage', ['$event'])
+  protected onStorage(event: StorageEvent): void {
+    if (event.key !== 'studentSession' || event.newValue) return;
+    const path = this.router.url.split('?')[0];
+    const childPage = /^\/(student|placement|practice|worksheet|tests|daily|rewards|math-brain|math-games|facts|cards|abacus|diagnostic|onboarding)(\/|$)/.test(path);
+    // A parent viewing a child (?studentId=…) keeps their own sign-in, so stays
+    if (childPage && !this.auth.isParentLoggedIn()) void this.router.navigate(['/']);
   }
 
   /**

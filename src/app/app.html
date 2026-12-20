@@ -37,6 +37,9 @@
   @if (!showNav()) {
     <div class="floating-language"><ng-container *ngTemplateOutlet="languageSwitch" /></div>
   }
+  @if (wake.waking()) {
+    <p class="wake-note" role="status">⏳ Waking the server… this can take up to a minute.</p>
+  }
   <!-- Questions and answers stay in English: answers are checked in English, and nothing typed is sent to Google -->
   <div class="route" [attr.translate]="englishOnly() ? 'no' : null" [class.notranslate]="englishOnly()">
     <router-outlet />

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { childGradeLabel, skillCheckFirst } from '../shared/utils/school-grade';
-import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
@@ -99,7 +99,11 @@ interface DashboardStudent {
       }
 
       <section class="card" *ngIf="loading()">Loading your children…</section>
-      <section class="card empty" *ngIf="!loading() && students().length === 0">
+      <section class="card error" *ngIf="!loading() && loadError()" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="open" (click)="loadStudents()">Try again</button>
+      </section>
+      <section class="card empty" *ngIf="!loading() && !loadError() && students().length === 0">
         <p><strong>Add your first child</strong> to get their login code and find their skill band.</p>
         <button type="button" class="open" (click)="showAddStudent.set(true)">＋ Add child</button>
       </section>
@@ -407,6 +411,7 @@ interface DashboardStudent {
 })
 export class ParentDashboardPageComponent implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly api = inject(LearningApiService);
   private readonly router = inject(Router);
   private readonly catalog = inject(PracticeTopicCatalogService);
@@ -414,6 +419,8 @@ export class ParentDashboardPageComponent implements OnInit {
   readonly loading = signal(true);
   readonly errorMessage = signal('');
   readonly students = signal<DashboardStudent[]>([]);
+  /** The children could not be loaded: never shown as "no children" */
+  readonly loadError = signal('');
   readonly showAddStudent = signal(false);
   readonly editingStudent = signal<DashboardStudent | null>(null);
   readonly activeAccessCode = signal('');
@@ -559,11 +566,22 @@ export class ParentDashboardPageComponent implements OnInit {
 
   ngOnInit(): void {
     void this.loadStudents();
+    // A failed load tries again when the parent comes back to the tab or the connection returns
+    const retry = () => {
+      if (!document.hidden && this.loadError() && !this.loading()) void this.loadStudents();
+    };
+    document.addEventListener('visibilitychange', retry);
+    window.addEventListener('online', retry);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', retry);
+      window.removeEventListener('online', retry);
+    });
   }
 
   async loadStudents(): Promise<void> {
     this.loading.set(true);
     this.errorMessage.set('');
+    this.loadError.set('');
 
     try {
       const students = (await this.api.getParentStudents()).map((student) => this.toViewModel(student));
@@ -574,7 +592,7 @@ export class ParentDashboardPageComponent implements OnInit {
       void this.loadSummaries(ordered);
       if (ordered.length) void this.checkRated();
     } catch (error) {
-      this.errorMessage.set(error instanceof Error ? error.message : 'Unable to load students.');
+      this.loadError.set(error instanceof Error ? error.message : "We couldn't load your children just now. Please try again.");
     } finally {
       this.loading.set(false);
     }
