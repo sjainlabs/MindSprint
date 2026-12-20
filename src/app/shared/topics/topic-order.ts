@@ -19,6 +19,7 @@ export const TOPIC_CATEGORIES = [
   'Negative Numbers',
   'Algebra',
   'Shapes and Geometry',
+  'Perimeter, Area and Volume (Mensuration)',
   'Measurement',
   'Time and Money',
   'Data and Probability',
