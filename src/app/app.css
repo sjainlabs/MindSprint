@@ -77,6 +77,9 @@
   font-weight: 600;
   color: #64748b;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-menu {
@@ -248,4 +251,18 @@
   color: #fff;
   font-size: 0.95rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* The home page shows the tagline itself below 600px, so the header leaves it out there too */
+@media (max-width: 599px) {
+  .brand-tag {
+    display: none;
+  }
+}
+
+/* Inner pages also have Back: on phones the logo stands for the brand so the name is never cut off */
+@media (max-width: 420px) {
+  .top-nav.inner .brand-text {
+    display: none;
+  }
 }

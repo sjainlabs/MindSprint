@@ -12,7 +12,8 @@ import { AboutContentComponent } from './about-content.component';
       <section class="card head">
         <h1>ℹ️ About MindSprint-Math</h1>
         <p>
-          MindSprint-Math is a maths practice app for children from kindergarten to Grade 12. It finds where each child
+          MindSprint-Math is an AI-powered maths practice app for children from kindergarten to Grade 12, created by a
+          parent. It finds where each child
           really is, gives them a plan and a few minutes of practice every day, and shows parents and teachers how
           they're doing.
         </p>

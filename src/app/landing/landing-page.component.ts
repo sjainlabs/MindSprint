@@ -52,7 +52,8 @@ interface Reason {
       <!-- 1. Promise + sign-in, both on the first screen -->
       <section class="hero">
         <div class="pitch">
-          <p class="eyebrow">Maths practice · K to Grade 12</p>
+          <!-- The header shows the tagline on wider screens; phones hide it there, so it shows here instead -->
+          <p class="eyebrow"><span class="wide-only">Maths practice · India (CBSE) &amp; US · K to Grade 12</span><span class="phone-only">AI-powered maths practice, created by a parent</span></p>
           <h1>Find where your child really is in maths, and grow them a little every day.</h1>
           <p class="sub">
             A 10-minute check finds their level, a few minutes a day builds from there, and AI finds <em>why</em> they lose marks.
@@ -61,6 +62,7 @@ interface Reason {
           <div class="ctas">
             <a routerLink="/auth/parent-login" class="btn primary">Get started as a parent</a>
             <a routerLink="/how-it-works" class="btn ghost">See how it works</a>
+            <a routerLink="/about" class="btn ghost">About us</a>
           </div>
           <a routerLink="/study-guides" class="explore">Just looking? Try a study guide, no sign-up needed →</a>
           <ul class="facts" aria-label="At a glance">
@@ -144,7 +146,7 @@ interface Reason {
 
       <footer class="footer">
         <nav aria-label="More about MindSprint-Math">
-          <!-- How it works and Contact are the ? and ✉ buttons at the top of every page -->
+          <!-- How it works, About and Contact are also the 💡, ⓘ and ✉ buttons at the top of every page -->
           <a routerLink="/about">About MindSprint-Math</a>
         </nav>
         <p>© {{ year }} MindSprint-Math</p>
@@ -162,6 +164,7 @@ interface Reason {
       .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 800; text-decoration: none; }
       .btn.primary { background: #2563eb; color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25); }
       .btn.primary:hover { background: #1d4ed8; }
+      .phone-only { display: none; }
       .btn.ghost { background: #fff; color: #1e3a8a; border: 2px solid #c7d2fe; }
       .btn.ghost:hover { border-color: #93c5fd; }
 
@@ -214,6 +217,7 @@ interface Reason {
         .who { font-size: 0.92rem; line-height: 1.2; }
         .community-icon { display: none; }
         .facts, .wide-only, .btn.ghost { display: none; }
+        .phone-only { display: inline; }
         .eyebrow { font-size: 0.75rem; }
         .pitch { gap: 10px; padding: 0; }
         .sub { font-size: 0.98rem; line-height: 1.5; }

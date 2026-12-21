@@ -90,7 +90,7 @@ export class App {
     return !/^\/analyst(\/|$|\?)/.test(this.currentUrl());
   }
 
-  /** The home page has no Back or Home, just the About and How it works tabs */
+  /** The home page has no Back or Home, just the How it works, About and Contact buttons */
   protected onHome(): boolean {
     return this.currentUrl() === '/' || this.currentUrl().startsWith('/?');
   }
