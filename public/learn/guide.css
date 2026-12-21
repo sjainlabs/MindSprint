@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;color:#1e1b4b;background:#f7f7fb;line-height:1.6;font-size:1.06rem}
+a{color:#4338ca}
+header.site{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e8f0}
+header.site .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem;text-decoration:none;color:#1e1b4b}
+header.site .tag{color:#64748b;font-size:.85rem}
+main{max-width:46rem;margin:0 auto;padding:16px}
+h1{font-size:clamp(1.6rem,1.2rem + 2vw,2.2rem);line-height:1.2;margin:.4rem 0}
+h2{font-size:1.3rem;margin:1.6rem 0 .5rem}
+h3{font-size:1.05rem;margin:.6rem 0 .2rem}
+section,aside{background:#fff;border-radius:16px;padding:4px 18px 14px;margin:14px 0;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.crumbs{font-size:.9rem;color:#64748b}
+.meta,.muted{color:#64748b}
+.lead{font-size:1.1rem}
+.trick{border-left:4px solid #c4b5fd;padding-left:12px;margin:10px 0}
+.eg{color:#334155;font-style:italic}
+.examples>li,.questions>li{margin:12px 0}
+.q{font-weight:700;margin:.2rem 0}
+.steps{color:#334155}
+.answer{color:#15803d}
+details summary{cursor:pointer;color:#4338ca;font-weight:700}
+.pic{font-weight:400;font-size:.9rem}
+.cta{border:2px solid #c7d2fe;background:#eef2ff}
+.buttons{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-block;padding:10px 16px;border-radius:12px;font-weight:800;text-decoration:none;border:2px solid #c7d2fe;background:#fff;color:#1e3a8a}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.grades{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.grades a{display:inline-block;min-width:2.4rem;text-align:center;padding:6px 10px;border-radius:999px;background:#fff;border:2px solid #c7d2fe;text-decoration:none;font-weight:800}
+.index{list-style:none;padding:0}
+.index li{padding:8px 0;border-bottom:1px solid #eef2f7}
+.summary{color:#475569;font-size:.95rem}
+footer.site{max-width:46rem;margin:0 auto;padding:16px;color:#64748b;font-size:.9rem}
+@media (prefers-color-scheme:dark){body{background:#0f172a;color:#e2e8f0}section,aside,header.site{background:#111827;border-color:#1f2937}h1,h2,h3,header.site .brand{color:#f1f5f9}.cta{background:#1e1b4b;border-color:#3730a3}.btn{background:#111827;color:#c7d2fe}.steps,.eg,.summary{color:#cbd5e1}a{color:#a5b4fc}}

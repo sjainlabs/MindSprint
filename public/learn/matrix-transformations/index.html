@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP/Advanced: Matrix Transformations: explained simply (Grade 12) | MindSprint-Math</title>
+<meta name="description" content="A 2 × 2 matrix moves points: [a b; c d] sends (x, y) to (ax + by, cx + dy). Grade 12 maths study guide with worked examples, practice questions with answers…">
+<link rel="canonical" href="https://sjainlabs.github.io/MindSprint/learn/matrix-transformations/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MindSprint-Math">
+<meta property="og:title" content="AP/Advanced: Matrix Transformations: explained simply (Grade 12) | MindSprint-Math">
+<meta property="og:description" content="A 2 × 2 matrix moves points: [a b; c d] sends (x, y) to (ax + by, cx + dy). Grade 12 maths study guide with worked examples, practice questions with answers…">
+<meta property="og:url" content="https://sjainlabs.github.io/MindSprint/learn/matrix-transformations/">
+<meta property="og:image" content="https://sjainlabs.github.io/MindSprint/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://sjainlabs.github.io/MindSprint/favicon.ico">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"AP/Advanced: Matrix Transformations","description":"A 2 × 2 matrix moves points: [a b; c d] sends (x, y) to (ax + by, cx + dy). Grade 12 maths study guide with worked examples, practice questions with answers…","url":"https://sjainlabs.github.io/MindSprint/learn/matrix-transformations/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Study guide","educationalLevel":"Grade 12","about":"Challenge and Exam Practice","teaches":["[a b; c d](x, y) = (ax + by, cx + dy).","Image area = |det| × original area.","det [a b; c d] = ad − bc.","Reflections: x-axis [1 0; 0 −1]; y-axis [−1 0; 0 1]; y = x [0 1; 1 0]."],"provider":{"@type":"Organization","name":"MindSprint-Math","url":"https://sjainlabs.github.io/MindSprint/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Study guides","item":"https://sjainlabs.github.io/MindSprint/learn/"},{"@type":"ListItem","position":2,"name":"AP/Advanced: Matrix Transformations","item":"https://sjainlabs.github.io/MindSprint/learn/matrix-transformations/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="https://sjainlabs.github.io/MindSprint/"><img src="https://sjainlabs.github.io/MindSprint/logo.svg" alt="" width="32" height="32"> MindSprint-Math</a>
+  <span class="tag">AI-powered maths practice, created by a parent</span>
+</header>
+<main>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://sjainlabs.github.io/MindSprint/learn/">Study guides</a> › <a href="https://sjainlabs.github.io/MindSprint/learn/#grade-12">Grade 12</a> › Challenge and Exam Practice</nav>
+<h1>AP/Advanced: Matrix Transformations</h1>
+<p class="meta">Grade 12 · Challenge and Exam Practice</p>
+<aside class="cta">
+  <h2>Practise AP/Advanced: Matrix Transformations, free</h2>
+  <p>Questions at the right level, a few minutes a day. MindSprint-Math finds where your child really is and works out <em>why</em> they lose marks.</p>
+  <p class="buttons"><a class="btn primary" href="https://sjainlabs.github.io/MindSprint/#/study-guides/topic/adv-matrix-transformations">Open the interactive guide</a> <a class="btn" href="https://sjainlabs.github.io/MindSprint/#/auth/parent-login">Find your child's level, free</a></p>
+</aside>
+<section><h2>The idea, simply</h2><p>A 2 × 2 matrix moves points: [a b; c d] sends (x, y) to (ax + by, cx + dy).</p><p>Reflection in the x-axis is [1 0; 0 −1]: (x, y) → (x, −y). Reflection in y = x is [0 1; 1 0]: (x, y) → (y, x).</p><p>The determinant ad − bc is the area scale factor. A shape of area 11 under [4 3; 0 5] (det 20) has image area 220.</p><p>If the determinant is negative, the shape is flipped over; use its size for the area.</p></section>
+<section><h2>Key ideas</h2><ul><li>[a b; c d](x, y) = (ax + by, cx + dy).</li><li>Image area = |det| × original area.</li><li>det [a b; c d] = ad − bc.</li><li>Reflections: x-axis [1 0; 0 −1]; y-axis [−1 0; 0 1]; y = x [0 1; 1 0].</li></ul></section>
+<section><h2>Tricks</h2><div class="trick"><h3>Area via det</h3><p>Multiply the area by |ad − bc|.</p><p class="eg">Example: [5 −2; 2 2]: det 14, area 6 → 84.</p></div><div class="trick"><h3>Row times column</h3><p>New x = top row · (x, y); new y = bottom row · (x, y).</p><p class="eg">Example: [0 1; 1 0](1, −1) = (−1, 1).</p></div></section>
+<section><h2>Worked examples</h2><ol class="examples"><li><p class="q">A shape of area 11 is transformed by the matrix [4 3; 0 5]. What is the area of its image?</p><ol class="steps"><li>det = 20 − 0 = 20.</li><li>11 × 20 = 220.</li></ol><p class="answer">Answer: <strong>220</strong></p></li><li><p class="q">A shape of area 6 is transformed by the matrix [5 −2; 2 2]. What is the area of its image?</p><ol class="steps"><li>det = 10 + 4 = 14.</li><li>6 × 14 = 84.</li></ol><p class="answer">Answer: <strong>84</strong></p></li><li><p class="q">The point (−1, 6) is reflected in the x-axis using [1 0; 0 −1]. Give its image p, q.</p><ol class="steps"><li>(1 × −1 + 0, 0 + −1 × 6).</li><li>= (−1, −6).</li></ol><p class="answer">Answer: <strong>-1,-6</strong></p></li><li><p class="q">The point (1, −1) is reflected in the line y = x using [0 1; 1 0]. Give its image p, q.</p><ol class="steps"><li>Swap the coordinates.</li><li>(−1, 1).</li></ol><p class="answer">Answer: <strong>-1,1</strong></p></li></ol></section>
+<section><h2>Practice questions</h2><p class="muted">Try each one, then tap to check.</p><ol class="questions"><li><p class="q">A shape of area 9 is transformed by [2 0; −1 2]. What is the area of its image?</p><details><summary>Hint and answer</summary><p>Hint: det 4.</p><p>Answer: <strong>36</strong></p></details></li><li><p class="q">A shape of area 5 is transformed by [3 −1; −2 4]. What is the area of its image?</p><details><summary>Hint and answer</summary><p>Hint: det 10.</p><p>Answer: <strong>50</strong></p></details></li><li><p class="q">A shape of area 4 is transformed by [3 0; 0 3]. What is the area of its image?</p><details><summary>Hint and answer</summary><p>Hint: det 9.</p><p>Answer: <strong>36</strong></p></details></li><li><p class="q">A shape of area 7 is transformed by [1 2; 3 4]. What is the area of its image?</p><details><summary>Hint and answer</summary><p>Hint: det −2, size 2.</p><p>Answer: <strong>14</strong></p></details></li><li><p class="q">The point (3, 2) is transformed by [2 0; 0 3]. What is the new y?</p><details><summary>Hint and answer</summary><p>Hint: 3 × 2.</p><p>Answer: <strong>6</strong></p></details></li><li><p class="q">The point (4, −5) is reflected in the y-axis using [−1 0; 0 1]. What is the new x?</p><details><summary>Hint and answer</summary><p>Hint: −1 × 4.</p><p>Answer: <strong>-4</strong></p></details></li><li><p class="q">The point (2, 7) is reflected in y = x. What is the new x?</p><details><summary>Hint and answer</summary><p>Hint: Swap.</p><p>Answer: <strong>7</strong></p></details></li><li><p class="q">The point (1, 2) is transformed by [1 1; 0 1]. What is the new x?</p><details><summary>Hint and answer</summary><p>Hint: 1 + 2.</p><p>Answer: <strong>3</strong></p></details></li></ol></section>
+<section><h2>Common mistakes</h2><ul><li>Computing ad + bc for the determinant.</li><li>Giving a negative area when the determinant is negative.</li><li>Multiplying column by row the wrong way round.</li></ul></section>
+<section><h2>For parents</h2><p>This AP-style sheet finds image areas (original area × |det|) and images of points under reflection matrices. Multiplying the matrix by the column (x, y) is the one skill needed for points; for areas, only the determinant matters.</p><h3>Practise together</h3><ul><li>Draw a unit square and its image under [2 0; 0 3] to see the area scale by 6.</li></ul></section>
+<section><h2>Short videos</h2><ul class="videos"><li><a href="https://www.youtube.com/watch?v=OU9sWHk_dlw" rel="noopener" target="_blank">Finding the determinant of a 2x2 matrix</a> <span class="muted">(Khan Academy: the area scale factor)</span></li></ul></section>
+<section class="related"><h2>Related study guides</h2><ul><li><a href="https://sjainlabs.github.io/MindSprint/learn/calculus-applications/">AP/Advanced: Applications of Calculus</a> <span class="muted">Grade 12</span></li><li><a href="https://sjainlabs.github.io/MindSprint/learn/increasing-decreasing/">AP/Advanced: Increasing, Decreasing and Concavity</a> <span class="muted">Grade 12</span></li><li><a href="https://sjainlabs.github.io/MindSprint/learn/vectors-in-geometry/">AP/Advanced: Vectors in Geometry</a> <span class="muted">Grade 12</span></li><li><a href="https://sjainlabs.github.io/MindSprint/learn/volumes-of-revolution/">AP/Advanced: Volumes of Revolution</a> <span class="muted">Grade 12</span></li><li><a href="https://sjainlabs.github.io/MindSprint/learn/division-word-problems/">Division Word Problems</a> <span class="muted">Grade 11</span></li><li><a href="https://sjainlabs.github.io/MindSprint/learn/sat-probability-expected/">SAT/ACT: Probability and Expected Value</a> <span class="muted">Grade 11</span></li></ul></section>
+</main>
+<footer class="site">
+  <p><a href="https://sjainlabs.github.io/MindSprint/learn/">All study guides</a> · <a href="https://sjainlabs.github.io/MindSprint/">MindSprint-Math home</a> · <a href="https://sjainlabs.github.io/MindSprint/#/about">About us</a></p>
+  <p>Free maths study guides for Kindergarten to Grade 12, India (CBSE, NCERT, ICSE) and US (Common Core).</p>
+</footer>
+</body>
+</html>

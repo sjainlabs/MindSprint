@@ -337,3 +337,13 @@ h2 {
   font-weight: 700;
   color: #6b6890;
 }
+
+.share-note {
+  font-size: 0.9rem;
+  color: #55536f;
+}
+
+.share-note a {
+  color: var(--primary);
+  font-weight: 700;
+}
