@@ -21,16 +21,15 @@ import { RemindersService } from '../services/reminders.service';
         </section>
       }
       @case ('on') {
-        <section class="card on">
-          <span class="icon" aria-hidden="true">🔔</span>
-          <div class="text">
-            <strong>Reminders are on for this device</strong>
-            <span>{{ note() || 'At most one a day per child, in the early evening.' }}</span>
-          </div>
-          <div class="actions">
-            <button type="button" class="link" [disabled]="busy()" (click)="test()">Send a test</button>
-            <button type="button" class="link" [disabled]="busy()" (click)="turnOff()">Turn off</button>
-          </div>
+        <!-- On: one quiet line; the options wait behind ⋯ -->
+        <section class="slim">
+          <span class="on-label" title="At most one a day per child, in the early evening">🔔 Reminders on <span class="tick" aria-hidden="true">✓</span></span>
+          @if (optionsOpen()) {
+            <button type="button" class="mini" [disabled]="busy()" (click)="test()">Send a test</button>
+            <button type="button" class="mini" [disabled]="busy()" (click)="turnOff()">Turn off</button>
+          }
+          <button type="button" class="more" [attr.aria-expanded]="optionsOpen()" aria-label="Reminder options" title="Reminder options" (click)="optionsOpen.set(!optionsOpen())">⋯</button>
+          @if (note()) { <span class="note" role="status">{{ note() }}</span> }
         </section>
       }
       @case ('needs-install') {
@@ -60,16 +59,22 @@ import { RemindersService } from '../services/reminders.service';
     `
       :host { display: block; }
       .card { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 2px solid #c7d2fe; }
-      .card.on { border-color: #a7f3d0; background: #f0fdf4; }
       .card.muted { border-color: #e2e8f0; background: #f8fafc; }
       .icon { font-size: 1.4rem; }
       .text { flex: 1 1 240px; display: grid; gap: 2px; font-size: 0.92rem; color: #475569; }
       .text strong { color: #1e1b4b; font-size: 0.98rem; }
       .go { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #4f46e5; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
       .go:disabled { opacity: 0.6; }
-      .actions { display: flex; gap: 12px; }
-      .link { min-height: 44px; border: 0; background: none; color: #4338ca; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 0 4px; }
-      .go:focus-visible, .link:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+      .go:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+      .slim { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 0.88rem; color: #475569; }
+      .on-label { font-weight: 700; color: #166534; }
+      .tick { color: #16a34a; }
+      .more { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f1f5f9; color: #475569; font: inherit; font-weight: 900; cursor: pointer; line-height: 1; }
+      .more[aria-expanded='true'] { background: #e0e7ff; color: #3730a3; }
+      .mini { min-height: 32px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #334155; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+      .mini:disabled { opacity: 0.6; }
+      .more:focus-visible, .mini:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+      .note { flex-basis: 100%; font-size: 0.82rem; }
       .error { margin: 6px 0 0; color: #b91c1c; font-size: 0.9rem; }
     `,
   ],
@@ -79,6 +84,7 @@ export class RemindersCardComponent implements OnInit {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly note = signal('');
+  readonly optionsOpen = signal(false);
 
   ngOnInit(): void {
     void this.reminders.load();
@@ -87,12 +93,16 @@ export class RemindersCardComponent implements OnInit {
   async turnOn(): Promise<void> {
     await this.run(async () => {
       await this.reminders.turnOn();
-      if (this.reminders.state() === 'on') this.note.set('Turned on. Tap "Send a test" to see one arrive.');
+      if (this.reminders.state() === 'on') this.note.set('Turned on. Tap ⋯ to send yourself a test.');
     }, "Couldn't turn reminders on. Please try again.");
   }
 
   async turnOff(): Promise<void> {
-    await this.run(() => this.reminders.turnOff(), "Couldn't turn reminders off. Please try again.");
+    await this.run(async () => {
+      await this.reminders.turnOff();
+      this.optionsOpen.set(false);
+      this.note.set('');
+    }, "Couldn't turn reminders off. Please try again.");
   }
 
   async test(): Promise<void> {
