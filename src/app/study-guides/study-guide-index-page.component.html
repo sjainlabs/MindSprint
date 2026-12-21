@@ -10,11 +10,50 @@
     <input
       id="guide-search"
       type="search"
-      placeholder="Search guides or topics, e.g. fractions"
+      placeholder="Search, e.g. fractions, carry, SOH CAH TOA"
       [value]="search()"
-      (input)="search.set($any($event.target).value)"
+      (input)="setSearch($any($event.target).value)"
     />
   </div>
+
+  <section class="filters" aria-label="Filter study guides">
+    <div class="filter-row" role="group" aria-labelledby="band-label">
+      <span class="filter-label" id="band-label">Grades</span>
+      <button type="button" class="chip" [class.on]="!band()" [attr.aria-pressed]="!band()" (click)="setBand(null)">All</button>
+      @for (b of bands; track b.key) {
+        <button type="button" class="chip" [class.on]="band() === b.key" [attr.aria-pressed]="band() === b.key" (click)="setBand(b.key)">
+          {{ b.label }}
+        </button>
+      }
+    </div>
+    <div class="filter-row" role="group" aria-labelledby="grade-label">
+      <span class="filter-label" id="grade-label">Grade</span>
+      @for (g of gradeChoices(); track g) {
+        <button
+          type="button"
+          class="chip small"
+          [class.on]="grade() === g"
+          [attr.aria-pressed]="grade() === g"
+          [attr.aria-label]="g === 0 ? 'Kindergarten' : 'Grade ' + g"
+          (click)="setGrade(g)"
+        >
+          {{ chipLabel(g) }}
+        </button>
+      }
+    </div>
+    <div class="filter-row">
+      <label class="filter-label" for="guide-type">Topic type</label>
+      <select id="guide-type" class="type-select" [value]="category() ?? ''" (change)="setCategory($any($event.target).value)">
+        <option value="">All topic types</option>
+        @for (c of categoryChoices(); track c) {
+          <option [value]="c" [selected]="category() === c">{{ c }}</option>
+        }
+      </select>
+      @if (filtering()) {
+        <button type="button" class="clear" (click)="clearFilters()">Clear filters</button>
+      }
+    </div>
+  </section>
 
   @if (loading()) {
     <div class="skeleton" aria-busy="true">
@@ -30,16 +69,22 @@
     </section>
   } @else {
     <p class="count" aria-live="polite">
-      {{ resultCount() }} guide{{ resultCount() === 1 ? '' : 's' }}{{ search().trim() ? ' found' : '' }}
+      {{ resultCount() }} guide{{ resultCount() === 1 ? '' : 's' }}{{ filtering() ? ' found' : '' }}
     </p>
 
     @if (groups().length === 0) {
-      <p class="empty">No guides match “{{ search().trim() }}”. Try a shorter word.</p>
+      <div class="empty">
+        <p>
+          No guides match{{ search().trim() ? ' “' + search().trim() + '”' : '' }}{{ band() || grade() !== null || category() ? ' with these filters' : '' }}.
+          Try a shorter word or fewer filters.
+        </p>
+        <button type="button" class="clear" (click)="clearFilters()">Clear filters</button>
+      </div>
     }
 
-    @for (group of groups(); track group.stage) {
+    @for (group of groups(); track group.category) {
       <section class="stage" [attr.aria-labelledby]="'stage-' + $index">
-        <h2 [id]="'stage-' + $index">{{ group.stage }}</h2>
+        <h2 [id]="'stage-' + $index">{{ group.category }} <span class="group-count">{{ group.guides.length }}</span></h2>
         <ul class="guide-list">
           @for (row of group.guides; track row.id) {
             <li class="guide-item">
@@ -51,6 +96,9 @@
                 (click)="open(row)"
               >
                 <span class="guide-title">{{ row.title }}</span>
+                @if (row.summary) {
+                  <span class="guide-summary">{{ row.summary }}</span>
+                }
                 <span class="guide-meta">
                   {{ metaLine(row) }}
                 </span>

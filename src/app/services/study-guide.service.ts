@@ -54,7 +54,8 @@ export interface TopicStudyGuideResponse {
 
 export interface StudyGuideIndexResponse {
   method: StudyMethod;
-  guides: Array<{ id: string; title: string; topicIds: string[] }>;
+  /** summary: the guide's opening sentence; keywords: its key ideas and trick names, for searching */
+  guides: Array<{ id: string; title: string; topicIds: string[]; summary?: string; keywords?: string[] }>;
 }
 
 export class StudyGuideError extends Error {

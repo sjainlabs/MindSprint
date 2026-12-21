@@ -162,6 +162,7 @@ h2 {
   grid-template-columns: 1fr auto;
   grid-template-areas:
     'title chev'
+    'summary chev'
     'meta chev';
   align-items: center;
   gap: 0.15rem 0.75rem;
@@ -238,4 +239,101 @@ h2 {
   font-size: 0.85rem;
   color: #55536f;
   font-weight: 700;
+}
+
+.guide-summary {
+  grid-area: summary;
+  font-size: 0.95rem;
+  color: #3f3d5a;
+}
+
+.filters {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.filter-label {
+  min-width: 5.5rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #55536f;
+}
+
+.chip {
+  min-height: 2.5rem;
+  min-width: 2.75rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid #c9c6e8;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip.small {
+  padding: 0.3rem 0.6rem;
+}
+
+.chip:hover {
+  border-color: var(--primary);
+}
+
+.chip.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.chip:focus-visible,
+.clear:focus-visible,
+.type-select:focus-visible {
+  outline: 3px solid rgba(91, 79, 224, 0.45);
+  outline-offset: 2px;
+}
+
+.type-select {
+  min-height: 2.5rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 0.75rem;
+  border: 2px solid #c9c6e8;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  max-width: 100%;
+}
+
+.clear {
+  min-height: 2.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.empty {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+}
+
+.group-count {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #6b6890;
 }
