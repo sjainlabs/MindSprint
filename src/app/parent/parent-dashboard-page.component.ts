@@ -217,18 +217,16 @@ interface DashboardStudent {
         </div>
 
         <div class="band" *ngIf="student.skillBand as band">
-          <span class="band-star" aria-hidden="true">⭐</span>
-          <span class="band-text">Skill band <strong>{{ gradeName(band.grade) }}</strong>
-            <span class="band-note">{{ bandNote(band) }}</span>
-            <span class="band-due" *ngIf="recheckDue(band.checkedAt)">🔔 4 weeks since the last check: an optional re-check shows the progress</span>
-          </span>
-          <button type="button" class="band-btn" [class.due]="recheckDue(band.checkedAt)" (click)="startSkillCheck(student, true)">{{ recheckDue(band.checkedAt) ? 'Re-check now' : 'Check again' }}</button>
+          <span class="band-text"><span aria-hidden="true">⭐ </span><span class="sr-only">Skill band </span><strong>{{ gradeName(band.grade) }}</strong><span class="band-note"> · {{ bandNote(band) }}</span></span>
+          <button type="button" class="band-btn" [class.due]="recheckDue(band.checkedAt)"
+            [title]="recheckDue(band.checkedAt) ? '4 weeks since the last check: an optional re-check shows the progress' : 'Take the skill check again'"
+            (click)="startSkillCheck(student, true)">{{ recheckDue(band.checkedAt) ? '🔔 Re-check (4 weeks)' : 'Check again' }}</button>
         </div>
         <!-- The first check counts topics below the band as known; say so, and offer to confirm them now -->
         <div class="assumed" *ngIf="student.skillBand && placedTotals()[student.id] !== undefined">
           <ng-container *ngIf="placedTotals()[student.id]! > 0; else allConfirmed">
-            <span>🔎 {{ placedTotals()[student.id] }} {{ placedTotals()[student.id] === 1 ? 'topic' : 'topics' }} below the band counted as known. Each is confirmed when it comes up in the Daily Challenge, or now with a deeper check (about 8 questions per area).</span>
-            <button type="button" class="band-btn" (click)="openDeepCheck(student)">Check in detail</button>
+            <span>🔎 {{ placedTotals()[student.id] }} {{ placedTotals()[student.id] === 1 ? 'topic' : 'topics' }} below the band not yet confirmed</span>
+            <button type="button" class="band-btn" title="Counted as known by the skill check. Each is confirmed when it comes up in the Daily Challenge, or now with a deeper check (about 8 questions per area)." (click)="openDeepCheck(student)">Check in detail</button>
           </ng-container>
           <ng-template #allConfirmed><span>✅ Every topic below the band has been confirmed.</span></ng-template>
         </div>
@@ -420,15 +418,14 @@ interface DashboardStudent {
       .stat strong { font-size: 0.95rem; color: #0f172a; line-height: 1.3; }
       .streak { font-size: 0.85rem; font-weight: 800; color: #c2410c; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 999px; padding: 1px 8px; vertical-align: middle; margin-left: 4px; }
 
-      .band { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-radius: 14px; background: linear-gradient(120deg, #fffbeb, #f5f3ff); border: 1px solid #fde68a; }
-      .band-star { font-size: 1.5rem; line-height: 1; }
-      .band-text { display: grid; gap: 1px; flex: 1; min-width: 140px; color: #1e293b; font-size: 0.95rem; }
+      .band { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 6px 6px 6px 12px; border-radius: 14px; background: linear-gradient(120deg, #fffbeb, #f5f3ff); border: 1px solid #fde68a; }
+      .band-text { flex: 1; min-width: 160px; color: #1e293b; font-size: 0.95rem; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       .band-text strong { color: #6d28d9; }
       .band-note { color: #475569; font-weight: 600; font-size: 0.85rem; }
-      .band-btn { border-radius: 999px; background: #ede9fe; color: #6d28d9; font-weight: 800; padding: 7px 14px; min-height: 36px; }
+      .band-btn { border-radius: 999px; background: #ede9fe; color: #6d28d9; font-weight: 800; padding: 6px 12px; min-height: 36px; font-size: 0.88rem; }
       .band-btn:hover { background: #ddd6fe; }
       .band-btn.due { background: #6d28d9; color: #fff; }
-      .band-due { color: #6d28d9; font-weight: 700; font-size: 0.82rem; }
 
       /* Folded sections */
       .more, .more-panel { display: block; border-top: 1px solid #e2e8f0; padding-top: 10px; }
@@ -447,8 +444,8 @@ interface DashboardStudent {
       .way strong { color: #1e1b4b; }
       .way > span { color: #475569; font-size: 0.92rem; }
       .way .todo-go { justify-self: start; }
-      .assumed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.9rem; color: #475569; }
-      .assumed span { flex: 1 1 260px; }
+      .assumed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.88rem; color: #475569; }
+      .assumed span { flex: 1 1 200px; }
       .link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 12px; padding: 0 14px; font-weight: 700; background: #eef2ff; color: #3730a3; text-decoration: none; }
       .link:hover { background: #e0e7ff; }
     `,
@@ -539,13 +536,18 @@ export class ParentDashboardPageComponent implements OnInit {
   readonly hasRated = signal<boolean | null>(null);
   private readonly rateSnoozed = signal(readSnooze() > Date.now());
 
-  /** The child who has practised most, to name in the rating ask */
+  private readonly practisedEnough = (studentId: string) => (this.summaries()[studentId]?.activeDays ?? 0) >= RATE_AFTER_DAYS;
+  /**
+   * The child named in the rating ask: the one on screen, when they have practised enough to judge.
+   * Never another child's name: with the tab on a child who hasn't, the ask has no name.
+   */
   readonly ratingChild = computed(() => {
-    const summaries = this.summaries();
-    const best = [...this.students()].sort((a, b) => (summaries[b.id]?.activeDays ?? 0) - (summaries[a.id]?.activeDays ?? 0))[0];
-    return best && (summaries[best.id]?.activeDays ?? 0) >= RATE_AFTER_DAYS ? best.name : null;
+    const shown = this.students().find((student) => student.id === this.selectedId()) ?? this.students()[0];
+    return shown && this.practisedEnough(shown.id) ? shown.name : null;
   });
-  readonly askToRate = computed(() => this.hasRated() === false && !this.rateSnoozed() && this.ratingChild() !== null);
+  /** Asked once any child has really used the app */
+  readonly askToRate = computed(() =>
+    this.hasRated() === false && !this.rateSnoozed() && this.students().some((student) => this.practisedEnough(student.id)));
 
   openReview(): void {
     this.showReview.set(true);

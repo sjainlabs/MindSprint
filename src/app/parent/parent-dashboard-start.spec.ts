@@ -80,3 +80,38 @@ describe('ParentDashboardPageComponent: getting a child started', () => {
     expect(message).toContain("tap \"I'm a student\" and type your code: K7P2QX");
   });
 });
+
+describe('ParentDashboardPageComponent: the rating ask names the child on screen', () => {
+  it('follows the selected child, and names no one when that child has not practised enough', async () => {
+    const days = (n: number) => Array.from({ length: n }, (_, i) => ({ kind: 'worksheet', at: new Date(Date.now() - i * 86_400_000).toISOString(), seconds: 600, questions: 10, correct: 8 }));
+    const api = {
+      getParentStudents: vi.fn().mockResolvedValue([
+        { id: 'mia', name: 'Mia', grade: '3', masterySummary: '', upcomingTests: [], curricula: ['us'], skillCheck: 'done' },
+        { id: 'zoe', name: 'Zoe', grade: '1', masterySummary: '', upcomingTests: [], curricula: ['us'], skillCheck: 'done' },
+      ]),
+      getActivity: vi.fn().mockImplementation(async (id: string) => ({ items: id === 'mia' ? days(5) : days(1) })),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: LearningApiService, useValue: api },
+        { provide: AuthService, useValue: { setActiveStudentId: vi.fn(), logout: vi.fn() } },
+        { provide: LearningPlanService, useValue: { proposals: vi.fn().mockResolvedValue([]) } },
+        { provide: PlacementService, useValue: { deepCheck: vi.fn().mockResolvedValue({ areas: [], placedTotal: 0, check: null }) } },
+      ],
+    });
+    const component = TestBed.runInInjectionContext(() => new ParentDashboardPageComponent());
+    await component.loadStudents();
+    await vi.waitFor(() => expect(Object.keys(component.summaries()).length).toBe(2));
+    component.hasRated.set(false);
+
+    component.select('mia');
+    expect(component.ratingChild()).toBe('Mia');
+    component.select('zoe');
+    expect(component.ratingChild()).toBeNull();
+    // Still asked: Mia has practised enough
+    expect(component.askToRate()).toBe(true);
+  });
+});
