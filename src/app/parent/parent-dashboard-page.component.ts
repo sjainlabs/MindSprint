@@ -82,10 +82,7 @@ interface DashboardStudent {
           <h1>Your children today</h1>
         </div>
         <div class="top-actions">
-          @if (students().length > 0) {
-            <button type="button" class="rate" (click)="openReview()">⭐ {{ hasRated() ? 'Your rating' : 'Rate us' }}</button>
-          }
-          <a class="report" routerLink="/feedback" [queryParams]="{ from: '/parent/dashboard' }" aria-label="Report a problem or idea" title="Report a problem or idea">🐞 Report</a>
+          <!-- Rate us and Report are in the header's Help menu -->
           <button type="button" class="logout" (click)="logout()">Log out</button>
         </div>
       </header>
@@ -330,13 +327,9 @@ interface DashboardStudent {
       .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 2px; }
       .top h1 { font-size: clamp(1.15rem, 3.6vw, 1.5rem); color: #1e1b4b; line-height: 1.25; }
       .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-      .rate { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; white-space: nowrap; }
-      .rate:hover { background: #fde68a; }
       .logout { background: #fff; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
-      .report { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 10px; background: #fff; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-      .report:hover { background: #f1f5f9; }
       .logout:hover { background: #f1f5f9; }
-      @media (max-width: 420px) { .top-actions button, .top-actions .report { padding: 8px 10px; font-size: 0.9rem; } }
+      @media (max-width: 420px) { .top-actions button { padding: 8px 10px; font-size: 0.9rem; } }
       .tabs .add-tab { flex: none; background: #fff; border: 2px dashed #c7d2fe; border-radius: 999px; padding: 8px 14px; color: #4338ca; }
       .tabs .add-tab:hover { background: #eef2ff; }
 
@@ -655,6 +648,11 @@ export class ParentDashboardPageComponent implements OnInit {
 
   ngOnInit(): void {
     void this.loadStudents();
+    // Help → Rate us opens this page with ?rate=1: show the rating form, then tidy the address
+    if (this.router.parseUrl(this.router.url).queryParams['rate'] === '1') {
+      this.openReview();
+      void this.router.navigate([], { queryParams: { rate: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
     // A failed load tries again when the parent comes back to the tab or the connection returns
     const retry = () => {
       if (!document.hidden && this.loadError() && !this.loading()) void this.loadStudents();

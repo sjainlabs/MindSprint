@@ -21,6 +21,34 @@ export class App {
   protected readonly wake = inject(ServerWakeService);
   /** "Get the app" in the header, while the app isn't installed and this device can install it */
   protected readonly install = inject(InstallService);
+  /** The header Menu (How it works, About, Contact, and for parents Report and Rate us) */
+  protected readonly helpOpen = signal(false);
+
+  protected toggleHelp(event: Event): void {
+    // Not the document listener below, which would close it again straight away
+    event.stopPropagation();
+    this.helpOpen.update((open) => !open);
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  protected closeHelp(): void {
+    this.helpOpen.set(false);
+  }
+
+  /**
+   * Where the logo goes: your own home. A child in their part of the app (or signed in alone) goes to
+   * their dashboard, a signed-in adult to theirs (parent, teacher or shared reports), a visitor to the
+   * public home page.
+   */
+  protected homeLink(): string {
+    const child = this.auth.signedInChild();
+    const adult = this.auth.isParentLoggedIn();
+    const kidArea = /^\/(student|placement|daily|practice|worksheet|tests|math-brain|math-games|abacus|facts|cards|rewards)(\/|$|\?)/.test(this.currentUrl());
+    if (child && (kidArea || !adult)) return '/student/dashboard';
+    if (adult) return this.auth.adultHome();
+    return '/';
+  }
   /** Says what a tap does, in the language the reader can read now */
   protected languageTip(): string {
     return this.language.current === 'hi' ? 'Switch to English' : 'हिन्दी में देखें · View in Hindi (Google Translate)';
