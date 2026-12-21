@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import { InstallAppComponent } from '../shared/components/install-app.component';
 import { InstallService } from '../services/install.service';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -32,7 +31,7 @@ interface Reason {
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, InstallAppComponent],
+  imports: [CommonModule, RouterLink],
   template: `
     <main class="page">
       <!-- Someone who has signed in on this device before goes straight back in -->
@@ -137,13 +136,6 @@ interface Reason {
           }
         </ol>
       </section>
-
-      <!-- Loaded when scrolled to, so it isn't in the first download -->
-      @defer (on viewport) {
-        <app-install-app />
-      } @placeholder {
-        <div aria-hidden="true"></div>
-      }
 
       <!-- Families helping families -->
       <section class="community" *ngIf="communityUrl" aria-labelledby="community-title">

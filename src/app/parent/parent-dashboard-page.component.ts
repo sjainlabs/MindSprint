@@ -14,7 +14,6 @@ import { EditChildModalComponent, EditChildPayload } from './edit-child-modal.co
 import { AccessCodeModalComponent } from './access-code-modal.component';
 import { ShareLoginComponent } from './share-login.component';
 import { RemindersCardComponent } from './reminders-card.component';
-import { InstallAppComponent } from '../shared/components/install-app.component';
 import { PlacementService } from '../services/placement.service';
 import { ReviewModalComponent } from './review-modal.component';
 import { ShareReportsModalComponent } from './share-reports-modal.component';
@@ -74,7 +73,6 @@ interface DashboardStudent {
     SpeechSupportPanelComponent,
     ShareLoginComponent,
     RemindersCardComponent,
-    InstallAppComponent,
     RouterLink,
   ],
   template: `
@@ -95,13 +93,9 @@ interface DashboardStudent {
       <!-- Asked once a child has really used the app, and not again for a while after "Not now" -->
       @if (askToRate()) {
         <section class="rate-ask" aria-labelledby="rate-ask-title">
-          <span class="rate-stars" aria-hidden="true">⭐⭐⭐⭐⭐</span>
-          <div class="rate-text">
-            <h2 id="rate-ask-title">Is MindSprint-Math helping<span translate="no">{{ ratingChild() ? ' ' + firstName(ratingChild()!) : '' }}</span>?</h2>
-            <p>Rate us in 30 seconds. Every review is read, and your ideas decide what we build next.</p>
-          </div>
+          <h2 id="rate-ask-title" class="rate-text">⭐ Is MindSprint-Math helping<span translate="no">{{ ratingChild() ? ' ' + firstName(ratingChild()!) : '' }}</span>?</h2>
           <div class="rate-actions">
-            <button type="button" class="rate-go" (click)="openReview()">⭐ Rate us</button>
+            <button type="button" class="rate-go" (click)="openReview()">Rate us</button>
             <button type="button" class="rate-later" (click)="snoozeRating()">Not now</button>
           </div>
         </section>
@@ -112,9 +106,8 @@ interface DashboardStudent {
         <p>{{ loadError() }}</p>
         <button type="button" class="open" (click)="loadStudents()">Try again</button>
       </section>
-      <!-- Install the app and phone reminders: once there's a child to be reminded about -->
+      <!-- Phone reminders, once there's a child to be reminded about; installing is the header's "Get the app" -->
       <div class="app-extras" *ngIf="!loading() && students().length > 0">
-        <app-install-app />
         <app-reminders-card />
       </div>
 
@@ -350,11 +343,8 @@ interface DashboardStudent {
       .tabs .add-tab:hover { background: #eef2ff; }
 
       /* The rating ask: warm, one tap away, easy to put off */
-      .rate-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(120deg, #fffbeb, #fef3c7); border: 2px solid #fcd34d; }
-      .rate-stars { font-size: 1.1rem; letter-spacing: 1px; }
-      .rate-text { flex: 1 1 240px; display: grid; gap: 2px; }
-      .rate-text h2 { font-size: 1.05rem; color: #78350f; }
-      .rate-text p { color: #92400e; font-size: 0.9rem; }
+      .rate-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border-radius: 14px; background: linear-gradient(120deg, #fffbeb, #fef3c7); border: 2px solid #fcd34d; }
+      .rate-text { flex: 1 1 200px; margin: 0; font-size: 0.95rem; color: #78350f; }
       .rate-actions { display: flex; gap: 8px; }
       .rate-go { background: #f59e0b; color: #1f1300; }
       .rate-go:hover { background: #d97706; }
