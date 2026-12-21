@@ -68,7 +68,26 @@ export interface PlacementSummary {
   pace: PlacementPace;
 }
 
-export type PlacementErrorCode = 'GRADE_REQUIRED' | 'NOT_IN_PROGRESS' | 'STALE_QUESTION' | 'NOT_PLACED' | 'INVALID_REQUEST';
+/** A deeper check: one question on each of a few topics the first check assumed known in one area */
+export interface DeepCheckView {
+  /** Areas that still have assumed topics */
+  areas: Array<{ area: string; placed: number }>;
+  /** Assumed topics across every area */
+  placedTotal: number;
+  check: {
+    area: string;
+    status: 'in-progress' | 'done';
+    asked: number;
+    total: number;
+    question: PlacementQuestion | null;
+    lastCorrect: boolean | null;
+    /** Topic names, once the check is done */
+    confirmed: string[];
+    toPractise: string[];
+  } | null;
+}
+
+export type PlacementErrorCode = 'GRADE_REQUIRED' | 'NOT_IN_PROGRESS' | 'STALE_QUESTION' | 'NOT_PLACED' | 'INVALID_REQUEST' | 'NOTHING_TO_CHECK';
 export type PlacementError = TestApiError<PlacementErrorCode>;
 
 export const SELF_REPORT_OPTIONS: Array<{ value: SelfReport; emoji: string; label: string }> = [
@@ -123,6 +142,23 @@ export class PlacementService {
 
   setPace(studentId: string, pace: PlacementPace): Promise<{ pace: PlacementPace }> {
     return this.call(this.http.put<{ pace: PlacementPace }>(`${this.url(studentId)}/pace`, { pace }));
+  }
+
+  deepCheck(studentId: string): Promise<DeepCheckView> {
+    return this.call(this.http.get<DeepCheckView>(`${this.url(studentId)}/deep-check`));
+  }
+
+  startDeepCheck(studentId: string, area: string): Promise<DeepCheckView> {
+    return this.call(this.http.post<DeepCheckView>(`${this.url(studentId)}/deep-check/start`, { area }));
+  }
+
+  answerDeepCheck(studentId: string, questionId: string, answer: string, timeMs: number): Promise<DeepCheckView> {
+    return this.call(this.http.post<DeepCheckView>(`${this.url(studentId)}/deep-check/answer`, { questionId, answer, timeMs }));
+  }
+
+  /** "Stop here": the answers so far still count */
+  stopDeepCheck(studentId: string): Promise<DeepCheckView> {
+    return this.call(this.http.post<DeepCheckView>(`${this.url(studentId)}/deep-check/stop`, {}));
   }
 
   private url(studentId: string): string {

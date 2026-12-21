@@ -22,6 +22,9 @@ export interface AdminChildRow {
   removedAt?: string | null;
   /** Skill bands moved from the first check to the latest, and hours practised in between */
   progress?: { checks: number; bandChange: number; hours: number } | null;
+  /** First sign-in with the login code (recorded from Dec 2026); null if never */
+  codeFirstUsedAt?: string | null;
+  skillCheck?: 'not-started' | 'in-progress' | 'done' | 'skipped';
 }
 
 export interface AdminFamilyRow {
@@ -60,6 +63,8 @@ export interface AdminReport {
     newChildrenLast7: number;
     newChildrenLast30: number;
     childrenNeverPractised: number;
+    /** Where children stop between being added and practising; missing from older servers */
+    funnel?: { added: number; codeUsed: number; opened: number; skillCheckStarted: number; skillCheckDone: number; skillCheckSkipped: number; practised: number };
     teachers: number;
     activeChildrenLast7: number;
     activeChildrenLast30: number;

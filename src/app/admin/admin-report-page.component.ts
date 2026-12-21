@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AdminFamilyRow, AdminPeriod, AdminReport, AdminReportService, AdminTrialState } from '../services/admin-report.service';
+import { AdminChildRow, AdminFamilyRow, AdminPeriod, AdminReport, AdminReportService, AdminTrialState } from '../services/admin-report.service';
 import { AdminReview, ReviewService, ReviewSummary } from '../services/review.service';
 import { AdminColumnChartComponent, ColumnPoint } from './admin-column-chart.component';
 import { AdminFeedbackComponent } from './admin-feedback.component';
@@ -72,6 +72,15 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
             <li><span class="step-value">{{ r.totals.children - r.totals.childrenNeverPractised }}</span> children practised at least once <span class="hint">({{ r.totals.childrenNeverPractised }} never)</span></li>
             <li><span class="step-value">{{ r.totals.activeChildrenLast7 }}</span> practised in the last 7 days</li>
           </ol>
+          <ng-container *ngIf="r.totals.funnel as fn">
+            <h3>From adding a child to practising</h3>
+            <ol class="steps">
+              <li><span class="step-value">{{ fn.added }}</span> children on dashboards</li>
+              <li><span class="step-value">{{ fn.opened }}</span> opened as the child <span class="hint">({{ fn.codeUsed }} with their code on their own device; codes counted from Dec 2026)</span></li>
+              <li><span class="step-value">{{ fn.skillCheckStarted }}</span> started the skill check <span class="hint">({{ fn.skillCheckDone }} finished, {{ fn.skillCheckSkipped }} skipped)</span></li>
+              <li><span class="step-value">{{ fn.practised }}</span> practised <span class="hint">({{ fn.added - fn.opened }} never opened)</span></li>
+            </ol>
+          </ng-container>
           <p class="hint">
             Trial: {{ r.totals.trial.active + r.totals.trial.warning }} on trial ({{ r.totals.trial.warning }} almost used) ·
             {{ r.totals.trial.ended + r.totals.trial.closed }} ended · {{ r.totals.trial.unlimited }} unlimited ·
@@ -176,7 +185,7 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
                     </td>
                     <td><ng-container *ngIf="first">{{ f.signedUpAt | date: 'd MMM y' }}</ng-container></td>
                     <td><ng-container *ngIf="first">{{ (f.lastSignInAt | date: 'd MMM y') ?? '—' }}</ng-container></td>
-                    <td>{{ c.name }}<ng-container *ngIf="c.removedAt"><br /><span class="pill" data-state="removed" [attr.title]="'Removed by the parent on ' + (c.removedAt | date: 'd MMM y') + '. Record and history kept.'">Removed {{ c.removedAt | date: 'd MMM' }}</span></ng-container></td>
+                    <td>{{ c.name }}<span *ngIf="!c.removedAt && c.skillCheck" class="hint"><br />{{ startedText(c) }}</span><ng-container *ngIf="c.removedAt"><br /><span class="pill" data-state="removed" [attr.title]="'Removed by the parent on ' + (c.removedAt | date: 'd MMM y') + '. Record and history kept.'">Removed {{ c.removedAt | date: 'd MMM' }}</span></ng-container></td>
                     <td>{{ gradeText(c.grade) }}</td>
                     <td>{{ (c.joinedAt | date: 'd MMM y') ?? '—' }}</td>
                     <td class="num">{{ c.hoursLast7 }}</td>
@@ -336,6 +345,13 @@ export class AdminReportPageComponent implements OnInit {
   gradeText(grade: string): string {
     if (grade === '') return '—';
     return grade === '0' || grade.toUpperCase() === 'K' ? 'K' : grade;
+  }
+
+  /** How far a child got: code used, skill check */
+  startedText(child: AdminChildRow): string {
+    const code = child.codeFirstUsedAt ? `code used ${new Date(child.codeFirstUsedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'code not used';
+    const check = { 'not-started': 'no skill check', 'in-progress': 'skill check half-way', done: 'skill check done', skipped: 'skill check skipped' }[child.skillCheck ?? 'not-started'];
+    return `${code} · ${check}`;
   }
 
   trialLabel(state: AdminTrialState): string {

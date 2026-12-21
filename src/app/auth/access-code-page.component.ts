@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { skillCheckFirst } from '../shared/utils/school-grade';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SESSION_EXPIRED_QUERY } from '../services/student-access.interceptor';
@@ -17,7 +17,7 @@ import { CommonModule } from '@angular/common';
   templateUrl: './access-code-page.component.html',
   styleUrls: ['./access-code-page.component.css'],
 })
-export class AccessCodePageComponent {
+export class AccessCodePageComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly placement = inject(PlacementService);
@@ -25,8 +25,21 @@ export class AccessCodePageComponent {
   code = '';
   errorMessage = '';
   /** Sent back here because the login needs renewing (?expired=1) */
-  readonly sessionExpired = inject(ActivatedRoute).snapshot.queryParamMap.has(SESSION_EXPIRED_QUERY);
+  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  readonly sessionExpired = this.params.has(SESSION_EXPIRED_QUERY);
   isValid = false;
+
+  /**
+   * A parent can send their child a sign-in link with the code in it (?code=K7P2QX): the code is filled
+   * in and the child goes straight in. A link with a wrong code just leaves it in the box to fix.
+   */
+  ngOnInit(): void {
+    const fromLink = (this.params.get('code') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, ANALYST_CODE_LENGTH);
+    if (!fromLink) return;
+    this.code = fromLink;
+    this.isValid = this.code.length === STUDENT_CODE_LENGTH || this.isAnalystCode;
+    if (this.isValid) void this.submitCode();
+  }
 
   /**
    * Reads the box itself: with ngModel the (input) handler ran before the model updated, so it

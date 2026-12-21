@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { PlacementService } from '../services/placement.service';
 import { AuthService } from '../services/auth.service';
 import { AccessCodePageComponent } from './access-code-page.component';
 
@@ -78,4 +79,37 @@ describe('AccessCodePageComponent', () => {
     await fixture.whenStable();
     expect(login).toHaveBeenCalledWith('K7P2QX');
   });
+
+  describe('opened from a sign-in link a parent sent', () => {
+    function openWith(code: string) {
+      login = vi.fn().mockResolvedValue({ id: 's1', grade: '3' });
+      TestBed.configureTestingModule({
+        imports: [AccessCodePageComponent],
+        providers: [
+          provideRouter([]),
+          { provide: AuthService, useValue: { loginStudentWithCode: login } },
+          { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ code }) } } },
+          { provide: PlacementService, useValue: { get: vi.fn().mockResolvedValue({ status: 'not-started' }) } },
+        ],
+      });
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const fixture = TestBed.createComponent(AccessCodePageComponent);
+      fixture.detectChanges();
+      return { fixture, navigate };
+    }
+
+    it('fills in the code and signs the child straight in, to the skill check the first time', async () => {
+      const { fixture, navigate } = openWith('k7p2qx');
+      expect(fixture.componentInstance.code).toBe('K7P2QX');
+      expect(login).toHaveBeenCalledWith('K7P2QX');
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith(['/placement']));
+    });
+
+    it('leaves a short code in the box to fix instead of trying it', () => {
+      const { fixture } = openWith('K7P');
+      expect(fixture.componentInstance.code).toBe('K7P');
+      expect(login).not.toHaveBeenCalled();
+    });
+  });
 });
+

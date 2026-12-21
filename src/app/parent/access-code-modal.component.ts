@@ -1,16 +1,20 @@
 import { CommonModule } from '@angular/common';
+import { ShareLoginComponent } from './share-login.component';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'app-access-code-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ShareLoginComponent],
   template: `
     <div class="backdrop" (click)="closed.emit()">
       <section class="modal" role="dialog" aria-labelledby="code-title" (click)="$event.stopPropagation()">
         <h2 id="code-title">{{ childName ? childName + "'s login code" : 'Student Access Code' }}</h2>
-        <p>Your child signs in with this code on their own device.</p>
+        <p>On their own device, your child taps the link you send, or opens the site, taps "I'm a student" and types this code.</p>
         <p class="code" translate="no">{{ code }}</p>
+        <div class="send">
+          <app-share-login [code]="code" [childName]="childName || 'your child'" [showCode]="false" />
+        </div>
         @if (offerSkillCheck) {
           <div class="next">
             <p class="next-title">🧭 Best first step: the skill check</p>
@@ -36,6 +40,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
       .next-title { font-weight: 800; color: #4c1d95; }
       .next-text { font-size: 0.92rem; }
       .start { background: #6d28d9; }
+      .send { text-align: left; }
       h2, p { margin: 0; }
       p { color: #334155; }
     `,

@@ -12,6 +12,8 @@ import {
 import { AddStudentModalComponent, AddStudentPayload } from './add-student-modal.component';
 import { EditChildModalComponent, EditChildPayload } from './edit-child-modal.component';
 import { AccessCodeModalComponent } from './access-code-modal.component';
+import { ShareLoginComponent } from './share-login.component';
+import { PlacementService } from '../services/placement.service';
 import { ReviewModalComponent } from './review-modal.component';
 import { ShareReportsModalComponent } from './share-reports-modal.component';
 import { TeachersModalComponent } from './teachers-modal.component';
@@ -51,6 +53,8 @@ interface DashboardStudent {
   skillCheck?: 'not-started' | 'done' | 'skipped';
   skillBand?: { grade: number; schoolGrade: number; checkedAt: string };
   speech?: SpeechSupport;
+  /** The last code sign-in on the child's own device, or null */
+  signedInAt?: string | null;
 }
 
 @Component({
@@ -66,6 +70,7 @@ interface DashboardStudent {
     TeachersModalComponent,
     TrialBannerComponent,
     SpeechSupportPanelComponent,
+    ShareLoginComponent,
     RouterLink,
   ],
   template: `
@@ -142,7 +147,8 @@ interface DashboardStudent {
               <summary [attr.aria-label]="'More for ' + student.name">⋯</summary>
               <div class="menu-list" role="menu">
                 <button role="menuitem" (click)="menu.open = false; openEdit(student)">✏️ Edit child</button>
-                <button role="menuitem" (click)="menu.open = false; generateAccessCode(student)">🔑 New login code</button>
+                <button role="menuitem" (click)="menu.open = false; showAccessCode(student)">🔑 Login code</button>
+                <button role="menuitem" (click)="menu.open = false; generateAccessCode(student)">🔄 New login code (the old one stops working)</button>
                 <button role="menuitem" (click)="menu.open = false; teachersFor.set(student)">👩‍🏫 Teachers</button>
                 <button role="menuitem" (click)="menu.open = false; sharingStudent.set(student)">👪 Share reports</button>
                 <button role="menuitem" class="danger" (click)="menu.open = false; removing.set(student)">🗑️ Remove child</button>
@@ -161,7 +167,27 @@ interface DashboardStudent {
           </div>
         </div>
 
-        <div class="todo" *ngIf="wantsSkillCheck(student)">
+        <!-- Added but never used: the two ways to begin, so a parent who closed the code isn't stuck -->
+        <div class="start-box" *ngIf="notStarted(student)">
+          <p class="start-title">
+            <ng-container *ngIf="student.signedInAt; else neverSignedIn">👋 <span translate="no">{{ firstName(student.name) }}</span> signed in {{ signedInText(student.signedInAt) }} but hasn't practised yet.</ng-container>
+            <ng-template #neverSignedIn>👋 <span translate="no">{{ firstName(student.name) }}</span> hasn't started yet. Two ways to begin:</ng-template>
+          </p>
+          <div class="ways">
+            <div class="way">
+              <strong>On this device</strong>
+              <span>Sit with <span translate="no">{{ firstName(student.name) }}</span> and start {{ wantsSkillCheck(student) ? 'the skill check: about 20 questions, no timer' : 'practising' }}.</span>
+              <button type="button" class="todo-go" (click)="wantsSkillCheck(student) ? startSkillCheck(student) : openStudentView(student)">Start now ▶</button>
+            </div>
+            <div class="way" *ngIf="student.accessCode">
+              <strong>On <span translate="no">{{ firstName(student.name) }}</span>'s own device</strong>
+              <span>Send them the link: tapping it signs them in.</span>
+              <app-share-login [code]="student.accessCode" [childName]="firstName(student.name)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="todo" *ngIf="wantsSkillCheck(student) && !notStarted(student)">
           <span class="todo-icon" aria-hidden="true">💡</span>
           <div class="todo-text">
             <strong>Find <span translate="no">{{ firstName(student.name) }}</span>'s skill band</strong>
@@ -194,6 +220,14 @@ interface DashboardStudent {
             <span class="band-due" *ngIf="recheckDue(band.checkedAt)">🔔 4 weeks since the last check: an optional re-check shows the progress</span>
           </span>
           <button type="button" class="band-btn" [class.due]="recheckDue(band.checkedAt)" (click)="startSkillCheck(student, true)">{{ recheckDue(band.checkedAt) ? 'Re-check now' : 'Check again' }}</button>
+        </div>
+        <!-- The first check counts topics below the band as known; say so, and offer to confirm them now -->
+        <div class="assumed" *ngIf="student.skillBand && placedTotals()[student.id] !== undefined">
+          <ng-container *ngIf="placedTotals()[student.id]! > 0; else allConfirmed">
+            <span>🔎 {{ placedTotals()[student.id] }} {{ placedTotals()[student.id] === 1 ? 'topic' : 'topics' }} below the band counted as known. Each is confirmed when it comes up in the Daily Challenge, or now with a deeper check (about 8 questions per area).</span>
+            <button type="button" class="band-btn" (click)="openDeepCheck(student)">Check in detail</button>
+          </ng-container>
+          <ng-template #allConfirmed><span>✅ Every topic below the band has been confirmed.</span></ng-template>
         </div>
 
         <app-trial-banner [studentId]="student.id" [compact]="true" />
@@ -404,6 +438,15 @@ interface DashboardStudent {
       .more[open] summary::after { content: ' ▾'; }
       .more-body { padding-top: 8px; }
       .links { display: flex; flex-wrap: wrap; gap: 8px; }
+      .start-box { display: grid; gap: 10px; border: 2px solid #c4b5fd; background: #f5f3ff; border-radius: 14px; padding: 12px 14px; }
+      .start-title { margin: 0; font-weight: 800; color: #4c1d95; }
+      .ways { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+      .way { display: grid; gap: 6px; align-content: start; background: #fff; border-radius: 12px; padding: 10px 12px; }
+      .way strong { color: #1e1b4b; }
+      .way > span { color: #475569; font-size: 0.92rem; }
+      .way .todo-go { justify-self: start; }
+      .assumed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.9rem; color: #475569; }
+      .assumed span { flex: 1 1 260px; }
       .link { display: inline-flex; align-items: center; min-height: 44px; border-radius: 12px; padding: 0 14px; font-weight: 700; background: #eef2ff; color: #3730a3; text-decoration: none; }
       .link:hover { background: #e0e7ff; }
     `,
@@ -445,6 +488,44 @@ export class ParentDashboardPageComponent implements OnInit {
   readonly curriculaText = curriculaText;
   readonly lastPractised = (day: string | null) => lastPractised(day);
   private readonly plans = inject(LearningPlanService);
+
+  private readonly placement = inject(PlacementService);
+  /** Topics the skill check counted as known and nothing has confirmed yet, by child; missing until loaded */
+  readonly placedTotals = signal<Record<string, number>>({});
+
+  /**
+   * Added but never used: no practice and no finished skill check. Only once the week has loaded, so
+   * a child who practises isn't shown as not started while it loads.
+   */
+  notStarted(student: DashboardStudent): boolean {
+    const summary = this.summaries()[student.id];
+    return !!summary && !summary.lastDay && student.skillCheck !== 'done';
+  }
+
+  /** "today", "yesterday" or "on 3 Dec" */
+  signedInText(at: string): string {
+    const days = Math.floor((Date.now() - Date.parse(at)) / 86_400_000);
+    if (!Number.isFinite(days)) return '';
+    if (days <= 0) return 'today';
+    if (days === 1) return 'yesterday';
+    return `on ${new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
+  }
+
+  /** The current code, without making a new one */
+  showAccessCode(student: DashboardStudent): void {
+    if (!student.accessCode) {
+      void this.generateAccessCode(student);
+      return;
+    }
+    this.codeFor.set(student);
+    this.activeAccessCode.set(student.accessCode);
+  }
+
+  /** Opens the app as the child on the deeper check */
+  async openDeepCheck(student: DashboardStudent): Promise<void> {
+    this.authService.setActiveStudentId(student.id);
+    await this.router.navigate(['/placement/deep-check']);
+  }
 
   /** Each child's week at a glance, by id; missing until it loads (or when reports are closed) */
   readonly summaries = signal<Record<string, ChildSummary>>({});
@@ -557,6 +638,10 @@ export class ParentDashboardPageComponent implements OnInit {
           ]);
           const summary = summariseChild(activity?.items ?? [], proposals ?? []);
           this.summaries.update((all) => ({ ...all, [student.id]: summary }));
+          if (student.skillBand) {
+            const deep = await this.placement.deepCheck(student.id).catch(() => null);
+            if (deep) this.placedTotals.update((all) => ({ ...all, [student.id]: deep.placedTotal }));
+          }
         } catch {
           // No summary for this child; the rest of the card still works
         }
@@ -726,6 +811,7 @@ export class ParentDashboardPageComponent implements OnInit {
       skillCheck: student.skillCheck,
       skillBand: student.skillBand,
       speech: student.speech,
+      signedInAt: student.signedInAt ?? null,
     };
   }
 

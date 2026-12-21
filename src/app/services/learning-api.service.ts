@@ -32,6 +32,8 @@ export interface ParentStudentSummary {
   skillBand?: { grade: number; schoolGrade: number; checkedAt: string };
   /** Speaking help for a child with speech difficulties; all off by default */
   speech?: { mic: boolean; takeMyTime: boolean; slowVoice: boolean };
+  /** The last time the child signed in with their code; null if never (or before this was recorded) */
+  signedInAt?: string | null;
 }
 
 export interface ParentStudentsResponse {

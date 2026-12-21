@@ -62,6 +62,8 @@ export const routes: Routes = [
   // The learning plan. Parents open it from their dashboard with ?studentId=…, which the guard allows.
   { path: 'student/dashboard', canActivate: [studentAuthGuard], loadComponent: () => import('./student/student-dashboard-page.component').then((m) => m.StudentDashboardPageComponent) },
   // First-time placement check (?restart=1 runs it again).
+  // Deeper check on one area's assumed topics (?area= starts one); before 'placement' is fine, paths match exactly
+  { path: 'placement/deep-check', canActivate: [studentAuthGuard], loadComponent: () => import('./placement/deep-check-page.component').then((m) => m.DeepCheckPageComponent) },
   { path: 'placement', canActivate: [studentAuthGuard], loadComponent: () => import('./placement/placement-page.component').then((m) => m.PlacementPageComponent) },
   { path: 'student/topics', canActivate: [studentAuthGuard], loadComponent: () => import('./student/plan-topics-page.component').then((m) => m.PlanTopicsPageComponent) },
   { path: 'onboarding/grade-selection', canActivate: [studentAuthGuard], component: GradeSelectionPageComponent },

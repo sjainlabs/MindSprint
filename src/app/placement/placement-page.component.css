@@ -42,3 +42,6 @@
 .strands li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e2e8f0; padding: 6px 0; }
 .strand-name { flex: 1; font-weight: 700; color: #1e293b; }
 .strand-grade { font-weight: 800; color: #4338ca; white-space: nowrap; }
+
+/* Offer of a deeper check after the result */
+.deeper p { margin: 0; color: #334155; }
