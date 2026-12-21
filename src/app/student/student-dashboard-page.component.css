@@ -92,3 +92,25 @@
 .recheck-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
 .recheck .later { border: 0; background: transparent; color: #e0e7ff; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 8px 6px; }
 .recheck .later:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* The child's next step: the one big thing to do */
+.next-step { display: grid; gap: 8px; padding: 18px 20px; border-radius: 22px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; box-shadow: 0 14px 30px rgba(79, 70, 229, 0.3); }
+.next-step h2 { margin: 0; font-size: 1.4rem; font-weight: 900; }
+.ns-kicker { margin: 0; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.9; }
+.ns-reason { margin: 0; opacity: 0.92; }
+.ns-go { justify-self: start; margin-top: 4px; display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border: 0; border-radius: 16px; background: #facc15; color: #1e1b4b; font: inherit; font-size: 1.1rem; font-weight: 900; text-decoration: none; cursor: pointer; box-shadow: 0 6px 0 #ca8a04; }
+.ns-go:active { transform: translateY(3px); box-shadow: 0 3px 0 #ca8a04; }
+.ns-go:disabled { opacity: 0.7; }
+.ns-go:focus-visible, .ns-also:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+.ns-also { color: #fff; font-weight: 800; }
+
+/* First visits: what each part of the page is for */
+.new-here { display: grid; gap: 10px; padding: 16px 18px; border-radius: 20px; background: #fffbeb; border: 2px solid #fde68a; color: #422006; }
+.new-here h2 { margin: 0; font-size: 1.15rem; font-weight: 900; }
+.nh-badge { margin: 0; justify-self: start; padding: 4px 10px; border-radius: 999px; background: #facc15; color: #1e1b4b; font-weight: 900; font-size: 0.85rem; }
+.nh-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nh-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.nh-icon { font-size: 1.3rem; flex: none; }
+.nh-done { justify-self: start; min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: #2563eb; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.tour-link { min-height: 40px; padding: 0 12px; border: 2px solid #fde68a; border-radius: 999px; background: #fffbeb; color: #78350f; font: inherit; font-weight: 800; cursor: pointer; }
+.nh-done:focus-visible, .tour-link:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }

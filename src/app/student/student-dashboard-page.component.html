@@ -1,6 +1,9 @@
 <main class="page dash">
   <div class="row-between">
     <h1>{{ teacherView ? '👩‍🏫 Learning plan' : parentMode() ? '👪 Learning plan' : '🏠 My dashboard' }}</h1>
+    @if (canAct() && !parentMode() && !tourOpen()) {
+      <button type="button" class="tour-link" (click)="tourOpen.set(true)">❓ What can I do here?</button>
+    }
     @if (parentLoggedIn && !teacherView) {
       <div class="toggle" role="group" aria-label="Who is looking">
         <button type="button" [class.active]="!parentMode()" [attr.aria-pressed]="!parentMode()" (click)="setParentMode(false)">Kid</button>
@@ -32,6 +35,47 @@
   @if (canAct() && !parentMode()) {
     <app-trial-banner [studentId]="studentId()" />
     <app-rewards-bar />
+  }
+
+  <!-- The child's one clear thing to do: their next worksheet (the skill check comes first, above, until done) -->
+  @if (canAct() && !parentMode() && phase() === 'ready' && plan(); as p) {
+    @if (p.placement || !skillCheckFirst()) {
+      <section class="next-step" aria-labelledby="next-step-title">
+        <p class="ns-kicker">⭐ Your next step</p>
+        @if (p.nextWorksheet; as next) {
+          <h2 id="next-step-title">{{ next.topicName }}</h2>
+          <p class="ns-reason">{{ next.reason }}</p>
+          <button type="button" class="ns-go" [disabled]="opening() === 'next'" (click)="startNext()">
+            {{ opening() === 'next' ? 'Opening…' : nextButtonLabel(next.type) }}
+          </button>
+        } @else {
+          <h2 id="next-step-title">Pick a worksheet to start</h2>
+          <p class="ns-reason">Practise any topic you like. Your plan fills in from what you do.</p>
+          <a routerLink="/practice/hub" class="ns-go">📝 Choose a worksheet</a>
+        }
+        @if (reviewReady()) {
+          <a routerLink="/tests" class="ns-also">📅 Your review test is ready too →</a>
+        }
+      </section>
+    }
+  }
+
+  <!-- First visits: what each part of the page is for -->
+  @if (canAct() && !parentMode() && tourOpen()) {
+    <section class="new-here" aria-labelledby="new-here-title">
+      <p class="nh-badge">👋 New here?</p>
+      <h2 id="new-here-title">Here's what you can do</h2>
+      <ul class="nh-list">
+        <li><span class="nh-icon" aria-hidden="true">📝</span><span><strong>Practice worksheets</strong>: your main practice. Start with <em>Your next step</em> above; it picks the right topic for you.</span></li>
+        <li><span class="nh-icon" aria-hidden="true">🔥</span><span><strong>Daily challenge</strong>: a few quick questions every day, so you never forget what you learned.</span></li>
+        <li><span class="nh-icon" aria-hidden="true">🎯</span><span><strong>Tests</strong>: show what you know. Tests from your parent or teacher appear here too.</span></li>
+        <li><span class="nh-icon" aria-hidden="true">📘</span><span><strong>Study guides</strong>: stuck? Tricks, worked examples and short videos for every topic.</span></li>
+        <li><span class="nh-icon" aria-hidden="true">🎮</span><span><strong>Math Brain and games</strong>: tables, facts, flash cards and abacus.</span></li>
+        <li><span class="nh-icon" aria-hidden="true">⭐</span><span><strong>Rewards</strong>: earn stars for practice and swap them in the reward shop.</span></li>
+        <li><span class="nh-icon" aria-hidden="true">📋</span><span><strong>My learning plan</strong>: tap it to see your level, what's next and how you're doing.</span></li>
+      </ul>
+      <button type="button" class="nh-done" (click)="closeTour()">Got it, let's go! 🚀</button>
+    </section>
   }
 
   <!-- Placement: offered until done; afterwards, where it placed the kid -->
