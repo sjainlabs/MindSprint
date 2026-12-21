@@ -1,4 +1,5 @@
-import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, isDevMode, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideServiceWorker } from '@angular/service-worker';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withHashLocation, withInMemoryScrolling } from '@angular/router';
 
@@ -7,6 +8,7 @@ import { rewardsRefreshInterceptor } from './services/rewards-refresh.intercepto
 import { analystInterceptor } from './analyst/analyst.interceptor';
 import { studentAccessInterceptor } from './services/student-access.interceptor';
 import { JourneyService } from './services/journey.service';
+import { keepFocusedInputVisible } from './shared/keyboard-visibility';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,5 +17,9 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([studentAccessInterceptor, analystInterceptor, rewardsRefreshInterceptor])),
     // Pages opened, for the server's journey log
     provideAppInitializer(() => void inject(JourneyService)),
+    // iPad and iPhone keyboards cover the page: keep the answer box being typed in above them
+    provideAppInitializer(() => void keepFocusedInputVisible()),
+    // Installable app and phone reminders; registered once the app has settled, so it never slows the first load
+    provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' }),
   ]
 };

@@ -13,6 +13,8 @@ import { AddStudentModalComponent, AddStudentPayload } from './add-student-modal
 import { EditChildModalComponent, EditChildPayload } from './edit-child-modal.component';
 import { AccessCodeModalComponent } from './access-code-modal.component';
 import { ShareLoginComponent } from './share-login.component';
+import { RemindersCardComponent } from './reminders-card.component';
+import { InstallAppComponent } from '../shared/components/install-app.component';
 import { PlacementService } from '../services/placement.service';
 import { ReviewModalComponent } from './review-modal.component';
 import { ShareReportsModalComponent } from './share-reports-modal.component';
@@ -71,6 +73,8 @@ interface DashboardStudent {
     TrialBannerComponent,
     SpeechSupportPanelComponent,
     ShareLoginComponent,
+    RemindersCardComponent,
+    InstallAppComponent,
     RouterLink,
   ],
   template: `
@@ -108,6 +112,12 @@ interface DashboardStudent {
         <p>{{ loadError() }}</p>
         <button type="button" class="open" (click)="loadStudents()">Try again</button>
       </section>
+      <!-- Install the app and phone reminders: once there's a child to be reminded about -->
+      <div class="app-extras" *ngIf="!loading() && students().length > 0">
+        <app-install-app [compact]="true" />
+        <app-reminders-card />
+      </div>
+
       <section class="card empty" *ngIf="!loading() && !loadError() && students().length === 0">
         <p><strong>Add your first child</strong> to get their login code and find their skill band.</p>
         <button type="button" class="open" (click)="showAddStudent.set(true)">＋ Add child</button>
@@ -438,6 +448,8 @@ interface DashboardStudent {
       .more[open] summary::after { content: ' ▾'; }
       .more-body { padding-top: 8px; }
       .links { display: flex; flex-wrap: wrap; gap: 8px; }
+      .app-extras { display: grid; gap: 10px; }
+      .app-extras:empty { display: none; }
       .start-box { display: grid; gap: 10px; border: 2px solid #c4b5fd; background: #f5f3ff; border-radius: 14px; padding: 12px 14px; }
       .start-title { margin: 0; font-weight: 800; color: #4c1d95; }
       .ways { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

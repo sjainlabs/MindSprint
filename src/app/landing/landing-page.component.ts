@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { InstallAppComponent } from '../shared/components/install-app.component';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WHATSAPP_COMMUNITY_URL, isWhatsAppInvite } from '../shared/community';
@@ -30,7 +31,7 @@ interface Reason {
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, InstallAppComponent],
   template: `
     <main class="page">
       <!-- Someone who has signed in on this device before goes straight back in -->
@@ -132,6 +133,8 @@ interface Reason {
           }
         </ol>
       </section>
+
+      <app-install-app />
 
       <!-- Families helping families -->
       <section class="community" *ngIf="communityUrl" aria-labelledby="community-title">
