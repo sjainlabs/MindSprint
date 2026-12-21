@@ -51,8 +51,7 @@ interface Reason {
             A 10-minute check finds their level, a few minutes a day builds from there, and AI finds <em>why</em> they lose marks.
             <span class="wide-only">Every two weeks it suggests what to work on next, and you decide.</span>
           </p>
-          <!-- How it works and About us are in the header's Menu; here, only the way in -->
-          <a routerLink="/study-guides" class="explore">Just looking? Try a study guide, no sign-up needed →</a>
+          <!-- How it works and About us are in the header's Menu; the way in is the box beside this -->
           <ul class="facts" aria-label="At a glance">
             <li>📚 370+ topics, India (CBSE) &amp; US, K–12</li>
             <li>🧭 10-minute skill check</li>
@@ -80,6 +79,7 @@ interface Reason {
             <a routerLink="/auth/parent-login" [queryParams]="{ role: 'teacher' }">👩‍🏫 Teacher or tutor</a>
             <a routerLink="/auth/parent-login" [queryParams]="{ role: 'viewer' }">👵 Family &amp; friends</a>
           </p>
+          <a routerLink="/study-guides" class="explore">Just looking? Try a study guide, no sign-up needed →</a>
         </aside>
       </section>
 
@@ -181,19 +181,19 @@ interface Reason {
       .facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
       .facts li { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 1px solid #e0e7ff; font-size: 0.85rem; font-weight: 600; color: #334155; }
 
-      .signin { display: grid; gap: 10px; align-content: start; background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1); border: 1px solid #e2e8f0; }
-      .signin h2 { font-size: 1.1rem; color: #1e1b4b; }
-      .door { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; border-radius: 16px; text-decoration: none; color: #fff; }
+      .signin { display: grid; gap: 8px; align-content: start; background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1); border: 1px solid #e2e8f0; }
+      .signin h2 { font-size: 1rem; color: #1e1b4b; }
+      .door { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border-radius: 14px; text-decoration: none; color: #fff; }
       .door.parent { background: linear-gradient(120deg, #2563eb, #4f46e5); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); }
       .door.child { background: linear-gradient(120deg, #f59e0b, #f97316); box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28); }
       .door:hover { filter: brightness(1.06); }
       .door:focus-visible, .get-app-cta:focus-visible, .others a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-      .icon { flex: none; font-size: 1.8rem; }
+      .icon { flex: none; font-size: 1.3rem; }
       .text { display: grid; gap: 2px; min-width: 0; flex: 1; }
-      .who { font-weight: 900; font-size: 1.15rem; }
-      .what { font-size: 0.85rem; font-weight: 600; opacity: 0.95; }
-      .go { flex: none; font-weight: 900; font-size: 1.3rem; }
-      .get-app-cta { min-height: 44px; border-radius: 14px; background: #fff; color: #1e3a8a; border: 2px solid #c7d2fe; font: inherit; font-weight: 800; cursor: pointer; }
+      .who { font-weight: 900; font-size: 1.02rem; line-height: 1.2; }
+      .what { font-size: 0.8rem; font-weight: 600; opacity: 0.95; }
+      .go { flex: none; font-weight: 900; font-size: 1.1rem; }
+      .get-app-cta { min-height: 42px; border-radius: 12px; background: #fff; color: #1e3a8a; border: 2px solid #c7d2fe; font: inherit; font-weight: 800; cursor: pointer; }
       .others { margin: 0; font-size: 0.85rem; color: #64748b; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
       .others a { color: #4338ca; font-weight: 700; text-decoration: none; padding: 6px 0; }
       .others a:hover { text-decoration: underline; }
