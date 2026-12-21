@@ -83,7 +83,7 @@
               #partInput
               type="text"
               class="answer-input qr-part-input"
-              inputmode="text"
+              [attr.inputmode]="usePad() ? 'none' : 'text'"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
@@ -110,7 +110,7 @@
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
-        [attr.inputmode]="spec().inputMode"
+        [attr.inputmode]="usePad() ? 'none' : spec().inputMode"
         [attr.aria-describedby]="uid + '-prompt' + (spec().hint ? ' ' + uid + '-hint' : '')"
         [value]="answerText"
         [placeholder]="question.placeholder ?? 'Type your answer'"
@@ -120,13 +120,28 @@
     }
   }
 
+  <!-- Phones and tablets: an on-screen number pad instead of the system keyboard, which can cover half an iPad -->
+  @if (padAvailable()) {
+    @if (usePad()) {
+      <div class="qr-numpad" role="group" aria-label="Number pad">
+        @for (k of numberKeys; track k) {
+          <button type="button" class="qr-numkey" (pointerdown)="keepFocus($event)" (click)="padType(k)">{{ k }}</button>
+        }
+        <button type="button" class="qr-numkey sym" aria-label="Minus sign" (pointerdown)="keepFocus($event)" (click)="padType('-')">−</button>
+        <button type="button" class="qr-numkey sym" aria-label="Fraction bar" (pointerdown)="keepFocus($event)" (click)="padType('/')">/</button>
+        <button type="button" class="qr-numkey sym" aria-label="Delete" (pointerdown)="keepFocus($event)" (click)="padBackspace()">⌫</button>
+      </div>
+    }
+    <button type="button" class="qr-pad-toggle" (click)="togglePad()">{{ usePad() ? '⌨ Use keyboard' : '🔢 Use number pad' }}</button>
+  }
+
   }
 
   <app-mic-button (heardAnswer)="onSpoken($event)" />
 
-  @if (spec().kind !== 'dots' && !tapChoices() && !tapNumber() && spec().helperKeys.length) {
+  @if (spec().kind !== 'dots' && !tapChoices() && !tapNumber() && helperKeys().length) {
     <div class="qr-keys" role="group" aria-label="Maths symbols">
-      @for (k of spec().helperKeys; track k.label) {
+      @for (k of helperKeys(); track k.label) {
         <button
           type="button"
           class="qr-key"

@@ -9,6 +9,7 @@ import { analystInterceptor } from './analyst/analyst.interceptor';
 import { studentAccessInterceptor } from './services/student-access.interceptor';
 import { JourneyService } from './services/journey.service';
 import { keepFocusedInputVisible } from './shared/keyboard-visibility';
+import { InstallService } from './services/install.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,6 +20,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => void inject(JourneyService)),
     // iPad and iPhone keyboards cover the page: keep the answer box being typed in above them
     provideAppInitializer(() => void keepFocusedInputVisible()),
+    // Listening from the start: Chrome says once, early, that the app can be installed
+    provideAppInitializer(() => void inject(InstallService)),
     // Installable app and phone reminders; registered once the app has settled, so it never slows the first load
     provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' }),
   ]

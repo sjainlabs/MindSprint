@@ -19,6 +19,24 @@ import { QuestionVisualComponent } from '../shared/components/question-visual.co
 
 let nextId = 0;
 
+/** Keys the on-screen pad always has, so the prompt's maths keys don't repeat them */
+const PAD_SYMBOLS = new Set(['-', '/', '.', ',']);
+const PAD_KEY = 'mindsprint.answerInput';
+const readPadPreference = (): string | null => {
+  try {
+    return localStorage.getItem(PAD_KEY);
+  } catch {
+    return null;
+  }
+};
+const savePadPreference = (value: 'pad' | 'keyboard'): void => {
+  try {
+    localStorage.setItem(PAD_KEY, value);
+  } catch {
+    // Remembered for this question only
+  }
+};
+
 @Component({
   selector: 'app-question-renderer',
   imports: [CommonModule, FormsModule, VerticalMultiplicationComponent, MathTextComponent, MicButtonComponent, QuestionVoiceComponent, QuestionVisualComponent],
@@ -78,6 +96,50 @@ export class QuestionRendererComponent {
   /** Keyboard, helper keys and hint for this question, chosen from its prompt. */
   readonly spec = computed(() => inputSpecFor(this.questionSignal()?.prompt ?? ''));
 
+  /* ---------------- On-screen number pad (phones and tablets) ---------------- */
+
+  /** A touch screen with no mouse: phones and iPads, where the system keyboard covers much of the page */
+  private readonly touch = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+  /** The child chose the keyboard (remembered on this device) */
+  private readonly preferKeyboard = signal(readPadPreference() === 'keyboard');
+  /** Answers with letters (x ≤ 5, a word, true or false) need the keyboard */
+  private readonly needsLetters = computed(() =>
+    this.spec().kind === 'inequality' || /\b(which|name|word|spell|true or false)\b/i.test(this.questionSignal()?.prompt ?? ''));
+  /** The pad, or the switch back to it: typed answers on a touch screen, not Kindergarten's own pads */
+  readonly padAvailable = computed(() => this.touch && !this.tapChoices() && !this.tapNumber() && this.spec().kind !== 'dots');
+  readonly usePad = computed(() => this.padAvailable() && !this.preferKeyboard() && !this.needsLetters());
+  readonly numberKeys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', '.'];
+  /** The prompt's maths keys, less the ones the pad already has */
+  readonly helperKeys = computed(() =>
+    this.usePad() ? this.spec().helperKeys.filter((k) => !PAD_SYMBOLS.has(k.insert)) : this.spec().helperKeys);
+
+  togglePad(): void {
+    const keyboard = this.usePad();
+    this.preferKeyboard.set(keyboard);
+    savePadPreference(keyboard ? 'keyboard' : 'pad');
+    // Straight into the box, so the keyboard opens
+    if (keyboard) setTimeout(() => this.answerBox()?.focus());
+  }
+
+  padType(text: string): void {
+    this.insertKey({ label: text, insert: text, aria: text });
+  }
+
+  padBackspace(): void {
+    const el = this.answerBox();
+    if (!el) return;
+    const end = el.selectionEnd ?? el.value.length;
+    const start = el.selectionStart !== null && el.selectionStart !== end ? el.selectionStart : Math.max(0, end - 1);
+    el.value = el.value.slice(0, start) + el.value.slice(end);
+    el.setSelectionRange(start, start);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  /** The box keys type into: the last one focused if still on screen, else the first */
+  private answerBox(): HTMLInputElement | null {
+    return this.target?.isConnected ? this.target : this.host.nativeElement.querySelector<HTMLInputElement>('input.answer-input');
+  }
+
   /** The input the helper keys type into (the last one focused). */
   private target: HTMLInputElement | null = null;
 
@@ -128,11 +190,7 @@ export class QuestionRendererComponent {
   }
 
   insertKey(key: HelperKey) {
-    // The last focused box if it's still on screen, otherwise the first answer box.
-    const el =
-      this.target?.isConnected
-        ? this.target
-        : this.host.nativeElement.querySelector<HTMLInputElement>('input.answer-input');
+    const el = this.answerBox();
     if (!el) return;
     const start = el.selectionStart ?? el.value.length;
     const end = el.selectionEnd ?? el.value.length;

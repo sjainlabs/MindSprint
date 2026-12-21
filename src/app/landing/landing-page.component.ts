@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { InstallAppComponent } from '../shared/components/install-app.component';
+import { InstallService } from '../services/install.service';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WHATSAPP_COMMUNITY_URL, isWhatsAppInvite } from '../shared/community';
@@ -65,6 +66,9 @@ interface Reason {
             <a routerLink="/how-it-works" class="btn ghost">See how it works</a>
             <a routerLink="/about" class="btn ghost">About us</a>
           </div>
+          @if (install.available()) {
+            <button type="button" class="btn get-app-cta" (click)="install.install()">📲 Get the free app</button>
+          }
           <a routerLink="/study-guides" class="explore">Just looking? Try a study guide, no sign-up needed →</a>
           <ul class="facts" aria-label="At a glance">
             <li>📚 370+ topics, India (CBSE) &amp; US, K–12</li>
@@ -134,7 +138,12 @@ interface Reason {
         </ol>
       </section>
 
-      <app-install-app />
+      <!-- Loaded when scrolled to, so it isn't in the first download -->
+      @defer (on viewport) {
+        <app-install-app />
+      } @placeholder {
+        <div aria-hidden="true"></div>
+      }
 
       <!-- Families helping families -->
       <section class="community" *ngIf="communityUrl" aria-labelledby="community-title">
@@ -182,6 +191,7 @@ interface Reason {
       .sub { font-size: 1.08rem; line-height: 1.6; color: #334155; max-width: 60ch; }
       .sub em { font-style: normal; font-weight: 800; color: #4f46e5; }
       .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+      .get-app-cta { justify-self: start; background: #fff; color: #1e3a8a; border: 2px solid #c7d2fe; cursor: pointer; }
       .explore { color: #4338ca; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
       .explore:hover { text-decoration: underline; }
 
@@ -292,6 +302,8 @@ interface Reason {
   ],
 })
 export class LandingPageComponent {
+  /** "Get the free app" under the main buttons, while this device can install it */
+  readonly install = inject(InstallService);
   private readonly auth = inject(AuthService);
   /** A child signed in with their code on this device */
   readonly child = this.auth.signedInChild();

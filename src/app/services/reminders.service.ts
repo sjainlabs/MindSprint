@@ -3,6 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { SwPush } from '@angular/service-worker';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { isAppleMobile, isInstalled } from '../shared/device';
+
+export { isAppleMobile, isInstalled };
 
 /**
  * Where reminders stand on this device:
@@ -14,13 +17,6 @@ import { environment } from '../../environments/environment';
  */
 export type ReminderState = 'loading' | 'unsupported' | 'needs-install' | 'server-off' | 'blocked' | 'off' | 'on';
 
-/** iPhones, and iPads, which call themselves a Mac but have a touch screen */
-export const isAppleMobile = (nav: Pick<Navigator, 'userAgent' | 'maxTouchPoints'> = navigator): boolean =>
-  /iPad|iPhone|iPod/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1);
-
-/** Opened from the home screen rather than in a browser tab */
-export const isInstalled = (): boolean =>
-  window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /**
  * Phone reminders for parents (a child who hasn't started, a break in practice, an AI suggestion

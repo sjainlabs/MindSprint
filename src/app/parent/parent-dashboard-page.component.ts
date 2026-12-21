@@ -114,7 +114,7 @@ interface DashboardStudent {
       </section>
       <!-- Install the app and phone reminders: once there's a child to be reminded about -->
       <div class="app-extras" *ngIf="!loading() && students().length > 0">
-        <app-install-app [compact]="true" />
+        <app-install-app />
         <app-reminders-card />
       </div>
 

@@ -266,3 +266,41 @@
     display: none;
   }
 }
+
+/* "Get the app": the one coloured button in the header, so parents notice it */
+.get-app {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb, #6d28d9);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+}
+
+.get-app:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Phones: the icon alone, the same size as the other header buttons */
+@media (max-width: 540px) {
+  .get-app {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .get-app-text {
+    display: none;
+  }
+}

@@ -5,10 +5,12 @@ import { AuthService } from './services/auth.service';
 import { LanguageService } from './services/language.service';
 import { RewardsCelebrationsComponent } from './rewards/rewards-celebrations.component';
 import { ServerWakeService } from './services/server-wake.service';
+import { InstallService } from './services/install.service';
+import { AppleInstallStepsComponent } from './shared/components/apple-install-steps.component';
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, RewardsCelebrationsComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, RewardsCelebrationsComponent, AppleInstallStepsComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -17,6 +19,8 @@ export class App {
   protected readonly currentUrl = signal('/');
   protected readonly language = inject(LanguageService);
   protected readonly wake = inject(ServerWakeService);
+  /** "Get the app" in the header, while the app isn't installed and this device can install it */
+  protected readonly install = inject(InstallService);
   /** Says what a tap does, in the language the reader can read now */
   protected languageTip(): string {
     return this.language.current === 'hi' ? 'Switch to English' : 'हिन्दी में देखें · View in Hindi (Google Translate)';
