@@ -43,6 +43,9 @@
               <a role="menuitem" routerLink="/feedback" [queryParams]="{ from: reportFrom() }">🐞 Report a problem or idea</a>
               <a role="menuitem" routerLink="/parent/dashboard" [queryParams]="{ rate: 1 }">⭐ Rate us</a>
             }
+            @if (logoutLabel(); as label) {
+              <button type="button" role="menuitem" class="menu-logout" (click)="logOut()">🚪 {{ label }}</button>
+            }
           </div>
         }
       </div>

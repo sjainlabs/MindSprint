@@ -67,11 +67,11 @@
       <a routerLink="/student/plan" class="chip">📋 My plan{{ p.placement ? ' · ⭐ Grade ' + gradeLabel(p.placement.headlineGrade) : '' }} →</a>
       @if (p.placement && showRecheck()) {
         <span class="chip hot">
-          <a routerLink="/placement" [queryParams]="{ restart: 1 }">🎉 Gone up? Check</a>
+          <a routerLink="/placement" [queryParams]="{ restart: 1 }" title="You've practised for 4 weeks! A quick check shows if you've moved up a level.">📈 Level-up check</a>
           <button type="button" aria-label="Maybe later" title="Maybe later" (click)="laterRecheck()">✕</button>
         </span>
       }
-      <button type="button" class="chip help" [attr.aria-expanded]="helpOpen()" aria-controls="help-panel" (click)="toggleHelp()">👋 New here?</button>
+      <button type="button" class="chip help" [attr.aria-expanded]="helpOpen()" aria-controls="help-panel" (click)="toggleHelp()" title="I can help! See what you can do here">❓ New here?</button>
     </nav>
   }
   @if (kidHome() && helpOpen()) {
@@ -134,7 +134,7 @@
           }
         }
         @if (canAct() && !showRecheck()) {
-          <a routerLink="/placement" [queryParams]="{ restart: 1 }" class="band-again">💡 {{ parentMode() ? 'Check the skill band again' : 'Gone up? Check again' }}</a>
+          <a routerLink="/placement" [queryParams]="{ restart: 1 }" class="band-again">💡 {{ parentMode() ? 'Check the skill band again' : 'Take the level-up check' }}</a>
         }
       </section>
       }
@@ -231,15 +231,13 @@
         <h2 id="group-learn" class="group-title">📚 Learn</h2>
         <div class="tiles">
           <!-- Daily challenge: practice too, so it sits here rather than as its own big tile -->
-          <a routerLink="/daily" class="tile learn daily">
+          <!-- Today's time is in the tooltip, not a badge over the name -->
+          <a routerLink="/daily" class="tile learn daily" [attr.title]="dailyBadge() ? 'Daily challenge: ' + dailyBadge()!.text : null">
             <span class="tile-icon" aria-hidden="true">🔥</span>
             <span class="tile-text">
               <span class="tile-name">Daily challenge</span>
               <span class="tile-hint">A few quick questions every day</span>
             </span>
-            @if (dailyBadge(); as b) {
-              <span class="badge" [class.done]="b.done">{{ b.text }}</span>
-            }
           </a>
           <a routerLink="/practice/hub" class="tile learn">
             <span class="tile-icon" aria-hidden="true">📝</span>

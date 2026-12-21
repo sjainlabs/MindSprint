@@ -36,6 +36,20 @@ export class App {
     this.helpOpen.set(false);
   }
 
+  /** "Log out" in the Menu: the child in their part of the app, otherwise the signed-in adult */
+  protected logoutLabel(): string {
+    const child = this.auth.signedInChild();
+    if (child && this.homeLink() === '/student/dashboard') return child.name ? `Log out ${child.name}` : 'Log out';
+    return this.auth.isParentLoggedIn() ? 'Log out' : '';
+  }
+
+  protected async logOut(): Promise<void> {
+    if (this.auth.signedInChild() && this.homeLink() === '/student/dashboard') this.auth.logoutStudent();
+    else await this.auth.logout();
+    this.helpOpen.set(false);
+    await this.router.navigate(['/']);
+  }
+
   /**
    * Where the logo goes: your own home. A child in their part of the app (or signed in alone) goes to
    * their dashboard, a signed-in adult to theirs (parent, teacher or shared reports), a visitor to the
