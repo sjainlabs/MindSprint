@@ -44,12 +44,8 @@ export class StudentProfileComponent implements OnInit {
   ngOnInit(): void {
     const requestedStudentId = this.route.snapshot.queryParamMap.get('studentId')?.trim() ?? '';
     const activeStudentId = requestedStudentId || this.authService.getStoredStudentId()?.trim() || '';
-    if (activeStudentId) {
-      this.studentId.set(activeStudentId);
-      this.authService.setActiveStudentId(activeStudentId);
-      void this.resolveStudentName(activeStudentId);
-    }
-
+    // loadProfile makes this child the active one and reads their name
+    if (activeStudentId) this.studentId.set(activeStudentId);
     this.loadProfile();
   }
 
