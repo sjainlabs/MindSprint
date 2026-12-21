@@ -10,11 +10,11 @@ import { PlanActions } from './plan-actions';
 import { StudentDashboardPageComponent } from './student-dashboard-page.component';
 
 describe('StudentDashboardPageComponent: the child\'s page leads with their next step', () => {
-  const setup = () => {
+  const setup = (data: Record<string, unknown> = {}) => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}), data } } },
         { provide: AuthService, useValue: { getStoredStudentId: () => 'kid-1', isParentLoggedIn: () => false, authReady: async () => undefined } },
         { provide: LearningPlanService, useValue: {} },
         { provide: DailyChallengeService, useValue: {} },
@@ -29,7 +29,6 @@ describe('StudentDashboardPageComponent: the child\'s page leads with their next
 
   beforeEach(() => {
     localStorage.removeItem('mindsprint.plan.open');
-    localStorage.removeItem('mindsprint.kidTourSeen');
   });
 
   it('keeps the plan folded for the child even after a parent opened it on this device', () => {
@@ -53,13 +52,13 @@ describe('StudentDashboardPageComponent: the child\'s page leads with their next
     expect(localStorage.getItem('mindsprint.plan.open')).toBe('false');
   });
 
-  it('shows the "New here?" guide until the child says Got it', () => {
-    expect(setup().tourOpen()).toBe(true);
-    const page = TestBed.runInInjectionContext(() => new StudentDashboardPageComponent());
-    page.closeTour();
-    expect(page.tourOpen()).toBe(false);
-    TestBed.resetTestingModule();
-    expect(setup().tourOpen()).toBe(false);
+  it('opens and closes "Here\'s what you can do" from the New here? chip', () => {
+    const page = setup();
+    expect(page.helpOpen()).toBe(false);
+    page.toggleHelp();
+    expect(page.helpOpen()).toBe(true);
+    page.toggleHelp();
+    expect(page.helpOpen()).toBe(false);
   });
 
   it('names the next step by what it is', () => {
@@ -67,5 +66,16 @@ describe('StudentDashboardPageComponent: the child\'s page leads with their next
     expect(page.nextButtonLabel('practice')).toBe('▶ Start the worksheet');
     expect(page.nextButtonLabel('topic-test')).toBe('🏁 Take the topic test');
     expect(page.nextButtonLabel('study-guide-then-practice')).toBe('📘 Read the guide, then practise');
+  });
+  it('links to the plan from the child\'s home, and shows it open on its own page', () => {
+    const home = setup();
+    home.studentId.set('kid-1');
+    expect(home.kidHome()).toBe(true);
+    TestBed.resetTestingModule();
+    const planPage = setup({ planPage: true });
+    planPage.studentId.set('kid-1');
+    planPage.phase.set('ready');
+    expect(planPage.kidHome()).toBe(false);
+    expect(planPage.expanded()).toBe(true);
   });
 });

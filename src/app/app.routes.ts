@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
-import { LandingPageComponent } from './landing/landing-page.component';
 import { ParentLoginPageComponent } from './auth/parent-login-page.component';
-import { AccessCodePageComponent } from './auth/access-code-page.component';
 import { GradeSelectionPageComponent } from './onboarding/grade-selection-page.component';
 import { TopicSelectionPageComponent } from './onboarding/topic-selection-page.component';
 import { DiagnosticPageComponent } from './diagnostic/diagnostic-page.component';
@@ -25,7 +23,8 @@ import {TopicProgressPageComponent} from './pages/topic-progress-page/topic-prog
 import { analystGuard, toAnalystEntry } from './analyst/analyst.guard';
 
 export const routes: Routes = [
-  { path: '', component: LandingPageComponent },
+  // Loaded on demand like every other page, so a child or parent going straight to their own page doesn't download it
+  { path: '', loadComponent: () => import('./landing/landing-page.component').then((m) => m.LandingPageComponent) },
   { path: 'about', loadComponent: () => import('./landing/about-page.component').then((m) => m.AboutPageComponent) },
   { path: 'trial-ended', loadComponent: () => import('./trial/trial-ended-page.component').then((m) => m.TrialEndedPageComponent) },
   { path: 'speaking-help', loadComponent: () => import('./landing/speaking-note-page.component').then((m) => m.SpeakingNotePageComponent) },
@@ -33,7 +32,7 @@ export const routes: Routes = [
   { path: 'how-it-works', loadComponent: () => import('./landing/guide-page.component').then((m) => m.GuidePageComponent) },
   { path: 'guide', redirectTo: 'how-it-works', pathMatch: 'full' },
   { path: 'auth/parent-login', component: ParentLoginPageComponent },
-  { path: 'auth/access-code', component: AccessCodePageComponent },
+  { path: 'auth/access-code', loadComponent: () => import('./auth/access-code-page.component').then((m) => m.AccessCodePageComponent) },
   // Guest analyst: one child's plan and insights, read-only, opened with a code a parent shared.
   { path: 'auth/analyst', loadComponent: () => import('./auth/analyst-entry-page.component').then((m) => m.AnalystEntryPageComponent) },
   { path: 'analyst', pathMatch: 'full', redirectTo: toAnalystEntry },
@@ -61,6 +60,8 @@ export const routes: Routes = [
   { path: 'parent/fix-answers', canActivate: [parentAuthGuard], loadComponent: () => import('./parent/fix-answers-page.component').then((m) => m.FixAnswersPageComponent) },
   // The learning plan. Parents open it from their dashboard with ?studentId=…, which the guard allows.
   { path: 'student/dashboard', canActivate: [studentAuthGuard], loadComponent: () => import('./student/student-dashboard-page.component').then((m) => m.StudentDashboardPageComponent) },
+  // The child's learning plan on its own page, so their home stays short and leads with the next step
+  { path: 'student/plan', canActivate: [studentAuthGuard], data: { planPage: true }, loadComponent: () => import('./student/student-dashboard-page.component').then((m) => m.StudentDashboardPageComponent) },
   // First-time placement check (?restart=1 runs it again).
   // Deeper check on one area's assumed topics (?area= starts one); before 'placement' is fine, paths match exactly
   { path: 'placement/deep-check', canActivate: [studentAuthGuard], loadComponent: () => import('./placement/deep-check-page.component').then((m) => m.DeepCheckPageComponent) },

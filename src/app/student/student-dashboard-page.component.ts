@@ -93,25 +93,28 @@ export class StudentDashboardPageComponent implements OnInit {
    * Kept apart so a parent opening it on a shared device doesn't open it on the child's page.
    */
   private readonly parentPlanOpen = signal<boolean | null>(readPlanOpen());
+  /** /student/plan: the plan on its own page (the child's home links to it instead of folding it in) */
+  readonly planPage = this.route.snapshot.data?.['planPage'] === true;
+  /** The child's home, with the next step, the guide and the tiles */
+  readonly kidHome = computed(() => this.canAct() && !this.parentMode() && !this.planPage);
   private readonly kidPlanOpen = signal(false);
   /** Asking for the grade can't wait behind a closed panel. */
   readonly expanded = computed(() =>
-    this.phase() === 'grade' || (this.parentMode() ? (this.parentPlanOpen() ?? true) : this.kidPlanOpen()));
+    this.planPage || this.phase() === 'grade' || (this.parentMode() ? (this.parentPlanOpen() ?? true) : this.kidPlanOpen()));
 
-  /** The child's "New here?" guide: open until they say "Got it", then a link brings it back */
-  readonly tourOpen = signal(!readTourSeen());
+  /** "Here's what you can do", opened from the "New here?" chip under the next step */
+  readonly helpOpen = signal(false);
 
-  closeTour(): void {
-    this.tourOpen.set(false);
-    try {
-      localStorage.setItem(TOUR_SEEN_KEY, '1');
-    } catch {
-      // Shown again next visit
-    }
+  toggleHelp(): void {
+    this.helpOpen.update((open) => !open);
   }
 
-  /** The review test is waiting, so the next-step card mentions it */
-  readonly reviewReady = computed(() => ['open', 'overdue'].includes(this.plan()?.reviewTest.current.status ?? ''));
+  /** The small button on the next-step card */
+  nextButtonShort(type: string): string {
+    if (type === 'topic-test') return '🏁 Test';
+    if (type === 'study-guide-then-practice') return '📘 Start';
+    return '▶ Start';
+  }
 
   nextButtonLabel(type: string): string {
     if (type === 'topic-test') return '🏁 Take the topic test';
@@ -341,16 +344,6 @@ export class StudentDashboardPageComponent implements OnInit {
     } catch {
       // No badge if the server can't be reached; the button still works.
     }
-  }
-}
-
-const TOUR_SEEN_KEY = 'mindsprint.kidTourSeen';
-
-function readTourSeen(): boolean {
-  try {
-    return localStorage.getItem(TOUR_SEEN_KEY) === '1';
-  } catch {
-    return false;
   }
 }
 
