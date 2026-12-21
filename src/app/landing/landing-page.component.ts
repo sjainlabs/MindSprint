@@ -5,15 +5,6 @@ import { RouterLink } from '@angular/router';
 import { WHATSAPP_COMMUNITY_URL, isWhatsAppInvite } from '../shared/community';
 import { AuthService } from '../services/auth.service';
 
-interface SignInChoice {
-  icon: string;
-  who: string;
-  /** What they need to sign in, so a teacher and an analyst can tell their doors apart */
-  what: string;
-  path: string;
-  query?: Record<string, string>;
-}
-
 interface Reason {
   icon: string;
   title: string;
@@ -60,14 +51,7 @@ interface Reason {
             A 10-minute check finds their level, a few minutes a day builds from there, and AI finds <em>why</em> they lose marks.
             <span class="wide-only">Every two weeks it suggests what to work on next, and you decide.</span>
           </p>
-          <div class="ctas">
-            <a routerLink="/auth/parent-login" class="btn primary">Get started as a parent</a>
-            <a routerLink="/how-it-works" class="btn ghost">See how it works</a>
-            <a routerLink="/about" class="btn ghost">About us</a>
-          </div>
-          @if (install.available()) {
-            <button type="button" class="btn get-app-cta" (click)="install.install()">📲 Get the free app</button>
-          }
+          <!-- How it works and About us are in the header's Menu; here, only the way in -->
           <a routerLink="/study-guides" class="explore">Just looking? Try a study guide, no sign-up needed →</a>
           <ul class="facts" aria-label="At a glance">
             <li>📚 370+ topics, India (CBSE) &amp; US, K–12</li>
@@ -76,22 +60,26 @@ interface Reason {
           </ul>
         </div>
 
+        <!-- Two big doors: most people are a parent or a child; everyone else has a small link -->
         <aside class="signin" aria-labelledby="signin-title">
-          <h2 id="signin-title">Sign in</h2>
-          <ul>
-            @for (c of choices; track c.who) {
-              <li>
-                <a class="choice" [routerLink]="c.path" [queryParams]="c.query ?? {}">
-                  <span class="icon" aria-hidden="true">{{ c.icon }}</span>
-                  <span class="text">
-                    <span class="who">{{ c.who }}</span>
-                    <span class="what">{{ c.what }}</span>
-                  </span>
-                  <span class="go" aria-hidden="true">→</span>
-                </a>
-              </li>
-            }
-          </ul>
+          <h2 id="signin-title">Start here</h2>
+          <a class="door parent" routerLink="/auth/parent-login">
+            <span class="icon" aria-hidden="true">👪</span>
+            <span class="text"><span class="who">I'm a parent</span><span class="what">Free · sign in with Google</span></span>
+            <span class="go" aria-hidden="true">→</span>
+          </a>
+          <a class="door child" routerLink="/auth/access-code">
+            <span class="icon" aria-hidden="true">🎒</span>
+            <span class="text"><span class="who">I'm a child</span><span class="what">I have a code from my parent</span></span>
+            <span class="go" aria-hidden="true">→</span>
+          </a>
+          @if (install.available()) {
+            <button type="button" class="get-app-cta" (click)="install.install()">📲 Get the free app</button>
+          }
+          <p class="others">Other ways in:
+            <a routerLink="/auth/parent-login" [queryParams]="{ role: 'teacher' }">👩‍🏫 Teacher or tutor</a>
+            <a routerLink="/auth/parent-login" [queryParams]="{ role: 'viewer' }">👵 Family &amp; friends</a>
+          </p>
         </aside>
       </section>
 
@@ -182,8 +170,6 @@ interface Reason {
       h1 { font-size: clamp(1.45rem, 3.2vw, 2.05rem); line-height: 1.2; color: #1e1b4b; letter-spacing: -0.01em; }
       .sub { font-size: 1.08rem; line-height: 1.6; color: #334155; max-width: 60ch; }
       .sub em { font-style: normal; font-weight: 800; color: #4f46e5; }
-      .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
-      .get-app-cta { justify-self: start; background: #fff; color: #1e3a8a; border: 2px solid #c7d2fe; cursor: pointer; }
       .explore { color: #4338ca; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
       .explore:hover { text-decoration: underline; }
 
@@ -195,40 +181,32 @@ interface Reason {
       .facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
       .facts li { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 1px solid #e0e7ff; font-size: 0.85rem; font-weight: 600; color: #334155; }
 
-      .signin { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1); border: 1px solid #e2e8f0; }
-      .signin h2 { font-size: 1.1rem; color: #1e1b4b; margin-bottom: 10px; }
-      .signin ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-      .choice { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; border: 2px solid #eef2ff; text-decoration: none; color: inherit; min-height: 44px; }
-      .choice:hover { border-color: #93c5fd; background: #f8fbff; }
-      .icon { flex: none; font-size: 1.5rem; }
+      .signin { display: grid; gap: 10px; align-content: start; background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1); border: 1px solid #e2e8f0; }
+      .signin h2 { font-size: 1.1rem; color: #1e1b4b; }
+      .door { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; border-radius: 16px; text-decoration: none; color: #fff; }
+      .door.parent { background: linear-gradient(120deg, #2563eb, #4f46e5); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); }
+      .door.child { background: linear-gradient(120deg, #f59e0b, #f97316); box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28); }
+      .door:hover { filter: brightness(1.06); }
+      .door:focus-visible, .get-app-cta:focus-visible, .others a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+      .icon { flex: none; font-size: 1.8rem; }
       .text { display: grid; gap: 2px; min-width: 0; flex: 1; }
-      .who { font-weight: 800; color: #0f172a; }
-      .what { font-size: 0.82rem; color: #64748b; line-height: 1.35; }
-      .go { flex: none; font-weight: 800; color: #2563eb; }
+      .who { font-weight: 900; font-size: 1.15rem; }
+      .what { font-size: 0.85rem; font-weight: 600; opacity: 0.95; }
+      .go { flex: none; font-weight: 900; font-size: 1.3rem; }
+      .get-app-cta { min-height: 44px; border-radius: 14px; background: #fff; color: #1e3a8a; border: 2px solid #c7d2fe; font: inherit; font-weight: 800; cursor: pointer; }
+      .others { margin: 0; font-size: 0.85rem; color: #64748b; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+      .others a { color: #4338ca; font-weight: 700; text-decoration: none; padding: 6px 0; }
+      .others a:hover { text-decoration: underline; }
 
-      /* Phones and tablets: sign-in fits on the first screen as a 2 × 2 grid, and the fact chips step aside */
-      @media (max-width: 899px) {
-        .signin ul { grid-template-columns: 1fr 1fr; }
-        .choice { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; }
-        .go { display: none; }
-        .what { font-size: 0.75rem; }
-      }
       @media (max-width: 599px) {
         .page { gap: 20px; }
-        /* Sign-in: just who, in a tight 2 × 2; each page explains what it needs */
         .signin { padding: 14px; }
-        .signin h2 { margin-bottom: 8px; }
-        .signin .what { display: none; }
-        .choice { flex-direction: row; align-items: center; gap: 8px; padding: 10px; min-height: 52px; }
-        .icon { font-size: 1.3rem; }
-        .who { font-size: 0.92rem; line-height: 1.2; }
         .community-icon { display: none; }
         .facts, .wide-only, .btn.ghost { display: none; }
         .phone-only { display: inline; }
         .eyebrow { font-size: 0.75rem; }
         .pitch { gap: 10px; padding: 0; }
         .sub { font-size: 0.98rem; line-height: 1.5; }
-        .ctas .btn.primary { flex: 1; }
         .welcome-actions, .welcome-actions .btn { flex: 1 1 100%; }
         .welcome .btn.ghost { display: inline-flex; }
         .steps-band { padding: 16px; }
@@ -312,12 +290,6 @@ export class LandingPageComponent {
 
   readonly year = new Date().getFullYear();
   readonly communityUrl = isWhatsAppInvite(WHATSAPP_COMMUNITY_URL) ? WHATSAPP_COMMUNITY_URL.trim() : '';
-  readonly choices: SignInChoice[] = [
-    { icon: '👪', who: 'Parent', what: 'Sign in with Google', path: '/auth/parent-login' },
-    { icon: '🎒', who: 'Student', what: 'Enter the 6-character code from your parent', path: '/auth/access-code' },
-    { icon: '👩‍🏫', who: 'Teacher or tutor', what: 'Sign in with Google to see your students', path: '/auth/parent-login', query: { role: 'teacher' } },
-    { icon: '👵', who: 'Family & friends', what: "See a child's progress a parent shared with you", path: '/auth/parent-login', query: { role: 'viewer' } },
-  ];
 
   readonly reasons: Reason[] = [
     {

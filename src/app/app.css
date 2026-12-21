@@ -198,7 +198,7 @@
   /* Name on two lines, MindSprint over Math, so the row fits */
   .brand-name {
 	display: grid;
-	font-size: 1rem;
+	font-size: 0.9rem;
 	line-height: 1.05;
   }
 
@@ -207,7 +207,7 @@
   }
 
   .brand-math {
-	font-size: 0.85rem;
+	font-size: 0.78rem;
   }
 
   .brand-tag {
@@ -287,18 +287,17 @@
   outline-offset: 2px;
 }
 
-/* Phones: the icon alone, the same size as the other header buttons */
+/* Phones: a short word with the icon, never an icon alone */
+.get-app-short { display: none; }
 @media (max-width: 540px) {
   .get-app {
-    width: 38px;
     height: 38px;
-    padding: 0;
-    justify-content: center;
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 0.88rem;
   }
-
-  .get-app-text {
-    display: none;
-  }
+  .get-app-text { display: none; }
+  .get-app-short { display: inline; }
 }
 
 /* Menu: one labelled menu for How it works, About, Contact, Report and Rate us */
@@ -315,6 +314,7 @@
 .lang-pill:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 
 @media (max-width: 540px) {
-  .help-btn, .lang-pill { height: 38px; padding: 0 10px; font-size: 0.88rem; }
+  .help-btn, .lang-pill { height: 38px; padding: 0 9px; font-size: 0.88rem; }
+  .help-btn { gap: 3px; }
   .help-btn svg { width: 18px; height: 18px; }
 }
