@@ -67,7 +67,7 @@
       <a routerLink="/student/plan" class="chip">📋 My plan{{ p.placement ? ' · ⭐ Grade ' + gradeLabel(p.placement.headlineGrade) : '' }} →</a>
       @if (p.placement && showRecheck()) {
         <span class="chip hot">
-          <a routerLink="/placement" [queryParams]="{ restart: 1 }" title="You've practised for 4 weeks! A quick check shows if you've moved up a level.">📈 Level-up check</a>
+          <a routerLink="/placement" [queryParams]="{ restart: 1 }" [title]="'It\'s been 4 weeks! Take the skill check again to see if your skill band (Grade ' + gradeLabel(p.placement.headlineGrade) + ') has gone up.'">🔄 Re-check my skill band</a>
           <button type="button" aria-label="Maybe later" title="Maybe later" (click)="laterRecheck()">✕</button>
         </span>
       }
@@ -134,7 +134,7 @@
           }
         }
         @if (canAct() && !showRecheck()) {
-          <a routerLink="/placement" [queryParams]="{ restart: 1 }" class="band-again">💡 {{ parentMode() ? 'Check the skill band again' : 'Take the level-up check' }}</a>
+          <a routerLink="/placement" [queryParams]="{ restart: 1 }" class="band-again">💡 {{ parentMode() ? 'Check the skill band again' : 'Re-check my skill band' }}</a>
         }
       </section>
       }
