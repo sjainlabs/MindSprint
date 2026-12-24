@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AdminChildRow, AdminFamilyRow, AdminPeriod, AdminReport, AdminReportService, AdminTrialState } from '../services/admin-report.service';
+import { AdminChildRow, AdminFamilyRow, AdminFeatureUse, AdminPeriod, AdminReport, AdminReportService, AdminTrialState } from '../services/admin-report.service';
 import { AdminReview, ReviewService, ReviewSummary } from '../services/review.service';
 import { AdminColumnChartComponent, ColumnPoint } from './admin-column-chart.component';
 import { AdminFeedbackComponent } from './admin-feedback.component';
@@ -88,6 +88,19 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
           </p>
         </section>
 
+        <section class="card uses" *ngIf="r.totals.features as ft" aria-labelledby="uses-title">
+          <h2 id="uses-title">What children use</h2>
+          <p class="hint">Children on dashboards now who have used each part: ever, and in the last 7 days. Tables &amp; Facts isn't saved, so it isn't counted.</p>
+          <ul class="use-list">
+            <li *ngFor="let f of featureRows">
+              <span class="use-icon" aria-hidden="true">{{ f.icon }}</span>
+              <span class="use-name">{{ f.name }}</span>
+              <span class="use-bar" aria-hidden="true"><span [style.width.%]="share(ft[f.key].ever, r.totals.children)"></span></span>
+              <span class="use-num"><strong>{{ ft[f.key].ever }}</strong> of {{ r.totals.children }} <span class="hint">· {{ ft[f.key].last7 }} this week</span></span>
+            </li>
+          </ul>
+        </section>
+
         <section class="card charts">
           <app-admin-column-chart heading="New parents per week" subtitle="Google sign-ups, last 12 weeks (weeks start Monday)"
             unit="parents" periodName="Week" [points]="weekly(r.weekly, 'newParents')" [labelEvery]="2" />
@@ -166,7 +179,7 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
                   <th scope="col">Added</th>
                   <th scope="col" class="num">Hours, 7d</th>
                   <th scope="col" class="num">Hours, all</th>
-                  <th scope="col" class="num">Sheets</th>
+                  <th scope="col">Used</th>
                   <th scope="col">Last active</th>
                   <th scope="col">Access</th>
                 </tr>
@@ -190,7 +203,17 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
                     <td>{{ (c.joinedAt | date: 'd MMM y') ?? '—' }}</td>
                     <td class="num">{{ c.hoursLast7 }}</td>
                     <td class="num">{{ c.hours }}</td>
-                    <td class="num">{{ c.sheets }}</td>
+                    <td class="used">
+                      <ng-container *ngIf="c.usage as u; else sheetsOnly">
+                        <span class="u" [class.off]="c.skillCheck !== 'done'" [attr.title]="'Skill check: ' + (c.skillCheck ?? 'not-started')">🧭 {{ c.skillCheck === 'done' ? '✓' : c.skillCheck === 'in-progress' ? '½' : '–' }}</span>
+                        <span class="u" [class.off]="!u.worksheets" title="Practice worksheets">📝 {{ u.worksheets }}</span>
+                        <span class="u" [class.off]="!u.tests" title="Tests">🎯 {{ u.tests }}</span>
+                        <span class="u" [class.off]="!u.dailyDays" title="Daily Challenge days">🔥 {{ u.dailyDays }}</span>
+                        <span class="u" [class.off]="!u.abacusRounds" title="Abacus rounds (Math Games)">🧮 {{ u.abacusRounds }}</span>
+                        <span class="u" [class.off]="!u.cardReviews" title="Flash cards reviewed (Math Brain)">🃏 {{ u.cardReviews }}</span>
+                      </ng-container>
+                      <ng-template #sheetsOnly>{{ c.sheets }} sheets</ng-template>
+                    </td>
                     <td>{{ c.lastActive ? (c.lastActive | date: 'd MMM y') : 'Never' }}<span *ngIf="c.progress as p" class="hint"><br />{{ p.bandChange > 0 ? '+' : '' }}{{ p.bandChange }} band{{ p.bandChange === 1 || p.bandChange === -1 ? '' : 's' }} in {{ p.hours }} h</span></td>
                     <td><span class="pill" [attr.data-state]="c.removedAt ? 'inactive' : c.trial">{{ c.removedAt ? 'Inactive' : trialLabel(c.trial) }}</span></td>
                   </tr>
@@ -224,6 +247,17 @@ const TRIAL_LABEL: Record<AdminTrialState, string> = {
       .note { font-size: 0.85rem; color: #666666; }
 
       .funnel { display: grid; gap: 10px; }
+      .uses { display: grid; gap: 8px; }
+      .use-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+      .use-list li { display: grid; grid-template-columns: 1.6rem 9.5rem 1fr auto; align-items: center; gap: 8px; }
+      .use-name { font-weight: 700; color: #1e293b; }
+      .use-bar { height: 10px; border-radius: 999px; background: #eef2ff; overflow: hidden; }
+      .use-bar span { display: block; height: 100%; border-radius: 999px; background: #6366f1; }
+      .use-num { white-space: nowrap; }
+      @media (max-width: 560px) { .use-list li { grid-template-columns: 1.6rem 1fr auto; } .use-bar { display: none; } }
+      .used { white-space: nowrap; }
+      .u { display: inline-block; margin-right: 6px; font-size: 0.85rem; }
+      .u.off { opacity: 0.4; }
       .steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
       .steps li { background: #f9f9f9; border-radius: 12px; padding: 10px 12px; color: #191919; }
       .step-value { display: block; font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -348,6 +382,15 @@ export class AdminReportPageComponent implements OnInit {
   }
 
   /** How far a child got: code used, skill check */
+  readonly featureRows: Array<{ key: keyof AdminFeatureUse; icon: string; name: string }> = [
+    { key: 'skillCheck', icon: '🧭', name: 'Skill check done' },
+    { key: 'worksheets', icon: '📝', name: 'Practice worksheets' },
+    { key: 'tests', icon: '🎯', name: 'Tests' },
+    { key: 'daily', icon: '🔥', name: 'Daily Challenge' },
+    { key: 'abacus', icon: '🧮', name: 'Abacus (Math Games)' },
+    { key: 'flashCards', icon: '🃏', name: 'Flash cards (Math Brain)' },
+  ];
+
   startedText(child: AdminChildRow): string {
     const code = child.codeFirstUsedAt ? `code used ${new Date(child.codeFirstUsedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'code not used';
     const check = { 'not-started': 'no skill check', 'in-progress': 'skill check half-way', done: 'skill check done', skipped: 'skill check skipped' }[child.skillCheck ?? 'not-started'];

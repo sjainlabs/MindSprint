@@ -25,7 +25,14 @@ export interface AdminChildRow {
   /** First sign-in with the login code (recorded from Dec 2026); null if never */
   codeFirstUsedAt?: string | null;
   skillCheck?: 'not-started' | 'in-progress' | 'done' | 'skipped';
+  /** What the child has used; missing from older servers */
+  usage?: AdminChildUsage;
 }
+
+export interface AdminChildUsage { worksheets: number; tests: number; dailyDays: number; abacusRounds: number; cardReviews: number }
+
+/** Children who have used each part of the app, ever and in the last 7 days */
+export type AdminFeatureUse = Record<'skillCheck' | 'worksheets' | 'tests' | 'daily' | 'abacus' | 'flashCards', { ever: number; last7: number }>;
 
 export interface AdminFamilyRow {
   parentId: string;
@@ -65,6 +72,8 @@ export interface AdminReport {
     childrenNeverPractised: number;
     /** Where children stop between being added and practising; missing from older servers */
     funnel?: { added: number; codeUsed: number; opened: number; skillCheckStarted: number; skillCheckDone: number; skillCheckSkipped: number; practised: number };
+    /** Missing from older servers */
+    features?: AdminFeatureUse;
     teachers: number;
     activeChildrenLast7: number;
     activeChildrenLast30: number;
