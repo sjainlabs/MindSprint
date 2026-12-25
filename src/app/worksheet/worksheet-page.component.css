@@ -651,3 +651,7 @@
 @keyframes kid-in { from { transform: scale(.9) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes kid-pop { from { transform: scale(.3); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .kid-card, .kid-cheer { animation: none; } }
+
+.kid-helper { justify-self: start; margin-top: 10px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: #fef3c7; color: #78350f; font: inherit; font-weight: 900; box-shadow: 0 4px 0 #fcd34d; cursor: pointer; }
+.kid-helper:focus-visible { outline: 4px solid #a5b4fc; outline-offset: 3px; }
+.kid-card app-number-tools { display: block; margin-top: 10px; }

@@ -31,6 +31,8 @@ import { KidStickerComponent } from '../shared/young-learner/kid-sticker.compone
 import { KidSoundsService } from '../shared/young-learner/kid-sounds.service';
 import { RocketTrackComponent } from '../shared/young-learner/rocket-track.component';
 import { RocketLaunchComponent } from '../shared/young-learner/rocket-launch.component';
+import { NumberToolsComponent } from '../shared/manipulatives/number-tools.component';
+import { pickTool } from '../shared/manipulatives/pick-tool';
 
 interface WorksheetNavState {
   worksheet?: any;
@@ -44,7 +46,7 @@ interface WorksheetNavState {
 @Component({
   selector: 'app-clean-worksheet-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, KidStickerComponent, RocketTrackComponent, RocketLaunchComponent, AppMascotComponent, AppRewardStarsComponent, QuestionRendererComponent, QuestionVisualComponent, TopicTestCardComponent, RouterLink, ResultsRewardsComponent, HoursMinutesPipe],
+  imports: [CommonModule, FormsModule, KidStickerComponent, RocketTrackComponent, RocketLaunchComponent, NumberToolsComponent, AppMascotComponent, AppRewardStarsComponent, QuestionRendererComponent, QuestionVisualComponent, TopicTestCardComponent, RouterLink, ResultsRewardsComponent, HoursMinutesPipe],
   templateUrl: './worksheet-page.component.html',
   styleUrls: ['./worksheet-page.component.css'],
 })
@@ -81,6 +83,9 @@ export class WorksheetPageComponent implements OnInit {
   readonly kidCheer = signal('');
   private readonly cheers = ['Great job! 🌟', 'Super! ⭐', 'Way to go! 🎉', 'Awesome! 🚀', 'You did it! 💫', 'Nice one! 🌈'];
   readonly kidQuestion = computed(() => this.questions()[this.kidIndex()] ?? null);
+  /** The hands-on tool that fits this question (ten frames, number line or blocks), or null */
+  readonly kidTool = computed(() => pickTool(this.kidQuestion()?.prompt ?? ''));
+  readonly helperOpen = signal(false);
   readonly kidIsLast = computed(() => this.kidIndex() >= this.questions().length - 1);
   /** Right answers on the finished sheet, for the stars */
   readonly kidStars = computed(() => (this.results()?.results ?? []).filter((r: { correct: boolean }) => r.correct).length);
@@ -100,6 +105,7 @@ export class WorksheetPageComponent implements OnInit {
     this.kidCheer.set(this.cheers[this.kidIndex() % this.cheers.length]);
     setTimeout(() => this.kidCheer.set(''), 1100);
     this.kidIndex.update((i) => i + 1);
+    this.helperOpen.set(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

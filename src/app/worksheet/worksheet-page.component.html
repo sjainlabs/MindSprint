@@ -19,7 +19,9 @@
   <!-- Results Screen with Mascot Reaction -->
   <ng-container *ngIf="results() && !loading()">
     <!-- K–2: the rocket blasts off and a star pops in for each right answer -->
-    <app-rocket-launch *ngIf="young.young()" [right]="kidStars()" [total]="results()?.results?.length ?? questions().length" />
+    @if (young.young()) {
+      @defer (on immediate) { <app-rocket-launch [right]="kidStars()" [total]="results()?.results?.length ?? questions().length" /> }
+    }
     <!-- K–2: a sticker for every finished sheet -->
     <app-kid-sticker *ngIf="young.young()" [seed]="results()?.worksheetId ?? ''" />
     <!-- Mascot Reaction Card -->
@@ -196,6 +198,14 @@
         <section class="kid-card">
           <p class="kid-count">⭐ {{ kidIndex() + 1 }} of {{ questions().length }}</p>
           <app-question-renderer [question]="q" [answer]="answers()[q.id]" (answerChange)="setAnswer(q.id, $event)"></app-question-renderer>
+          <!-- Hands-on helper: ten frames, a number line or blocks, picked from the question's numbers -->
+          <button type="button" class="kid-helper" *ngIf="kidTool() as tool" [attr.aria-expanded]="helperOpen()" (click)="helperOpen.set(!helperOpen())">
+            🧰 {{ helperOpen() ? 'Hide the helper' : 'Use a helper' }}
+          </button>
+          <!-- Downloaded only when a child opens it, to keep the first download small -->
+          @if (helperOpen() && kidTool(); as tool) {
+            @defer (on immediate) { <app-number-tools [start]="tool" /> } @loading { <p class="kid-count">Getting the helper…</p> }
+          }
         </section>
         <div class="kid-nav">
           <button type="button" class="kid-back" *ngIf="kidIndex() > 0" (click)="kidBack()" aria-label="Back">◀</button>

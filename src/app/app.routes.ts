@@ -125,13 +125,15 @@ export const routes: Routes = [
     loadComponent: () => import('./components/section-shell/section-shell.component').then((m) => m.SectionShellComponent),
     data: {
       title: '🎮 Math Games',
-      tabs: [{ path: 'abacus', label: '🧮 Abacus' }],
+      tabs: [{ path: 'abacus', label: '🧮 Abacus' }, { path: 'tools', label: '🧰 Number tools' }],
     },
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'abacus' },
       // Parents open abacus/parent from their dashboard with ?studentId=…, which the guard allows.
       { path: 'abacus', canActivate: [studentAuthGuard], loadComponent: () => import('./math-games/abacus.component').then((m) => m.AbacusComponent) },
       { path: 'abacus/parent', canActivate: [studentAuthGuard], loadComponent: () => import('./math-games/abacus-parent.component').then((m) => m.AbacusParentComponent) },
+      // Free play with ten frames, a number line and base-ten blocks; no sign-in needed
+      { path: 'tools', loadComponent: () => import('./math-games/number-tools-page.component').then((m) => m.NumberToolsPageComponent) },
     ],
   },
   // Parents open this from their dashboard with ?studentId=…; it sits outside the kid's tabs.
