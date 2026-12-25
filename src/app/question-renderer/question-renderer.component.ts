@@ -1,4 +1,5 @@
 import { Component, ElementRef, Input, Output, EventEmitter, inject, signal, computed } from '@angular/core';
+import { KidPictureBoardComponent, pictureGroups, withoutPictures } from '../shared/young-learner/kid-picture-board.component';
 import { CommonModule } from '@angular/common';
 import { PracticeWorksheetQuestion } from '../services/learning-api.service';
 import { VerticalMultiplicationComponent } from '../vertical-multiplication-component/vertical-multiplication.component';
@@ -39,7 +40,7 @@ const savePadPreference = (value: 'pad' | 'keyboard'): void => {
 
 @Component({
   selector: 'app-question-renderer',
-  imports: [CommonModule, FormsModule, VerticalMultiplicationComponent, MathTextComponent, MicButtonComponent, QuestionVoiceComponent, QuestionVisualComponent],
+  imports: [CommonModule, FormsModule, VerticalMultiplicationComponent, MathTextComponent, MicButtonComponent, QuestionVoiceComponent, QuestionVisualComponent, KidPictureBoardComponent],
   templateUrl: './question-renderer.component.html',
   // Kindergarten: big text, so the pictures are easy to count
   host: { '[class.kid]': 'young.preReader()' },
@@ -49,6 +50,12 @@ export class QuestionRendererComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly questionSignal = signal<PracticeWorksheetQuestion | null>(null);
   protected readonly young = inject(YoungLearnerService);
+  /** Kindergarten: the question's pictures go on a big counting board, so the words show without them */
+  readonly pictureBoard = computed(() => this.young.preReader() && pictureGroups(this.questionSignal()?.prompt ?? '') !== null);
+  readonly promptShown = computed(() => {
+    const prompt = this.questionSignal()?.prompt ?? '';
+    return this.pictureBoard() ? withoutPictures(prompt) : prompt;
+  });
 
   @Input({ required: true }) set question(value: PracticeWorksheetQuestion) {
     this.questionSignal.set(value);
