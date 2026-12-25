@@ -105,14 +105,14 @@ export class ParentDashboardComponent implements OnInit {
     this.statusMessage.set('');
 
     try {
-      console.log('[ParentDashboard] Current user:', this.authService.getCurrentUser()?.email);
+      console.log('[ParentDashboard] Current user:', this.authService.getCurrentUser() ? 'signed in' : 'none');
 
       // Wait briefly for network to be ready
       console.log('[ParentDashboard] Ensuring network is ready...');
       await this.waitForNetworkReady();
 
       const profile = await this.authService.getParentProfile();
-      console.log('[ParentDashboard] Parent profile result:', profile?.email ?? 'null');
+      console.log('[ParentDashboard] Parent profile result:', profile ? 'found' : 'null');
 
       if (!profile) {
         console.error('[ParentDashboard] Parent profile is null');

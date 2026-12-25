@@ -32,7 +32,7 @@ export class ParentLoginComponent implements OnInit, OnDestroy {
     this.loading.set(false);
 
     this.authStateUnsubscribe = this.authService.onAuthStateChanged(async (user) => {
-      console.log('[ParentLogin] Auth state changed:', user?.email ?? 'no user');
+      console.log('[ParentLogin] Auth state changed:', user ? 'signed in' : 'no user');
       if (user) {
         this.restoringSession.set(false);
         this.loading.set(true);
@@ -82,7 +82,7 @@ export class ParentLoginComponent implements OnInit, OnDestroy {
   //
   //   try {
   //     const user = await this.authService.handleRedirectLogin();
-  //     console.log('[ParentLogin] handleRedirectLogin resolved with user:', user?.email ?? 'no user');
+  //     console.log('[ParentLogin] handleRedirectLogin resolved with user:', user ? 'signed in' : 'no user');
   //
   //     if (user) {
   //       this.restoringSession.set(false);

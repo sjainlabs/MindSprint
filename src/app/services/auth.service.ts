@@ -129,7 +129,7 @@ export class AuthService {
 
     // If we have a cached user, return it
     if (this.cachedUser) {
-      console.log('[Auth] Returning cached user:', this.cachedUser.email);
+      console.log('[Auth] Returning cached user');
       return this.cachedUser;
     }
 
@@ -364,7 +364,7 @@ export class AuthService {
 
   async getParentProfile(parentId?: string): Promise<ParentProfile | null> {
     const uid = parentId ?? auth.currentUser?.uid;
-    console.log('[Auth] getParentProfile called - uid:', uid, 'currentUser:', auth.currentUser?.email);
+    console.log('[Auth] getParentProfile called -', auth.currentUser ? 'signed in' : 'no user');
     if (!uid) {
       console.warn('[Auth] No UID available, returning null');
       return null;
@@ -374,9 +374,9 @@ export class AuthService {
     const maxRetries = 3;
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
-        console.log('[Auth] Firestore query for parent:', uid, 'attempt:', attempt + 1);
+        console.log('[Auth] Firestore query for parent, attempt:', attempt + 1);
         const parentDoc = await getDoc(doc(db(), 'parents', uid));
-        console.log('[Auth] Firestore query for parent:', uid, 'exists:', parentDoc.exists());
+        console.log('[Auth] Firestore query for parent, exists:', parentDoc.exists());
 
         if (parentDoc.exists()) {
           return this.mapParent(parentDoc.id, parentDoc.data());
@@ -390,7 +390,7 @@ export class AuthService {
         }
 
         // Last attempt, try local fallback
-        console.warn('[Auth] Parent document does not exist after retries:', uid);
+        console.warn('[Auth] Parent document does not exist after retries');
         return this.getLocalParent(uid);
       } catch (error) {
         console.error('[Auth] Error fetching parent profile (attempt', attempt + 1 + '):', error);
@@ -420,7 +420,7 @@ export class AuthService {
   }
 
   private async ensureParentProfile(user: User): Promise<void> {
-    console.log('[Auth] Ensuring parent profile for user:', user.email, user.uid);
+    console.log('[Auth] Ensuring parent profile');
     this.ensureLocalParentProfile(user);
     const parentRef = doc(db(), 'parents', user.uid);
     try {
@@ -744,7 +744,7 @@ export class AuthService {
   //     let timeoutId: ReturnType<typeof setTimeout>;
   //
   //     const unsub = auth.onAuthStateChanged((user) => {
-  //       console.log('[Auth] Initial auth state received:', user?.email ?? 'no user');
+  //       console.log('[Auth] Initial auth state received:', user ? 'signed in' : 'no user');
   //       clearTimeout(timeoutId);
   //       unsub();
   //       resolve();
@@ -766,7 +766,7 @@ export class AuthService {
   //     console.log('[Auth] Firebase auth initialized');
   //
   //     if (auth.currentUser) {
-  //       console.log('[Auth] User already signed in:', auth.currentUser.email);
+  //       console.log('[Auth] User already signed in');
   //       await this.ensureParentProfile(auth.currentUser);
   //       this.cachedUser = auth.currentUser;
   //       this.clearParentRedirectPending();
@@ -782,7 +782,7 @@ export class AuthService {
   //     // Redirect restore can complete through auth state without a redirect result payload.
   //     const restoredUser = await this.waitForSignedInUser(12000);
   //     if (restoredUser) {
-  //       console.log('[Auth] User restored from auth state after redirect:', restoredUser.email);
+  //       console.log('[Auth] User restored from auth state after redirect');
   //       await this.ensureParentProfile(restoredUser);
   //       this.cachedUser = restoredUser;
   //       this.clearParentRedirectPending();
@@ -794,7 +794,7 @@ export class AuthService {
   //       console.log('[Auth] Checking redirect result fallback...');
   //       const result = await getRedirectResult(auth);
   //       if (result?.user) {
-  //         console.log('[Auth] Redirect result found via fallback, user:', result.user.email);
+  //         console.log('[Auth] Redirect result found via fallback');
   //         await this.ensureParentProfile(result.user);
   //         this.cachedUser = result.user;
   //         this.clearParentRedirectPending();

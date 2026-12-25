@@ -85,7 +85,7 @@ export class App {
     console.log('[App] App component initialized');
     let hadUser = false;
     this.auth.onAuthStateChanged((user) => {
-      console.log('[App] onAuthStateChanged callback - user:', user?.email ?? 'no user');
+      console.log('[App] onAuthStateChanged callback -', user ? 'signed in' : 'no user');
       if (!user) {
         // Signed out here or in another tab (Firebase tells every tab): leave the adult pages
         if (hadUser && /^\/(parent|teacher|shared|admin|feedback)(\/|$|\?)/.test(this.router.url)) {
