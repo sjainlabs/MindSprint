@@ -11,6 +11,14 @@
             </button>
           }
         </div>
+        <h3 class="deck-group">📚 Formulas (Grade 9 and up, SAT, ACT and JEE)</h3>
+        <div class="deck-grid">
+          @for (d of formulaDecks; track d.id) {
+            <button type="button" class="deck-btn" [class.active]="deck() === d.id" [attr.aria-pressed]="deck() === d.id" (click)="deck.set(d.id)">
+              <span class="deck-emoji" aria-hidden="true">{{ d.emoji }}</span>{{ d.label }}
+            </button>
+          }
+        </div>
 
         @if (deck() === 'tables') {
           <div class="range">
@@ -73,12 +81,12 @@
                 [attr.aria-label]="flipped() ? 'Answer: ' + c.back + '. Tap to see the question again.' : c.front + '. Tap to see the answer.'">
           <span class="face front" aria-hidden="true">
             @if (c.isNew) { <span class="new-tag">New</span> }
-            <span class="face-text"><app-math-text [text]="c.front"></app-math-text></span>
+            <span class="face-text" [class.long]="c.front.length > 12"><app-math-text [text]="c.front"></app-math-text></span>
             <span class="face-hint">Tap to flip</span>
           </span>
           <span class="face back" aria-hidden="true">
             <span class="face-q"><app-math-text [text]="c.front"></app-math-text></span>
-            <span class="face-text"><app-math-text [text]="c.back"></app-math-text></span>
+            <span class="face-text" [class.long]="c.back.length > 12"><app-math-text [text]="c.back"></app-math-text></span>
           </span>
         </button>
 

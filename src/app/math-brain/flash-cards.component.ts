@@ -5,6 +5,7 @@ import { AuthService } from '../services/auth.service';
 import { MathTextComponent } from '../components/math-text/math-text.component';
 import {
   DECKS,
+  FORMULA_DECKS,
   Deck,
   FlashCard,
   FlashSummary,
@@ -31,6 +32,7 @@ export class FlashCardsComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly decks = DECKS;
+  readonly formulaDecks = FORMULA_DECKS;
   readonly tableNumbers = TABLE_NUMBERS;
   readonly upToChoices = [10, 12, 20];
 
@@ -54,7 +56,7 @@ export class FlashCardsComponent implements OnInit {
 
   readonly studentId = this.auth.getStoredStudentId();
   readonly card = computed(() => this.cards()[this.index()] ?? null);
-  readonly deckLabel = computed(() => DECKS.find((d) => d.id === this.deck())?.label ?? '');
+  readonly deckLabel = computed(() => [...DECKS, ...FORMULA_DECKS].find((d) => d.id === this.deck())?.label ?? '');
   readonly comeBack = computed(() => comeBackText(this.summary()?.nextDueAt ?? null));
 
   /** Reviews that couldn't be sent straight away; retried in one batch at the end of the set. */
@@ -68,7 +70,7 @@ export class FlashCardsComponent implements OnInit {
     if (num('upTo') && this.upToChoices.includes(num('upTo'))) this.upTo.set(num('upTo'));
     if (num('from') >= 2 && num('from') <= 20) this.from.set(num('from'));
     if (num('to') >= 2 && num('to') <= 20) this.to.set(Math.max(this.from(), num('to')));
-    if (deck && DECKS.some((d) => d.id === deck)) {
+    if (deck && [...DECKS, ...FORMULA_DECKS].some((d) => d.id === deck)) {
       this.deck.set(deck);
       this.start();
     }

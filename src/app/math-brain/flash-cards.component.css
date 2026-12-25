@@ -91,3 +91,7 @@
   100% { opacity: 0; transform: translate(-50%, -70%); }
 }
 @media (prefers-reduced-motion: reduce) { .cheer { animation: none; } }
+
+/* Formula cards: long text on the card, smaller so it fits */
+.face-text.long { font-size: clamp(1.2rem, 5vw, 1.7rem); line-height: 1.35; }
+.deck-group { margin: 14px 0 8px; font-size: 1rem; color: #4c1d95; }

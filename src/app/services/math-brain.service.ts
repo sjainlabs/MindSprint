@@ -25,7 +25,9 @@ export interface TimesTable {
 }
 
 export type ReferenceType = 'squares' | 'cubes' | 'square-roots' | 'cube-roots';
-export type Deck = 'tables' | ReferenceType;
+/** Formula decks for Grade 9 and up (school, SAT, ACT, JEE) */
+export type FormulaDeck = 'trig-identities' | 'derivatives' | 'integrals' | 'coordinate';
+export type Deck = 'tables' | ReferenceType | FormulaDeck;
 
 export interface ReferenceList {
   title: string;
@@ -148,6 +150,13 @@ export const DECKS: Array<{ id: Deck; label: string; emoji: string }> = [
   { id: 'cubes', label: 'Cubes', emoji: '🧊' },
   { id: 'square-roots', label: 'Square roots', emoji: '√' },
   { id: 'cube-roots', label: 'Cube roots', emoji: '∛' },
+];
+
+export const FORMULA_DECKS: Array<{ id: FormulaDeck; label: string; emoji: string }> = [
+  { id: 'trig-identities', label: 'Trig identities', emoji: '📐' },
+  { id: 'derivatives', label: 'Derivatives', emoji: '📈' },
+  { id: 'integrals', label: 'Integrals', emoji: '∫' },
+  { id: 'coordinate', label: 'Coordinate geometry', emoji: '📍' },
 ];
 
 export const OPERATIONS: Array<{ id: AbacusOperation; label: string; emoji: string }> = [
