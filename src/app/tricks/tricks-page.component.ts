@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TricksService, type Exam, type TrickSummary } from '../services/tricks.service';
+import { TricksService, type Exam, type TrickSummary, type TrickVideo } from '../services/tricks.service';
 
 type Band = 'all' | 'young' | 'middle' | 'high';
 const BANDS: Array<{ id: Band; label: string; from: number; to: number }> = [
@@ -56,6 +56,14 @@ const BANDS: Array<{ id: Band; label: string; from: number; to: number }> = [
             </li>
           }
         </ul>
+        @if (videos().length) {
+          <section class="more">
+            <h2>🎬 More to watch</h2>
+            @for (v of videos(); track v.url) {
+              <a [href]="v.url" target="_blank" rel="noopener noreferrer">▶ {{ v.title }} <span class="channel">· {{ v.channel }} (YouTube)</span></a>
+            }
+          </section>
+        }
       }
     </main>
   `,
@@ -80,6 +88,11 @@ const BANDS: Array<{ id: Band; label: string; from: number; to: number }> = [
     .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .tag { padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; font-size: 0.75rem; font-weight: 700; }
     .tag.exam { background: #fef3c7; color: #92400e; }
+    .more { display: grid; gap: 8px; padding: 14px 16px; border-radius: 16px; background: #fef2f2; border: 1px solid #fecaca; }
+    .more h2 { margin: 0; font-size: 1.05rem; color: #1e1b4b; }
+    .more a { color: #b91c1c; font-weight: 800; text-decoration: none; }
+    .more a:hover { text-decoration: underline; }
+    .channel { color: #64748b; font-weight: 600; }
     @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
   `],
 })
@@ -88,6 +101,7 @@ export class TricksPageComponent implements OnInit {
   readonly bands = BANDS;
   readonly exams: Exam[] = ['SAT', 'ACT', 'JEE'];
   readonly all = signal<TrickSummary[]>([]);
+  readonly videos = signal<TrickVideo[]>([]);
   readonly error = signal('');
   readonly band = signal<Band>('all');
   readonly exam = signal<Exam | null>(null);
@@ -101,7 +115,9 @@ export class TricksPageComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      this.all.set(await this.tricks.list());
+      const { tricks, videos } = await this.tricks.listWithVideos();
+      this.all.set(tricks);
+      this.videos.set(videos ?? []);
     } catch {
       this.error.set("Couldn't load the tricks. Please check your connection and try again.");
     }

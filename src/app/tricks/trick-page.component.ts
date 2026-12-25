@@ -51,6 +51,14 @@ type Phase = 'learn' | 'drill' | 'done';
               <p>{{ t.whenNot }}</p>
             </section>
           </div>
+          @if (t.videos?.length) {
+            <section class="card videos">
+              <h2>🎬 Watch it explained</h2>
+              @for (v of t.videos; track v.url) {
+                <a class="video" [href]="v.url" target="_blank" rel="noopener noreferrer">▶ {{ v.title }} <span class="channel">· {{ v.channel }} (YouTube)</span></a>
+              }
+            </section>
+          }
           <button type="button" class="go" (click)="start()">⚡ Try it: {{ t.drill.length }} quick questions</button>
         }
 
@@ -124,6 +132,11 @@ type Phase = 'learn' | 'drill' | 'done';
     .two { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
     .why { background: #ecfeff; border-color: #a5f3fc; }
     .when-not { background: #fffbeb; border-color: #fde68a; }
+    .videos { background: #fef2f2; border-color: #fecaca; }
+    .video { color: #b91c1c; font-weight: 800; text-decoration: none; line-height: 1.4; }
+    .video:hover { text-decoration: underline; }
+    .video:focus-visible { outline: 3px solid #fca5a5; outline-offset: 2px; }
+    .channel { color: #64748b; font-weight: 600; }
     .go { min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: #4f46e5; color: #fff; font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; }
     .go:disabled { opacity: 0.5; cursor: default; }
     .ghost { display: inline-grid; place-items: center; min-height: 48px; padding: 0 20px; border-radius: 14px; border: 2px solid #c7d2fe; color: #3730a3; font-weight: 800; text-decoration: none; }

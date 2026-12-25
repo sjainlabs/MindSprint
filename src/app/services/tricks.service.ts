@@ -17,6 +17,12 @@ export interface TrickSummary {
   summary: string;
 }
 
+export interface TrickVideo {
+  title: string;
+  channel: string;
+  url: string;
+}
+
 export interface DrillQuestion {
   prompt: string;
   answer: string;
@@ -31,6 +37,8 @@ export interface TrickDetail extends TrickSummary {
   whenNot: string;
   example: { question: string; steps: string[]; answer: string };
   guides: string[];
+  /** Checked, real videos that teach it */
+  videos?: TrickVideo[];
   drill: DrillQuestion[];
 }
 
@@ -41,7 +49,12 @@ export class TricksService {
   private readonly base = `${environment.apiUrl}/tricks`;
 
   async list(): Promise<TrickSummary[]> {
-    return (await firstValueFrom(this.http.get<{ tricks: TrickSummary[] }>(this.base))).tricks;
+    return (await this.listWithVideos()).tricks;
+  }
+
+  /** Every trick, and videos about Vedic maths in general */
+  listWithVideos(): Promise<{ tricks: TrickSummary[]; videos?: TrickVideo[] }> {
+    return firstValueFrom(this.http.get<{ tricks: TrickSummary[]; videos?: TrickVideo[] }>(this.base));
   }
 
   /** A trick with a fresh five-question drill */
