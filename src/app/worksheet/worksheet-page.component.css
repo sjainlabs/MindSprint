@@ -627,3 +627,27 @@
 .print-link:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 
 .paper-note { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #fef3c7; color: #78350f; }
+
+/* ---------- K–2: the rocket adventure ---------- */
+.kid-game { display: grid; gap: 14px; }
+.kid-top { display: flex; align-items: center; gap: 8px; }
+.kid-top app-rocket-track { flex: 1; min-width: 0; }
+.kid-sound { flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; background: #fef3c7; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 0 #f59e0b; }
+.kid-card { padding: 22px 18px; border-radius: 28px; background: linear-gradient(160deg, #ffffff, #fdf4ff); border: 4px solid #f0abfc; box-shadow: 0 8px 0 #e879f9; animation: kid-in .45s cubic-bezier(.34,1.56,.64,1); }
+.kid-card ::ng-deep .question-prompt, .kid-card ::ng-deep .qr-prompt { font-size: 1.6rem; line-height: 1.35; }
+.kid-count { margin: 0 0 8px; font-weight: 900; color: #a21caf; font-size: 1.1rem; }
+.kid-cheer { justify-self: center; padding: 8px 20px; border-radius: 999px; background: #fde047; color: #713f12; font-weight: 900; font-size: 1.3rem; box-shadow: 0 4px 0 #ca8a04; animation: kid-pop .5s cubic-bezier(.34,1.56,.64,1); }
+.kid-nav { display: flex; gap: 12px; position: fixed; left: 50%; bottom: 0; z-index: 30; width: min(100%, 760px); transform: translateX(-50%);
+  padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(248,250,252,0), #f8fafc 30%); }
+/* Room under the card so the pinned button never covers the last keys */
+.kid-game { padding-bottom: 100px; }
+.kid-back { flex: none; width: 72px; min-height: 64px; border: 0; border-radius: 22px; background: #e0e7ff; color: #3730a3; font-size: 1.6rem; cursor: pointer; box-shadow: 0 5px 0 #a5b4fc; }
+.kid-next { flex: 1; min-height: 64px; border: 0; border-radius: 22px; background: linear-gradient(120deg, #22c55e, #16a34a); color: #fff; font: inherit; font-size: 1.5rem; font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 #15803d; transition: transform .1s; }
+.kid-next.launch { background: linear-gradient(120deg, #f97316, #ec4899); box-shadow: 0 6px 0 #be185d; }
+.kid-next:disabled { filter: grayscale(.7); opacity: .55; cursor: default; }
+.kid-next:not(:disabled):active, .kid-back:active { transform: translateY(4px); box-shadow: none; }
+.kid-next:focus-visible, .kid-back:focus-visible, .kid-sound:focus-visible { outline: 4px solid #a5b4fc; outline-offset: 3px; }
+.grown-ups-label { margin: 6px 0 0; font-weight: 800; color: #64748b; }
+@keyframes kid-in { from { transform: scale(.9) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes kid-pop { from { transform: scale(.3); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .kid-card, .kid-cheer { animation: none; } }

@@ -49,6 +49,10 @@ export class StudentDashboardPageComponent implements OnInit {
   private readonly young = inject(YoungLearnerService);
   /** LKG children start practising: there is nothing below LKG to place them into */
   readonly skillCheckFirst = computed(() => skillCheckFirst(this.young.label()));
+  /** Kindergarten to Grade 2: a play-first home with Pip and one giant Play button */
+  readonly littleOne = computed(() => this.kidHome() && this.young.young());
+  /** The child's first name, for Pip's hello */
+  readonly kidName = (this.auth.signedInChild?.()?.name ?? '').trim();
 
   @ViewChild(PlanViewComponent) planView?: PlanViewComponent;
 

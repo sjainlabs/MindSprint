@@ -39,7 +39,27 @@
   }
 
   <!-- The child's one clear thing to do, kept small (the skill check comes first, above, until done) -->
-  @if (kidHome() && phase() === 'ready' && plan(); as p) {
+  <!-- K–2: Pip says hello, and one giant Play button starts the next adventure -->
+  @if (littleOne() && phase() === 'ready' && plan(); as p) {
+    @if (p.placement || !skillCheckFirst()) {
+      <section class="play-hero" aria-labelledby="play-title">
+        <div class="pip-row">
+          <span class="pip" aria-hidden="true">🐧</span>
+          <p class="bubble" id="play-title">Hi{{ kidName ? ' ' + kidName : '' }}! Ready to blast off? 🚀</p>
+        </div>
+        @if (p.nextWorksheet; as next) {
+          <button type="button" class="play-go" [disabled]="opening() === 'next'" (click)="startNext()" [attr.aria-label]="'Play: ' + next.topicName">
+            <span aria-hidden="true">{{ opening() === 'next' ? '…' : '▶' }}</span> PLAY
+          </button>
+          <p class="play-topic">{{ next.topicName }}</p>
+        } @else {
+          <a routerLink="/practice/hub" class="play-go"><span aria-hidden="true">▶</span> PLAY</a>
+        }
+      </section>
+    }
+  }
+
+  @if (kidHome() && !littleOne() && phase() === 'ready' && plan(); as p) {
     @if (p.placement || !skillCheckFirst()) {
       <section class="next-step" aria-labelledby="next-step-title">
         <div class="ns-text">
@@ -61,8 +81,8 @@
     }
   }
 
-  <!-- One thin row under the next step: plan and level, a re-check when due, and help -->
-  @if (kidHome() && phase() === 'ready' && plan(); as p) {
+  <!-- One thin row under the next step: plan and level, a re-check when due, and help (not for K–2: their grown-ups see it) -->
+  @if (kidHome() && !littleOne() && phase() === 'ready' && plan(); as p) {
     <nav class="home-strip" aria-label="My plan and help">
       <a routerLink="/student/plan" class="chip">📋 My plan{{ p.placement ? ' · ⭐ Grade ' + gradeLabel(p.placement.headlineGrade) : '' }} →</a>
       @if (p.placement && showRecheck()) {

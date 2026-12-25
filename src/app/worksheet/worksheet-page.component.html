@@ -18,10 +18,12 @@
 
   <!-- Results Screen with Mascot Reaction -->
   <ng-container *ngIf="results() && !loading()">
-    <!-- Kindergarten: a sticker for every finished sheet -->
-    <app-kid-sticker *ngIf="young.preReader()" [seed]="results()?.worksheetId ?? ''" />
+    <!-- K–2: the rocket blasts off and a star pops in for each right answer -->
+    <app-rocket-launch *ngIf="young.young()" [right]="kidStars()" [total]="results()?.results?.length ?? questions().length" />
+    <!-- K–2: a sticker for every finished sheet -->
+    <app-kid-sticker *ngIf="young.young()" [seed]="results()?.worksheetId ?? ''" />
     <!-- Mascot Reaction Card -->
-    <section class="card mascot-reaction-card">
+    <section class="card mascot-reaction-card" *ngIf="!young.young()">
       <div class="reaction-top">
         <app-mascot [character]="currentMascot()"></app-mascot>
         <div class="reaction-message">
@@ -31,6 +33,7 @@
       </div>
     </section>
 
+    <p class="grown-ups-label" *ngIf="young.young()">👪 For grown-ups: the score and every answer</p>
     <!-- Results Summary -->
     <section class="card results-summary">
       <h3>📊 Your Results</h3>
@@ -144,7 +147,7 @@
   <ng-container *ngIf="!results() && !loading() && !errorMessage()">
 
     <!-- Header Card -->
-    <section class="card header-card">
+    <section class="card header-card" *ngIf="!young.young()">
       <div class="title-row">
         <h1>{{ worksheetTitle() }}</h1>
         <a *ngIf="printQuery().topic" class="print-link" routerLink="/practice/print" [queryParams]="printQuery()">🖨️ Print</a>
@@ -182,7 +185,29 @@
       <p><strong>Grown-ups, try this together:</strong> {{ tip }}</p>
     </section>
 
+    <!-- K–2: one big question at a time on a rocket adventure -->
+    <ng-container *ngIf="young.young() && kidQuestion() as q">
+      <section class="kid-game">
+        <div class="kid-top">
+          <app-rocket-track [total]="questions().length" [done]="kidIndex() + (isAnswered(q.id) ? 1 : 0)" />
+          <button type="button" class="kid-sound" (click)="sounds.toggle()" [attr.aria-label]="sounds.muted() ? 'Turn sounds on' : 'Turn sounds off'" [attr.aria-pressed]="!sounds.muted()">{{ sounds.muted() ? '🔇' : '🔊' }}</button>
+        </div>
+        <div class="kid-cheer" *ngIf="kidCheer()" aria-live="polite">{{ kidCheer() }}</div>
+        <section class="kid-card">
+          <p class="kid-count">⭐ {{ kidIndex() + 1 }} of {{ questions().length }}</p>
+          <app-question-renderer [question]="q" [answer]="answers()[q.id]" (answerChange)="setAnswer(q.id, $event)"></app-question-renderer>
+        </section>
+        <div class="kid-nav">
+          <button type="button" class="kid-back" *ngIf="kidIndex() > 0" (click)="kidBack()" aria-label="Back">◀</button>
+          <button type="button" class="kid-next" [class.launch]="kidIsLast()" [disabled]="!isAnswered(q.id)" (click)="kidNext()">
+            {{ kidIsLast() ? '🚀 Launch!' : 'Next ▶' }}
+          </button>
+        </div>
+      </section>
+    </ng-container>
+
     <!-- Questions -->
+    <ng-container *ngIf="!young.young()">
     <section class="card" *ngFor="let question of questions(); let index = index">
       <div class="question-header">
         <h2>Question {{ index + 1 }}</h2>
@@ -210,6 +235,7 @@
 
     <!-- Submit Button -->
     <button class="submit-btn" (click)="submitWorksheet()">✓ Submit Worksheet</button>
+    </ng-container>
   </ng-container>
 
 </main>

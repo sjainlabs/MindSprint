@@ -145,3 +145,21 @@
 /* The plan page: back to the child's home */
 .back-home { justify-self: start; color: #4338ca; font-weight: 800; text-decoration: none; padding: 6px 0; }
 .back-home:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- K–2: play-first home ---------- */
+.play-hero { display: grid; justify-items: center; gap: 12px; padding: 18px 16px 20px; border-radius: 28px; text-align: center;
+  background: radial-gradient(circle at 20% 15%, #fde68a, transparent 45%), linear-gradient(160deg, #a78bfa, #7c3aed 60%, #4c1d95); color: #fff; box-shadow: 0 8px 0 #4c1d95; }
+.pip-row { display: flex; align-items: center; gap: 10px; }
+.pip { font-size: 3.4rem; animation: pip-hop 1.4s ease-in-out infinite; }
+.bubble { position: relative; margin: 0; padding: 10px 16px; border-radius: 20px; background: #fff; color: #4c1d95; font-weight: 900; font-size: 1.15rem; }
+.bubble::before { content: ''; position: absolute; left: -10px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; }
+.play-go { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 320px); min-height: 84px; border: 0; border-radius: 999px;
+  background: linear-gradient(120deg, #22c55e, #16a34a); color: #fff; font: inherit; font-size: 2rem; font-weight: 900; letter-spacing: .06em; text-decoration: none; cursor: pointer;
+  box-shadow: 0 8px 0 #15803d; animation: play-pulse 1.8s ease-in-out infinite; }
+.play-go:active { transform: translateY(6px); box-shadow: 0 2px 0 #15803d; }
+.play-go:focus-visible { outline: 4px solid #fde68a; outline-offset: 4px; }
+.play-go:disabled { opacity: .7; }
+.play-topic { margin: 0; font-weight: 700; opacity: .9; }
+@keyframes pip-hop { 50% { transform: translateY(-8px) rotate(-6deg); } }
+@keyframes play-pulse { 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .pip, .play-go { animation: none; } }

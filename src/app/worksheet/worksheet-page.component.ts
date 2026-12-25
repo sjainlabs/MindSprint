@@ -28,6 +28,9 @@ import { ResultsRewardsComponent } from '../rewards/results-rewards.component';
 import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
 import { StudyGuideService } from '../services/study-guide.service';
 import { KidStickerComponent } from '../shared/young-learner/kid-sticker.component';
+import { KidSoundsService } from '../shared/young-learner/kid-sounds.service';
+import { RocketTrackComponent } from '../shared/young-learner/rocket-track.component';
+import { RocketLaunchComponent } from '../shared/young-learner/rocket-launch.component';
 
 interface WorksheetNavState {
   worksheet?: any;
@@ -41,7 +44,7 @@ interface WorksheetNavState {
 @Component({
   selector: 'app-clean-worksheet-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, KidStickerComponent, AppMascotComponent, AppRewardStarsComponent, QuestionRendererComponent, QuestionVisualComponent, TopicTestCardComponent, RouterLink, ResultsRewardsComponent, HoursMinutesPipe],
+  imports: [CommonModule, FormsModule, KidStickerComponent, RocketTrackComponent, RocketLaunchComponent, AppMascotComponent, AppRewardStarsComponent, QuestionRendererComponent, QuestionVisualComponent, TopicTestCardComponent, RouterLink, ResultsRewardsComponent, HoursMinutesPipe],
   templateUrl: './worksheet-page.component.html',
   styleUrls: ['./worksheet-page.component.css'],
 })
@@ -71,6 +74,38 @@ export class WorksheetPageComponent implements OnInit {
   readonly answers = signal<Record<string, string | number | string[]>>({});
   readonly results = signal<any | null>(null);
   protected readonly young = inject(YoungLearnerService);
+  protected readonly sounds = inject(KidSoundsService);
+
+  /* ---------------- K–2: the worksheet as a rocket adventure, one question at a time ---------------- */
+  readonly kidIndex = signal(0);
+  readonly kidCheer = signal('');
+  private readonly cheers = ['Great job! 🌟', 'Super! ⭐', 'Way to go! 🎉', 'Awesome! 🚀', 'You did it! 💫', 'Nice one! 🌈'];
+  readonly kidQuestion = computed(() => this.questions()[this.kidIndex()] ?? null);
+  readonly kidIsLast = computed(() => this.kidIndex() >= this.questions().length - 1);
+  /** Right answers on the finished sheet, for the stars */
+  readonly kidStars = computed(() => (this.results()?.results ?? []).filter((r: { correct: boolean }) => r.correct).length);
+
+  isAnswered(id: string): boolean {
+    return String(this.answers()[id] ?? '').trim().length > 0;
+  }
+
+  kidNext(): void {
+    const q = this.kidQuestion();
+    if (!q || !this.isAnswered(q.id)) return;
+    this.sounds.pop();
+    if (this.kidIsLast()) {
+      void this.submitWorksheet();
+      return;
+    }
+    this.kidCheer.set(this.cheers[this.kidIndex() % this.cheers.length]);
+    setTimeout(() => this.kidCheer.set(''), 1100);
+    this.kidIndex.update((i) => i + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  kidBack(): void {
+    this.kidIndex.update((i) => Math.max(0, i - 1));
+  }
   private readonly guides = inject(StudyGuideService);
   /** Kindergarten: one idea for the grown-up to try with the child, from the topic's study guide */
   readonly togetherTip = signal<string | null>(null);
