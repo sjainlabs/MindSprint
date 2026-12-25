@@ -51,6 +51,8 @@ export class StudentDashboardPageComponent implements OnInit {
   readonly skillCheckFirst = computed(() => skillCheckFirst(this.young.label()));
   /** Kindergarten to Grade 2: a play-first home with Pip and one giant Play button */
   readonly littleOne = computed(() => this.kidHome() && this.young.young());
+  /** Grade 8 and up: mock exams (SAT, JEE Main) */
+  readonly examAge = computed(() => this.kidHome() && (this.young.grade() ?? 0) >= 8);
   /** The child's first name, for Pip's hello */
   readonly kidName = (this.auth.signedInChild?.()?.name ?? '').trim();
 

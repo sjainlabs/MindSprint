@@ -285,6 +285,15 @@
               <span class="tile-hint">Learn how before you practise</span>
             </span>
           </a>
+          @if (examAge()) {
+            <a routerLink="/exams" class="tile learn">
+              <span class="tile-icon" aria-hidden="true">🎓</span>
+              <span class="tile-text">
+                <span class="tile-name">Exam practice</span>
+                <span class="tile-hint">SAT and JEE Main mock papers, timed</span>
+              </span>
+            </a>
+          }
           <!-- From Grade 3: wrong answers wait here until fixed (K–2 keep the play mode) -->
           @if (!littleOne()) {
             <a routerLink="/mistakes" class="tile learn">

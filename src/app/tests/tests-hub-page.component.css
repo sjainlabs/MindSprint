@@ -109,3 +109,6 @@
 .parent-tests li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #f8fafc; border-radius: 14px; padding: 12px 14px; }
 .parent-tests p { margin: 2px 0 0; }
 .tag.from-parent { background: #e0e7ff; color: #3730a3; }
+
+.exam-link { display: inline-block; margin-top: 6px; font-weight: 800; color: #1d4ed8; text-decoration: none; }
+.exam-link:hover { text-decoration: underline; }

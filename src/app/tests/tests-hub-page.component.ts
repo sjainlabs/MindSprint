@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { LearningApiService } from '../services/learning-api.service';
 import { AdhocSelection, AdhocTestService } from '../services/adhoc-test.service';
@@ -40,7 +40,7 @@ interface TestHistoryEntry {
 @Component({
   selector: 'app-tests-hub-page',
   standalone: true,
-  imports: [CommonModule, ReviewTestCardComponent, GradePickerComponent],
+  imports: [CommonModule, RouterLink, ReviewTestCardComponent, GradePickerComponent],
   templateUrl: './tests-hub-page.component.html',
   styleUrls: ['./test-pages.css', './tests-hub-page.component.css'],
 })
