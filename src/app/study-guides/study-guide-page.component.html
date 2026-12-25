@@ -77,9 +77,17 @@
         <div class="what-body">
           <div class="section-head">
             <h2 id="h-what" tabindex="-1">What is it?</h2>
-            <app-read-aloud [text]="g.forKids" label="what it is" [source]="whatText"></app-read-aloud>
+            <app-read-aloud [text]="g.part ? g.part.title + '. ' + g.part.focus + ' ' + g.forKids : g.forKids" label="what it is" [source]="whatText"></app-read-aloud>
           </div>
+          <!-- Opened from one part of a shared guide (Square Roots 2): what this part is about, first -->
+          @if (g.part; as part) {
+            <div class="part-focus">
+              <p class="part-title">🎯 {{ part.title }}</p>
+              <p class="kid-text"><app-math-text [text]="part.focus"></app-math-text></p>
+            </div>
+          }
           <div class="what-text" #whatText>
+            @if (g.part) { <p class="part-more">The whole topic:</p> }
             @for (p of paragraphs(g.forKids); track $index) {
               <p class="kid-text"><app-math-text [text]="p"></app-math-text></p>
             }
@@ -132,6 +140,25 @@
                 <span class="example-label">Example</span>
                 <p><app-math-text [text]="t.example"></app-math-text></p>
               </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <!-- 4b. Smart Tricks from around the world, each with a drill on its own page -->
+    @if (g.smartTricks?.length) {
+      <section class="section-plain" id="guide-smart" data-section="smart" aria-labelledby="h-smart">
+        <h2 id="h-smart" tabindex="-1">⚡ Smart tricks from around the world</h2>
+        <ul class="smart-tricks">
+          @for (t of g.smartTricks; track t.id) {
+            <li>
+              <a [routerLink]="['/tricks', t.id]" class="smart-trick">
+                <span class="smart-origin">{{ t.flag }} {{ t.originLabel }}</span>
+                <span class="smart-name">{{ t.name }}</span>
+                <span class="smart-summary">{{ t.summary }}</span>
+                <span class="smart-go">Learn it and try 5 →</span>
+              </a>
             </li>
           }
         </ul>

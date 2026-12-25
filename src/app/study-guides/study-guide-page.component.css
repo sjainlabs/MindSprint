@@ -328,3 +328,19 @@ ul, ol {
 /* Topic test ready but locked behind another topic's test */
 .test-lock { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; color: #334155; font-weight: 600; }
 .test-lock .link-btn { margin-left: 4px; }
+
+/* Smart Tricks: links to each trick's own page and drill */
+.smart-tricks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.smart-trick { height: 100%; display: grid; gap: 4px; align-content: start; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #eef2ff, #faf5ff); border: 1px solid #c7d2fe; color: #1e1b4b; text-decoration: none; }
+.smart-trick:hover { border-color: #818cf8; }
+.smart-trick:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+.smart-origin { font-size: 0.78rem; font-weight: 700; color: #6d28d9; }
+.smart-name { font-weight: 900; }
+.smart-summary { font-size: 0.9rem; color: #475569; }
+.smart-go { font-size: 0.85rem; font-weight: 800; color: #4338ca; }
+
+/* What this part of a shared guide is about */
+.part-focus { margin-bottom: 10px; padding: 12px 14px; border-radius: 14px; background: #fef9c3; border: 2px solid #fde047; }
+.part-focus .kid-text { margin: 4px 0 0; }
+.part-title { margin: 0; font-weight: 900; color: #854d0e; }
+.part-more { margin: 4px 0; font-weight: 800; color: #64748b; font-size: 0.9rem; }

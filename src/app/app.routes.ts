@@ -150,6 +150,9 @@ export const routes: Routes = [
     ],
   },
   // Study guides are for children and parents reading together, so no student login is required.
+  // Smart Tricks are public, like the study guides
+  { path: 'tricks', loadComponent: () => import('./tricks/tricks-page.component').then((m) => m.TricksPageComponent) },
+  { path: 'tricks/:id', loadComponent: () => import('./tricks/trick-page.component').then((m) => m.TrickPageComponent) },
   { path: 'study-guides', loadComponent: () => import('./study-guides/study-guide-index-page.component').then((m) => m.StudyGuideIndexPageComponent) },
   { path: 'study-guides/topic/:topicId', loadComponent: () => import('./study-guides/study-guide-page.component').then((m) => m.StudyGuidePageComponent) },
   { path: 'progression/overview', canActivate: [studentAuthGuard], component: TopicProgressPageComponent },

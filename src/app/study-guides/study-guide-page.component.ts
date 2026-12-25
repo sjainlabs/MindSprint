@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
@@ -38,7 +38,7 @@ type TryOutcome = 'correct' | 'got-it' | 'not-yet';
 @Component({
   selector: 'app-study-guide-page',
   standalone: true,
-  imports: [CommonModule, MathTextComponent, ReadAloudComponent, QuestionVisualComponent, GuideVideosComponent],
+  imports: [CommonModule, RouterLink, MathTextComponent, ReadAloudComponent, QuestionVisualComponent, GuideVideosComponent],
   templateUrl: './study-guide-page.component.html',
   styleUrls: ['./study-guide-page.component.css', './study-guide-sections.css'],
 })
@@ -88,6 +88,7 @@ export class StudyGuidePageComponent implements OnInit {
       { id: 'videos', label: 'Watch a video', emoji: '🎬', show: (g.videos?.length ?? 0) > 0 },
       { id: 'ideas', label: 'Key ideas', emoji: '✅', show: g.keyIdeas.length > 0 },
       { id: 'tricks', label: 'Tricks', emoji: '🪄', show: g.tricks.length > 0 },
+      { id: 'smart', label: 'Smart tricks', emoji: '⚡', show: (g.smartTricks?.length ?? 0) > 0 },
       { id: 'examples', label: 'Watch me solve it', emoji: '👀', show: g.workedExamples.length > 0 },
       { id: 'try', label: 'Try it yourself', emoji: '✏️', show: g.sampleQuestions.length > 0 },
       { id: 'mistakes', label: 'Watch out!', emoji: '⚠️', show: g.commonMistakes.length > 0 },

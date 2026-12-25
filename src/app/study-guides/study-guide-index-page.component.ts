@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PracticeTopicCatalogService } from '../services/practice-topic-catalog.service';
 import { EnhancedTopic } from '../services/practice-config.service';
 import { StudyGuideService } from '../services/study-guide.service';
@@ -68,7 +68,7 @@ const mostCommon = (values: string[]): string => {
 @Component({
   selector: 'app-study-guide-index-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './study-guide-index-page.component.html',
   styleUrls: ['./study-guide-index-page.component.css'],
 })

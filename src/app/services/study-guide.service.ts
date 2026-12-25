@@ -32,6 +32,10 @@ export interface StudyGuide {
   laterClasses?: StudyGuideLater;
   /** "Practise with Math Brain" links (tables, squares, abacus…). */
   mathBrain?: MathBrainLink[];
+  /** Opened from one part of a guide shared by several (Square Roots 2): what that part is about */
+  part?: { title: string; focus: string };
+  /** Smart Tricks (Vedic, Japanese, Singapore…) that go with this guide; missing from older servers */
+  smartTricks?: Array<{ id: string; name: string; flag: string; originLabel: string; summary: string; fromGrade: number }>;
   /** Short videos that explain the same idea */
   videos?: Array<{ title: string; channel: string; url: string; note: string }>;
 }
