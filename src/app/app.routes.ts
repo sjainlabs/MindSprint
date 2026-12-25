@@ -66,6 +66,7 @@ export const routes: Routes = [
   // Deeper check on one area's assumed topics (?area= starts one); before 'placement' is fine, paths match exactly
   { path: 'placement/deep-check', canActivate: [studentAuthGuard], loadComponent: () => import('./placement/deep-check-page.component').then((m) => m.DeepCheckPageComponent) },
   { path: 'placement', canActivate: [studentAuthGuard], loadComponent: () => import('./placement/placement-page.component').then((m) => m.PlacementPageComponent) },
+  { path: 'mistakes', canActivate: [studentAuthGuard], loadComponent: () => import('./mistakes/mistakes-page.component').then((m) => m.MistakesPageComponent) },
   { path: 'student/topics', canActivate: [studentAuthGuard], loadComponent: () => import('./student/plan-topics-page.component').then((m) => m.PlanTopicsPageComponent) },
   { path: 'onboarding/grade-selection', canActivate: [studentAuthGuard], component: GradeSelectionPageComponent },
   { path: 'onboarding/topic-selection', canActivate: [studentAuthGuard], component: TopicSelectionPageComponent },

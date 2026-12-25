@@ -102,6 +102,7 @@
         <li><span class="nh-icon" aria-hidden="true">🔥</span><span><strong>Daily challenge</strong>: a few quick questions every day, so you never forget.</span></li>
         <li><span class="nh-icon" aria-hidden="true">🎯</span><span><strong>Tests</strong>: show what you know. Tests from your parent or teacher appear here too.</span></li>
         <li><span class="nh-icon" aria-hidden="true">📘</span><span><strong>Study guides</strong>: stuck? Tricks, examples and short videos.</span></li>
+        <li><span class="nh-icon" aria-hidden="true">📒</span><span><strong>Mistake notebook</strong>: every wrong answer waits there until you redo it right.</span></li>
         <li><span class="nh-icon" aria-hidden="true">🎮</span><span><strong>Math Brain and games</strong>: tables, facts, flash cards and abacus.</span></li>
         <li><span class="nh-icon" aria-hidden="true">⚡</span><span><strong>Smart tricks</strong>: quick methods like Vedic maths, with a 5-question try-out.</span></li>
         <li><span class="nh-icon" aria-hidden="true">⭐</span><span><strong>Rewards</strong>: earn stars and swap them in the reward shop.</span></li>
@@ -284,6 +285,16 @@
               <span class="tile-hint">Learn how before you practise</span>
             </span>
           </a>
+          <!-- From Grade 3: wrong answers wait here until fixed (K–2 keep the play mode) -->
+          @if (!littleOne()) {
+            <a routerLink="/mistakes" class="tile learn">
+              <span class="tile-icon" aria-hidden="true">📒</span>
+              <span class="tile-text">
+                <span class="tile-name">Mistake notebook</span>
+                <span class="tile-hint">Redo what you got wrong until it sticks</span>
+              </span>
+            </a>
+          }
         </div>
       </section>
 
