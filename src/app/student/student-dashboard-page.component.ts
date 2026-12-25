@@ -53,6 +53,8 @@ export class StudentDashboardPageComponent implements OnInit {
   readonly littleOne = computed(() => this.kidHome() && this.young.young());
   /** Grade 8 and up: mock exams (SAT, JEE Main) */
   readonly examAge = computed(() => this.kidHome() && (this.young.grade() ?? 0) >= 8);
+  /** Grade 6 and up: maths in real life (loans, savings, graphs, data) */
+  readonly realWorldAge = computed(() => this.kidHome() && (this.young.grade() ?? 0) >= 6);
   /** The child's first name, for Pip's hello */
   readonly kidName = (this.auth.signedInChild?.()?.name ?? '').trim();
 

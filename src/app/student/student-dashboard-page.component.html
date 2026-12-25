@@ -324,6 +324,15 @@
               <span class="tile-hint">Abacus and more</span>
             </span>
           </a>
+          @if (realWorldAge()) {
+            <a routerLink="/real-world" class="tile play">
+              <span class="tile-icon" aria-hidden="true">🌍</span>
+              <span class="tile-text">
+                <span class="tile-name">Maths in real life</span>
+                <span class="tile-hint">Loans, savings, graphs and your own data</span>
+              </span>
+            </a>
+          }
           <a routerLink="/tricks" class="tile play">
             <span class="tile-icon" aria-hidden="true">⚡</span>
             <span class="tile-text">

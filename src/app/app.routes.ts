@@ -153,6 +153,8 @@ export const routes: Routes = [
     ],
   },
   // Study guides are for children and parents reading together, so no student login is required.
+  // Maths in real life: loan, savings, graph and data explorers, public like the study guides
+  { path: 'real-world', loadComponent: () => import('./real-world/real-world-page.component').then((m) => m.RealWorldPageComponent) },
   // Smart Tricks are public, like the study guides
   { path: 'tricks', loadComponent: () => import('./tricks/tricks-page.component').then((m) => m.TricksPageComponent) },
   { path: 'tricks/:id', loadComponent: () => import('./tricks/trick-page.component').then((m) => m.TrickPageComponent) },
