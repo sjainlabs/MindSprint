@@ -17,6 +17,9 @@ describe('Smart Tricks', () => {
   it('matches answers ignoring spaces, case and thousands commas', () => {
     expect(sameAnswer(' 1,200 ', '1200')).toBe(true);
     expect(sameAnswer('Yes', 'yes')).toBe(true);
+    expect(sameAnswer('−5', '-5')).toBe(true);
+    expect(sameAnswer('–5', '-5')).toBe(true);
+    expect(sameAnswer('5', '-5')).toBe(false);
     expect(sameAnswer('', '0')).toBe(false);
     expect(sameAnswer('1201', '1200')).toBe(false);
   });

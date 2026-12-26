@@ -66,9 +66,9 @@ export class TricksService {
   }
 }
 
-/** Answers match ignoring spaces, commas in numbers and letter case: "1,200" = "1200" */
+/** Answers match ignoring spaces, commas in numbers, letter case and the kind of minus sign: "1,200" = "1200", "−5" = "-5" */
 export const sameAnswer = (given: string, expected: string): boolean => {
-  const clean = (value: string) => value.trim().toLowerCase().replace(/\s+/g, '').replace(/(\d),(?=\d{3})/g, '$1');
+  const clean = (value: string) => value.trim().toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/(\d),(?=\d{3})/g, '$1');
   return clean(given) !== '' && clean(given) === clean(expected);
 };
 
