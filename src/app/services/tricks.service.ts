@@ -21,6 +21,7 @@ export interface TrickVideo {
   title: string;
   channel: string;
   url: string;
+  language?: 'Hindi';
 }
 
 export interface DrillQuestion {
@@ -35,6 +36,8 @@ export interface TrickDetail extends TrickSummary {
   rule: string;
   why: string;
   whenNot: string;
+  /** A look-alike shortcut that only works for a few numbers */
+  funFact?: string;
   example: { question: string; steps: string[]; answer: string };
   guides: string[];
   /** Checked, real videos that teach it */

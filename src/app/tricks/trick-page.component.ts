@@ -51,11 +51,17 @@ type Phase = 'learn' | 'drill' | 'done';
               <p>{{ t.whenNot }}</p>
             </section>
           </div>
+          @if (t.funFact) {
+            <section class="card fun-fact">
+              <h2>🤔 Don't be fooled</h2>
+              <p>{{ t.funFact }}</p>
+            </section>
+          }
           @if (t.videos?.length) {
             <section class="card videos">
               <h2>🎬 Watch it explained</h2>
               @for (v of t.videos; track v.url) {
-                <a class="video" [href]="v.url" target="_blank" rel="noopener noreferrer">▶ {{ v.title }} <span class="channel">· {{ v.channel }} (YouTube)</span></a>
+                <a class="video" [href]="v.url" target="_blank" rel="noopener noreferrer">▶ {{ v.title }} <span class="channel">· {{ v.channel }} (YouTube{{ v.language === 'Hindi' ? ', in Hindi' : '' }})</span></a>
               }
             </section>
           }
@@ -133,6 +139,7 @@ type Phase = 'learn' | 'drill' | 'done';
     .why { background: #ecfeff; border-color: #a5f3fc; }
     .when-not { background: #fffbeb; border-color: #fde68a; }
     .videos { background: #fef2f2; border-color: #fecaca; }
+    .fun-fact { background: #f5f3ff; border-color: #ddd6fe; }
     .video { color: #b91c1c; font-weight: 800; text-decoration: none; line-height: 1.4; }
     .video:hover { text-decoration: underline; }
     .video:focus-visible { outline: 3px solid #fca5a5; outline-offset: 2px; }

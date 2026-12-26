@@ -4,6 +4,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WHATSAPP_COMMUNITY_URL, isWhatsAppInvite } from '../shared/community';
 import { AuthService } from '../services/auth.service';
+import { DemoVideoComponent } from './demo-video.component';
 
 interface Reason {
   icon: string;
@@ -22,7 +23,7 @@ interface Reason {
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, DemoVideoComponent],
   template: `
     <main class="page">
       <!-- Someone who has signed in on this device before goes straight back in -->
@@ -82,6 +83,13 @@ interface Reason {
           <a routerLink="/study-guides" class="explore">Just looking? Try a study guide, no sign-up needed →</a>
         </aside>
       </section>
+
+      <!-- The 60-second demo: loaded only when scrolled near, so the doors above load just as fast -->
+      @defer (on viewport) {
+        <app-demo-video />
+      } @placeholder {
+        <div class="demo-space" aria-hidden="true"></div>
+      }
 
       <!-- 2. Why MindSprint: one line each, tap to read more -->
       <section class="reasons" aria-labelledby="why-title">
@@ -150,6 +158,7 @@ interface Reason {
   styles: [
     `
       :host { display: block; }
+      .demo-space { min-height: 240px; }
       .page { max-width: 1080px; margin: 0 auto; padding: 8px 16px 32px; display: grid; gap: 28px; }
       h1, h2, h3, p { margin: 0; }
       a:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
