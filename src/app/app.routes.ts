@@ -14,6 +14,7 @@ export const routes: Routes = [
   { path: 'trial-ended', loadComponent: () => import('./trial/trial-ended-page.component').then((m) => m.TrialEndedPageComponent) },
   { path: 'speaking-help', loadComponent: () => import('./landing/speaking-note-page.component').then((m) => m.SpeakingNotePageComponent) },
   { path: 'contact', loadComponent: () => import('./landing/contact-page.component').then((m) => m.ContactPageComponent) },
+  { path: 'privacy', loadComponent: () => import('./landing/privacy-page.component').then((m) => m.PrivacyPageComponent) },
   { path: 'how-it-works', loadComponent: () => import('./landing/guide-page.component').then((m) => m.GuidePageComponent) },
   { path: 'guide', redirectTo: 'how-it-works', pathMatch: 'full' },
   { path: 'auth/parent-login', component: ParentLoginPageComponent },

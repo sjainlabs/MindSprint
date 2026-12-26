@@ -493,6 +493,17 @@ export class LearningApiService {
     await firstValueFrom(this.http.delete<void>(`${this.apiBase}/students/${encodeURIComponent(studentId)}`, { headers }));
   }
 
+  /** Deletes everything about a child, for good; confirmName must be the child's name as the parent typed it */
+  async eraseStudent(studentId: string, confirmName: string): Promise<void> {
+    const headers = await this.getAuthHeaders();
+    try {
+      await firstValueFrom(this.http.post<void>(`${this.apiBase}/students/${encodeURIComponent(studentId)}/erase`, { confirmName }, { headers }));
+    } catch (err) {
+      const message = (err as { error?: { message?: string } })?.error?.message;
+      throw message ? new Error(message) : err;
+    }
+  }
+
   async generateAccessCode(studentId: string): Promise<GenerateAccessCodeResponse> {
     const headers = await this.getAuthHeaders();
     return await firstValueFrom(

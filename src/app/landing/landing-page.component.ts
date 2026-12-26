@@ -148,6 +148,7 @@ interface Reason {
         <nav aria-label="More about MindSprint-Math">
           <!-- How it works, About and Contact are also the 💡, ⓘ and ✉ buttons at the top of every page -->
           <a routerLink="/about">About MindSprint-Math</a>
+          <a routerLink="/privacy">Privacy policy</a>
           <!-- Plain web pages of every study guide, for search engines (built by the backend's npm run guide-pages) -->
           <a href="learn/">Free maths study guides</a>
         </nav>

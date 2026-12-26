@@ -39,6 +39,7 @@
             <a role="menuitem" routerLink="/how-it-works">💡 How it works</a>
             <a role="menuitem" routerLink="/about">ℹ️ About us</a>
             <a role="menuitem" routerLink="/contact">✉️ Contact us</a>
+            <a role="menuitem" routerLink="/privacy">🔒 Privacy</a>
             @if (showReport()) {
               <a role="menuitem" routerLink="/feedback" [queryParams]="{ from: reportFrom() }">🐞 Report a problem or idea</a>
               <a role="menuitem" routerLink="/parent/dashboard" [queryParams]="{ rate: 1 }">⭐ Rate us</a>

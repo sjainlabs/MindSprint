@@ -10,6 +10,7 @@ import {
   StudentCreateResponse,
 } from '../services/learning-api.service';
 import { ConsentAskComponent } from './consent/consent-ask.component';
+import { EraseChildModalComponent } from './erase-child-modal.component';
 import { AddStudentModalComponent, AddStudentPayload } from './add-student-modal.component';
 import { EditChildModalComponent, EditChildPayload } from './edit-child-modal.component';
 import { AccessCodeModalComponent } from './access-code-modal.component';
@@ -77,6 +78,7 @@ interface DashboardStudent {
     ShareLoginComponent,
     RemindersCardComponent,
     ConsentAskComponent,
+    EraseChildModalComponent,
     RouterLink,
   ],
   template: `
@@ -161,6 +163,7 @@ interface DashboardStudent {
                 <button role="menuitem" (click)="menu.open = false; teachersFor.set(student)">👩‍🏫 Teachers</button>
                 <button role="menuitem" (click)="menu.open = false; sharingStudent.set(student)">👪 Share reports</button>
                 <button role="menuitem" class="danger" (click)="menu.open = false; removing.set(student)">🗑️ Remove child</button>
+                <button role="menuitem" class="danger" (click)="menu.open = false; erasing.set(student)">⛔ Delete all data</button>
               </div>
             </details>
           </div>
@@ -311,6 +314,7 @@ interface DashboardStudent {
             <p id="remove-text">
               <span translate="no">{{ firstName(child.name) }}</span> leaves your dashboard and their login code stops working on every device.
               Their worksheets and reports are kept, not deleted: to bring them back, use <a routerLink="/contact">Contact us</a>.
+              To delete everything for good instead, choose <b>Delete all data</b> in the ⋯ menu.
             </p>
             <div class="confirm-actions">
               <button type="button" class="ghost-btn" (click)="removing.set(null)" [disabled]="removingBusy()" autofocus>Keep</button>
@@ -319,6 +323,11 @@ interface DashboardStudent {
           </section>
         </div>
       }
+
+      @if (erasing(); as child) {
+        <app-erase-child-modal [child]="child" (closed)="erasing.set(null)" (erased)="childErased(child)" />
+      }
+      @if (notice()) { <section class="card" role="status">{{ notice() }}</section> }
 
       <section class="card error" *ngIf="errorMessage()">{{ errorMessage() }}</section>
     </main>
@@ -576,6 +585,18 @@ export class ParentDashboardPageComponent implements OnInit {
     } catch {
       this.hasRated.set(null);
     }
+  }
+
+  /** The child whose data the parent is deleting, and the message once it's done */
+  readonly erasing = signal<DashboardStudent | null>(null);
+  readonly notice = signal('');
+
+  childErased(child: DashboardStudent): void {
+    const rest = this.students().filter((student) => student.id !== child.id);
+    this.students.set(rest);
+    if (this.selectedId() === child.id && rest.length) this.select(rest[0].id);
+    this.erasing.set(null);
+    this.notice.set(`All of ${this.firstName(child.name)}'s data has been deleted.`);
   }
 
   /** The child the "Remove?" question is about */
