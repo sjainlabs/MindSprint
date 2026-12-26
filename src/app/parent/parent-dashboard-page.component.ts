@@ -9,6 +9,7 @@ import {
   ParentStudentSummary,
   StudentCreateResponse,
 } from '../services/learning-api.service';
+import { ConsentAskComponent } from './consent/consent-ask.component';
 import { AddStudentModalComponent, AddStudentPayload } from './add-student-modal.component';
 import { EditChildModalComponent, EditChildPayload } from './edit-child-modal.component';
 import { AccessCodeModalComponent } from './access-code-modal.component';
@@ -56,6 +57,8 @@ interface DashboardStudent {
   speech?: SpeechSupport;
   /** The last code sign-in on the child's own device, or null */
   signedInAt?: string | null;
+  /** True until the parent has agreed to the current consent wording for this child */
+  consentNeeded?: boolean;
 }
 
 @Component({
@@ -73,6 +76,7 @@ interface DashboardStudent {
     SpeechSupportPanelComponent,
     ShareLoginComponent,
     RemindersCardComponent,
+    ConsentAskComponent,
     RouterLink,
   ],
   template: `
@@ -87,8 +91,9 @@ interface DashboardStudent {
         </div>
       </header>
 
-      <!-- Asked once a child has really used the app, and not again for a while after "Not now" -->
-      @if (askToRate()) {
+      <!-- Asked once a child has really used the app, and not again for a while after "Not now"; never
+           at the same time as the consent check, so there's one ask at a time -->
+      @if (askToRate() && !needConsent().length) {
         <section class="rate-ask" aria-labelledby="rate-ask-title">
           <h2 id="rate-ask-title" class="rate-text">⭐ Is MindSprint-Math helping<span translate="no">{{ ratingChild() ? ' ' + firstName(ratingChild()!) : '' }}</span>?</h2>
           <div class="rate-actions">
@@ -103,6 +108,10 @@ interface DashboardStudent {
         <p>{{ loadError() }}</p>
         <button type="button" class="open" (click)="loadStudents()">Try again</button>
       </section>
+      <!-- The one-time consent ask for children added before Add child asked for it -->
+      @if (!loading() && needConsent().length) {
+        <app-consent-ask [children]="needConsent()" (confirmed)="consentGiven($event)" />
+      }
       <!-- Phone reminders, once there's a child to be reminded about; installing is the header's "Get the app" -->
       <div class="app-extras" *ngIf="!loading() && students().length > 0">
         <app-reminders-card />
@@ -685,6 +694,13 @@ export class ParentDashboardPageComponent implements OnInit {
     }
   }
 
+  /** Children whose parent hasn't yet agreed to the current consent wording */
+  readonly needConsent = computed(() => this.students().filter((student) => student.consentNeeded).map(({ id, name }) => ({ id, name })));
+
+  consentGiven(ids: string[]): void {
+    this.students.set(this.students().map((student) => (ids.includes(student.id) ? { ...student, consentNeeded: false } : student)));
+  }
+
   async addStudent(payload: AddStudentPayload): Promise<void> {
     if (!payload.childName || !payload.grade) {
       this.errorMessage.set('Child name and grade are required.');
@@ -814,6 +830,7 @@ export class ParentDashboardPageComponent implements OnInit {
       skillBand: student.skillBand,
       speech: student.speech,
       signedInAt: student.signedInAt ?? null,
+      consentNeeded: student.consentNeeded === true,
     };
   }
 

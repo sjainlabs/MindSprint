@@ -35,6 +35,8 @@ export interface ParentStudentSummary {
   speech?: { mic: boolean; takeMyTime: boolean; slowVoice: boolean };
   /** The last time the child signed in with their code; null if never (or before this was recorded) */
   signedInAt?: string | null;
+  /** True until the parent has agreed to the current consent wording for this child */
+  consentNeeded?: boolean;
 }
 
 export interface ParentStudentsResponse {
@@ -470,6 +472,12 @@ export class LearningApiService {
     }
   }
 
+
+  /** The one-time consent ask: the parent's agreement for children added before consent was asked */
+  async saveParentalConsent(studentIds: string[], consent: ConsentAnswer): Promise<void> {
+    const headers = await this.getAuthHeaders();
+    await firstValueFrom(this.http.post<void>(`${this.apiBase}/students/consent`, { studentIds, consent }, { headers }));
+  }
 
   async updateStudent(studentId: string, payload: StudentUpdateRequest): Promise<void> {
     const headers = await this.getAuthHeaders();
