@@ -16,6 +16,8 @@ import { PlacementPace, PlacementService } from '../services/placement.service';
 import { SkillBandInfoComponent } from '../placement/skill-band-info.component';
 import { PlanViewComponent } from './plan-view.component';
 import { RewardsBarComponent } from '../rewards/rewards-bar.component';
+import { StoryMapComponent } from '../shared/young-learner/story-map.component';
+import { RewardsService } from '../services/rewards.service';
 import { TrialBannerComponent } from '../trial/trial-banner.component';
 import { offerRecheck, snoozeRecheck } from '../shared/skill-recheck';
 import { YoungLearnerService } from '../shared/young-learner/young-learner.service';
@@ -32,7 +34,7 @@ const PLAN_OPEN_KEY = 'mindsprint.plan.open';
 @Component({
   selector: 'app-student-dashboard-page',
   standalone: true,
-  imports: [TrialBannerComponent, RouterLink, GradePickerComponent, PlanViewComponent, RewardsBarComponent, SkillBandInfoComponent],
+  imports: [TrialBannerComponent, RouterLink, GradePickerComponent, PlanViewComponent, RewardsBarComponent, SkillBandInfoComponent, StoryMapComponent],
   templateUrl: './student-dashboard-page.component.html',
   styleUrls: ['../tests/test-pages.css', './plan-shared.css', './student-dashboard-page.component.css'],
 })
@@ -47,6 +49,10 @@ export class StudentDashboardPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly young = inject(YoungLearnerService);
+  private readonly rewards = inject(RewardsService);
+  /** Pip's space adventure (K–2): questions answered in all are the rocket's star fuel; a round is 5 questions in Kindergarten, 10 in Grades 1–2 */
+  readonly storyFuel = computed(() => this.rewards.summary()?.questions.total ?? null);
+  readonly storyRound = computed(() => this.young.roundSize(10));
   /** LKG children start practising: there is nothing below LKG to place them into */
   readonly skillCheckFirst = computed(() => skillCheckFirst(this.young.label()));
   /** Kindergarten to Grade 2: a play-first home with Pip and one giant Play button */

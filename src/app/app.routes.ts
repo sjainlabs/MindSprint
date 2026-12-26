@@ -1,25 +1,10 @@
 import { Routes } from '@angular/router';
 import { ParentLoginPageComponent } from './auth/parent-login-page.component';
-import { GradeSelectionPageComponent } from './onboarding/grade-selection-page.component';
-import { TopicSelectionPageComponent } from './onboarding/topic-selection-page.component';
-import { DiagnosticPageComponent } from './diagnostic/diagnostic-page.component';
-import { DiagnosticResultPageComponent } from './diagnostic/diagnostic-result-page.component';
-import { PracticeHubPageComponent } from './practice/practice-hub-page.component';
-import { TopicDetailPageComponent } from './topic/topic-detail-page.component';
-import { WorksheetPageComponent } from './worksheet/worksheet-page.component';
-import { InsightsPageComponent } from './insights/insights-page.component';
-import { ScheduledTestsPageComponent } from './tests/scheduled-tests-page.component';
-import { SurpriseTestPageComponent } from './tests/surprise-test-page.component';
-import { TopicTestPageComponent } from './tests/topic-test-page.component';
-import { TestsHubPageComponent } from './tests/tests-hub-page.component';
-import { CustomTestBuilderPageComponent } from './tests/custom-test-builder-page.component';
-import { CustomTestTakePageComponent } from './tests/custom-test-take-page.component';
 import { parentAuthGuard } from './guards/parent-auth.guard';
 import { teacherAuthGuard } from './guards/teacher-auth.guard';
 import { adminAuthGuard } from './guards/admin-auth.guard';
 import { viewerAuthGuard } from './guards/viewer-auth.guard';
 import { studentAuthGuard } from './guards/student-auth.guard';
-import {TopicProgressPageComponent} from './pages/topic-progress-page/topic-progress-page.component';
 import { analystGuard, toAnalystEntry } from './analyst/analyst.guard';
 
 export const routes: Routes = [
@@ -70,28 +55,28 @@ export const routes: Routes = [
   { path: 'exams/:id', canActivate: [studentAuthGuard], loadComponent: () => import('./exams/exam-take-page.component').then((m) => m.ExamTakePageComponent) },
   { path: 'mistakes', canActivate: [studentAuthGuard], loadComponent: () => import('./mistakes/mistakes-page.component').then((m) => m.MistakesPageComponent) },
   { path: 'student/topics', canActivate: [studentAuthGuard], loadComponent: () => import('./student/plan-topics-page.component').then((m) => m.PlanTopicsPageComponent) },
-  { path: 'onboarding/grade-selection', canActivate: [studentAuthGuard], component: GradeSelectionPageComponent },
-  { path: 'onboarding/topic-selection', canActivate: [studentAuthGuard], component: TopicSelectionPageComponent },
-  { path: 'diagnostic/start', canActivate: [studentAuthGuard], component: DiagnosticPageComponent },
-  { path: 'diagnostic/result', canActivate: [studentAuthGuard], component: DiagnosticResultPageComponent },
+  { path: 'onboarding/grade-selection', canActivate: [studentAuthGuard], loadComponent: () => import('./onboarding/grade-selection-page.component').then((m) => m.GradeSelectionPageComponent) },
+  { path: 'onboarding/topic-selection', canActivate: [studentAuthGuard], loadComponent: () => import('./onboarding/topic-selection-page.component').then((m) => m.TopicSelectionPageComponent) },
+  { path: 'diagnostic/start', canActivate: [studentAuthGuard], loadComponent: () => import('./diagnostic/diagnostic-page.component').then((m) => m.DiagnosticPageComponent) },
+  { path: 'diagnostic/result', canActivate: [studentAuthGuard], loadComponent: () => import('./diagnostic/diagnostic-result-page.component').then((m) => m.DiagnosticResultPageComponent) },
   { path: 'practice/hub', canActivate: [studentAuthGuard], loadComponent: () => import('./pages/practice-hub/practice-hub.component').then((m) => m.PracticeHubComponent) },
-  { path: 'practice/topic/:topicId', canActivate: [studentAuthGuard], component: TopicDetailPageComponent },
-  { path: 'practice/worksheet', canActivate: [studentAuthGuard], component: WorksheetPageComponent },
+  { path: 'practice/topic/:topicId', canActivate: [studentAuthGuard], loadComponent: () => import('./topic/topic-detail-page.component').then((m) => m.TopicDetailPageComponent) },
+  { path: 'practice/worksheet', canActivate: [studentAuthGuard], loadComponent: () => import('./worksheet/worksheet-page.component').then((m) => m.WorksheetPageComponent) },
   { path: 'practice/printed', canActivate: [studentAuthGuard], loadComponent: () => import('./print/enter-printed-answers-page.component').then((m) => m.EnterPrintedAnswersPageComponent) },
   { path: 'practice/print', canActivate: [studentAuthGuard], loadComponent: () => import('./print/print-worksheet-page.component').then((m) => m.PrintWorksheetPageComponent) },
   // Reports: Overview and Worksheet & test history tabs (?tab=history). Parents open it with ?studentId=….
-  { path: 'reports', canActivate: [studentAuthGuard], component: InsightsPageComponent },
-  { path: 'tests', canActivate: [studentAuthGuard], component: TestsHubPageComponent },
-  { path: 'tests/custom', canActivate: [studentAuthGuard], component: CustomTestBuilderPageComponent },
+  { path: 'reports', canActivate: [studentAuthGuard], loadComponent: () => import('./insights/insights-page.component').then((m) => m.InsightsPageComponent) },
+  { path: 'tests', canActivate: [studentAuthGuard], loadComponent: () => import('./tests/tests-hub-page.component').then((m) => m.TestsHubPageComponent) },
+  { path: 'tests/custom', canActivate: [studentAuthGuard], loadComponent: () => import('./tests/custom-test-builder-page.component').then((m) => m.CustomTestBuilderPageComponent) },
   // Manual test: a parent types in questions and answers for one child (?studentId=…&name=…).
   { path: 'tests/manual', canActivate: [parentAuthGuard], loadComponent: () => import('./parent/parent-test-page.component').then((m) => m.ParentTestPageComponent) },
-  { path: 'tests/custom/take', canActivate: [studentAuthGuard], component: CustomTestTakePageComponent },
-  { path: 'tests/review/take', canActivate: [studentAuthGuard], component: CustomTestTakePageComponent, data: { review: true } },
+  { path: 'tests/custom/take', canActivate: [studentAuthGuard], loadComponent: () => import('./tests/custom-test-take-page.component').then((m) => m.CustomTestTakePageComponent) },
+  { path: 'tests/review/take', canActivate: [studentAuthGuard], loadComponent: () => import('./tests/custom-test-take-page.component').then((m) => m.CustomTestTakePageComponent), data: { review: true } },
   // A test a parent typed in, opened from the Tests page.
-  { path: 'tests/parent/take', canActivate: [studentAuthGuard], component: CustomTestTakePageComponent, data: { parentTest: true } },
-  { path: 'tests/scheduled', canActivate: [studentAuthGuard], component: ScheduledTestsPageComponent },
-  { path: 'tests/surprise', canActivate: [studentAuthGuard], component: SurpriseTestPageComponent },
-  { path: 'tests/topic/:topicId', canActivate: [studentAuthGuard], component: TopicTestPageComponent },
+  { path: 'tests/parent/take', canActivate: [studentAuthGuard], loadComponent: () => import('./tests/custom-test-take-page.component').then((m) => m.CustomTestTakePageComponent), data: { parentTest: true } },
+  { path: 'tests/scheduled', canActivate: [studentAuthGuard], loadComponent: () => import('./tests/scheduled-tests-page.component').then((m) => m.ScheduledTestsPageComponent) },
+  { path: 'tests/surprise', canActivate: [studentAuthGuard], loadComponent: () => import('./tests/surprise-test-page.component').then((m) => m.SurpriseTestPageComponent) },
+  { path: 'tests/topic/:topicId', canActivate: [studentAuthGuard], loadComponent: () => import('./tests/topic-test-page.component').then((m) => m.TopicTestPageComponent) },
   { path: 'daily', canActivate: [studentAuthGuard], loadComponent: () => import('./daily/daily-home-page.component').then((m) => m.DailyHomePageComponent) },
   { path: 'daily/play', canActivate: [studentAuthGuard], loadComponent: () => import('./daily/daily-play-page.component').then((m) => m.DailyPlayPageComponent) },
   // Parents open these from their dashboard with ?studentId=…, which the guard allows.
@@ -162,7 +147,7 @@ export const routes: Routes = [
   { path: 'tricks/:id', loadComponent: () => import('./tricks/trick-page.component').then((m) => m.TrickPageComponent) },
   { path: 'study-guides', loadComponent: () => import('./study-guides/study-guide-index-page.component').then((m) => m.StudyGuideIndexPageComponent) },
   { path: 'study-guides/topic/:topicId', loadComponent: () => import('./study-guides/study-guide-page.component').then((m) => m.StudyGuidePageComponent) },
-  { path: 'progression/overview', canActivate: [studentAuthGuard], component: TopicProgressPageComponent },
+  { path: 'progression/overview', canActivate: [studentAuthGuard], loadComponent: () => import('./pages/topic-progress-page/topic-progress-page.component').then((m) => m.TopicProgressPageComponent) },
 
 
   // Legacy aliases.

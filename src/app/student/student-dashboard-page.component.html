@@ -56,6 +56,12 @@
           <a routerLink="/practice/hub" class="play-go"><span aria-hidden="true">▶</span> PLAY</a>
         }
       </section>
+      <!-- Pip's space adventure: every question is star fuel; a new planet and friend every three rounds -->
+      @if (canAct()) {
+        @defer (on idle) {
+          <app-story-map [questionsAnswered]="storyFuel()" [roundSize]="storyRound()" [studentId]="studentId()" />
+        }
+      }
     }
   }
 
