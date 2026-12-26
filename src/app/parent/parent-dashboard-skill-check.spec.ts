@@ -6,6 +6,7 @@ import { AuthService } from '../services/auth.service';
 import { LearningApiService } from '../services/learning-api.service';
 import { ParentDashboardPageComponent } from './parent-dashboard-page.component';
 import { AccessCodeModalComponent } from './access-code-modal.component';
+import { consentAnswer } from '../shared/parental-consent';
 
 describe('ParentDashboardPageComponent: getting a new child to the skill check', () => {
   async function setup() {
@@ -74,7 +75,7 @@ describe('ParentDashboardPageComponent: getting a new child to the skill check',
 
   it('adds a child once however many times Create is tapped, then offers the skill check with the code', async () => {
     const { component, api, finishCreate, navigate } = await setup();
-    const payload = { childName: 'Zoe', grade: '4', curricula: ['us' as const] };
+    const payload = { childName: 'Zoe', grade: '4', curricula: ['us' as const], consent: consentAnswer() };
 
     const first = component.addStudent(payload);
     expect(component.addingStudent()).toBe(true);
@@ -97,7 +98,7 @@ describe('ParentDashboardPageComponent: getting a new child to the skill check',
   it('lets a parent add a child again after a failed save', async () => {
     const { component, api } = await setup();
     api.createStudent.mockRejectedValueOnce(new Error('Network down'));
-    await component.addStudent({ childName: 'Zoe', grade: '4', curricula: [] });
+    await component.addStudent({ childName: 'Zoe', grade: '4', curricula: [], consent: consentAnswer() });
     expect(component.errorMessage()).toBe('Network down');
     expect(component.addingStudent()).toBe(false);
   });

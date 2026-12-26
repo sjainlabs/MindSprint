@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import type { ConsentAnswer } from '../shared/parental-consent';
 import type { Curriculum } from '../shared/curricula';
 import { HttpClient } from '@angular/common/http';
 import {firstValueFrom, map, Observable} from 'rxjs';
@@ -44,6 +45,8 @@ export interface StudentCreateRequest {
   childName: string;
   grade: string;
   curricula?: Curriculum[];
+  /** The parent's ticked agreement; the server refuses a child without it */
+  consent: ConsentAnswer;
 }
 
 /** The server sends id and name; studentId and childName are older names kept for safety */
